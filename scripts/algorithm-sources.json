@@ -703,5 +703,109 @@
     ],
     "tables": [],
     "datasets": []
+  },
+  "empirical-null": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/null_models.R",
+        "from": [
+          "null_model <- function"
+        ],
+        "to": "null_theoretical <- function",
+        "piece": "null_model(): theoretical, fixed or empirical"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/null_models.R",
+        "from": [
+          "null_empirical <- function"
+        ],
+        "to": "new_pp_null <- function",
+        "piece": "null_empirical: one robust fit per size group, with its guards"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/null_models.R",
+        "from": [
+          "assign_groups <- function"
+        ],
+        "to": "# Intercept-only MASS::rlm fit",
+        "piece": "assign_groups: rank, quantile or cut"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/null_models.R",
+        "from": [
+          "robust_location_scale <- function"
+        ],
+        "to": "# Null parameters aligned",
+        "piece": "robust_location_scale: the intercept-only MASS::rlm fit"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/null_models.R",
+        "from": [
+          "calibrate.pp_test <- function"
+        ],
+        "to": "calibrate.pp_measure_test <- function",
+        "piece": "calibrate(): adjusted statistics, flags and inverted limits"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/empirical_null/models.py",
+        "from": [
+          "    def fit("
+        ],
+        "to": "    def fitter(",
+        "piece": "EmpiricalNull.fit: groups, fits and guards"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/empirical_null/estimators.py",
+        "from": [
+          "def robust_location_scale("
+        ],
+        "to": "class MEstimator",
+        "piece": "robust_location_scale: MASS::rlm's M and MM fits"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/empirical_null/estimators.py",
+        "from": [
+          "HUBER_RLM = MEstimator("
+        ],
+        "piece": "The presets: HUBER_RLM, BISQUARE_RLM, MM_RLM and the default"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/empirical_null/grouping.py",
+        "from": [
+          "def assign_groups("
+        ],
+        "piece": "assign_groups: quantile or rank"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/survival/provider_tests.py",
+        "from": [
+          "null = resolve_null_model(null_model, zf)"
+        ],
+        "piece": "CoxPH.test: the mid-p statistic calibrated by a null model"
+      }
+    ],
+    "parity": [],
+    "tables": [],
+    "datasets": []
   }
 }

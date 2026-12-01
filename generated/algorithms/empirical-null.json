@@ -1,0 +1,112 @@
+{
+  "slug": "empirical-null",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "null_model(): theoretical, fixed or empirical",
+      "repo": "pprof",
+      "file": "R/null_models.R",
+      "start": 81,
+      "end": 95,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L81-L95",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "null_empirical: one robust fit per size group, with its guards",
+      "repo": "pprof",
+      "file": "R/null_models.R",
+      "start": 108,
+      "end": 215,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L108-L215",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "assign_groups: rank, quantile or cut",
+      "repo": "pprof",
+      "file": "R/null_models.R",
+      "start": 252,
+      "end": 282,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L252-L282",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "robust_location_scale: the intercept-only MASS::rlm fit",
+      "repo": "pprof",
+      "file": "R/null_models.R",
+      "start": 284,
+      "end": 296,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L284-L296",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "calibrate(): adjusted statistics, flags and inverted limits",
+      "repo": "pprof",
+      "file": "R/null_models.R",
+      "start": 411,
+      "end": 480,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L411-L480",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "EmpiricalNull.fit: groups, fits and guards",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/empirical_null/models.py",
+      "start": 115,
+      "end": 242,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/empirical_null/models.py#L115-L242",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "robust_location_scale: MASS::rlm's M and MM fits",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/empirical_null/estimators.py",
+      "start": 114,
+      "end": 212,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/empirical_null/estimators.py#L114-L212",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "The presets: HUBER_RLM, BISQUARE_RLM, MM_RLM and the default",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/empirical_null/estimators.py",
+      "start": 233,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/empirical_null/estimators.py#L233",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "assign_groups: quantile or rank",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/empirical_null/grouping.py",
+      "start": 10,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/empirical_null/grouping.py#L10",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "CoxPH.test: the mid-p statistic calibrated by a null model",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/survival/provider_tests.py",
+      "start": 123,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/survival/provider_tests.py#L123",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    }
+  ],
+  "parity": [],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

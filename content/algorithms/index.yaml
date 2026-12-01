@@ -97,7 +97,17 @@ algorithms:
     packages: [r, python, spark]
     entry: { r: 'test(fit, variance = "robust"); fit_cox() with a patient column', python: 'model.test(test_method="robust_score")', spark: 'a cluster column in LogisticSpec or CoxSpec' }
     page: true
-  - { slug: empirical-null, group: inference, name: Empirical null, summary: 'A reference distribution fitted within groups of providers of similar size.', usedBy: Reference distributions, packages: [r, python] }
+  - slug: empirical-null
+    group: inference
+    name: Empirical null
+    title: 'The empirical null: a reference fitted to the providers'
+    summary: 'A reference distribution fitted within groups of providers of similar size.'
+    lede: "A provider test refers each statistic to N(0, 1), as if the model had captured every difference between providers but the provider's own. It never has, and what it misses grows with a provider's size. The empirical null estimates the reference from the providers themselves, robustly and separately for providers of similar size, and flags only those that stand out from it."
+    usedBy: Reference distributions
+    model: reference-distributions
+    packages: [r, python]
+    entry: { r: 'calibrate(tst, null_model("empirical", tst))', python: 'EmpiricalNull.fit(z, size=size)' }
+    page: true
   - { slug: strata-blocks, group: scale, name: Strata packed into blocks, summary: 'Row data crosses the network once; iterations move only summaries.', usedBy: Every pprof_spark model, packages: [spark], see: /models/cox/#computation }
   - { slug: ladder, group: scale, name: Backtracking in one pass, summary: 'Eight step lengths evaluated together instead of one job each.', usedBy: SerBIN, packages: [spark], see: /algorithms/serbin/#algorithm }
   - { slug: compensated-sums, group: scale, name: Compensated summation in a fixed order, summary: 'The same bits on any cluster, layout or JDK.', usedBy: Every pprof_spark model, packages: [spark], see: /validation/ }

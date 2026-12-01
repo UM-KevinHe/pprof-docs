@@ -1,0 +1,98 @@
+<Section id="problem" n={1}>Problem</Section>
+
+A provider test refers each provider's statistic to N(0, 1), the distribution it would have if the model had captured everything that differs between providers except the provider itself. No model does. Case mix it does not measure, how a provider codes and reports, how events cluster within patients: each adds variation between providers that the test reads as evidence. The excess grows with size, because a provider's statistic is its difference divided by a standard error that shrinks as the provider grows, while the unexplained part of the difference does not shrink at all.
+
+Suppose providers' true ratios vary around 1 with a standard deviation of 0.15 on the log scale, for reasons the model does not capture. A provider with no other difference is then flagged by the [mid-p test](/algorithms/exact-midp/) 8.4% of the time at 10 expected events, 26.5% at 100 and 48% at 300, against a nominal 5%. With thousands of providers, most flags go to large providers that are merely typical.
+
+The empirical null (Efron, 2004) takes the reference from the providers themselves: if most providers are not different, the bulk of their statistics shows what not different looks like. Kalbfleisch and Wolfe (2013) brought it to the monitoring of medical providers, with one null for each group of providers of similar size.
+
+<Figure n={1} caption="One thousand simulated providers with 3 to 300 expected events; each point is a provider's mid-p z. Every provider's true ratio varies around 1 by the unexplained variation chosen, a standard deviation on the log scale, and 50 are simulated as truly different (ringed): 30 at twice the national rate and 20 at half. The shaded band is where the chosen null does not flag; above it, each group's fitted standard deviation. Statistics stop at ±4.75, the mid-p test's floor. Switch the null, and move the variation.">
+  <EmpiricalNullBands />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Write the null of a group $g$ of similar providers as $N(\mu_g, \sigma_g^2)$. Each provider's statistic is referred to its own group's null,
+
+<Equation n={1}>
+
+$$
+z^{*}_i = \frac{z_i - \hat\mu_{g(i)}}{\hat\sigma_{g(i)}}, \qquad p_i = 2\,\bar\Phi\big(|z^{*}_i|\big),
+$$
+
+</Equation>
+
+and the provider is flagged when $|z^{*}_i|$ exceeds 1.96 at the 95% level. The theoretical null is the special case $\mu = 0$, $\sigma = 1$.
+
+Why one null per size group: let a provider's true ratio vary as $e^{u_i}$, with $u_i$ of standard deviation $\tau$. Its count's variance is the Poisson variance plus the variance of its mean, about $E_i + \tau^2 E_i^2$, so the standardized count has
+
+<Equation n={2}>
+
+$$
+\operatorname{Var}(z_i) \approx 1 + \tau^2 E_i ,
+$$
+
+</Equation>
+
+a standard deviation of 1.8 at 100 expected events when $\tau = 0.15$, and close to 1 for the smallest providers. One null for every size would be too wide for small providers and too narrow for large ones, so pprof fits one in each quarter of the providers by size: by patients or records for the logistic tests, by person-time for the survival measures.
+
+The truly different providers must not shape the null they are tested against, so $\mu_g$ and $\sigma_g$ come from a robust fit. The default is Huber's M-estimate of location, with the scale taken from the median absolute deviation:
+
+<Equation n={3}>
+
+$$
+\sum_{i \in g} \psi_k\!\Big(\frac{z_i - \mu}{s}\Big) = 0, \qquad \psi_k(u) = \max\{-k,\ \min(k, u)\}, \qquad s = \frac{\operatorname{median}_{i \in g}\, |z_i - \mu|}{0.6745}.
+$$
+
+</Equation>
+
+A statistic within $k$ scale units of the centre counts in full; beyond, its influence is capped. The median absolute deviation, divided by 0.6745, estimates $\sigma$ for normal data without looking at the tails, and $k = 1.345$ keeps 95% of the mean's efficiency when there are no outliers. Tukey's bisquare, the other choice, redescends: $\psi(u) = u\,\big(1 - (u/c)^2\big)^2$ for $|u| \le c = 4.685$ and 0 beyond, so a statistic far out gets no weight at all.
+
+<Note kind="theory">The empirical null changes the question. The theoretical null asks whether a provider differs from the national rate; the empirical null asks whether it differs more than providers of its size usually do. That is right when the extra variation is noise the model cannot remove, and wrong when it is a real difference in quality shared by many providers, which the empirical null absorbs into its spread.</Note>
+
+Limits follow by inverting the calibrated test, so that an interval excludes the reference exactly when the provider is flagged: for the mid-p test, the Poisson means at which $z = \hat\mu_g \pm 1.96\,\hat\sigma_g$; for a Wald statistic, the estimate less $\hat\mu_g \pm 1.96\,\hat\sigma_g$ standard errors.
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+As R pprof's `null_model` and `calibrate`, and pprof_py's `EmpiricalNull`, compute it:
+
+1. **The statistics.** Every provider's z from its test: score, Wald or mid-p. The exact Poisson test is not calibrated; both packages refuse.
+2. **Groups by size.** The providers, sorted by size, go into four groups. R pprof deals them into blocks of $\lceil m/4 \rceil$ by rank, as the KECC production code for the PPPW and SFR measures does; pprof_py's `EmpiricalNull.fit` cuts at the quartiles of size, as the production SMR and SHR code does. The two rules agree except for providers at a boundary, as when sizes tie.
+3. **A robust fit per group**, as an intercept-only `MASS::rlm`: start at the group's mean; at each iteration re-estimate $s$, weight each statistic by $\psi(u)/u$, and take the weighted mean; stop when the residuals change by at most $10^{-4}$, relative, or after 20 iterations. Those are R pprof's defaults, with Huber's $\psi$; pprof_py's default is the bisquare, run to $10^{-8}$ or 1,000 iterations.
+4. **Guards.** A group with fewer than three statistics stops the fit, or gets the theoretical null on request; a fitted scale that is zero or not finite stops it. A common mean can replace the groups' centres.
+5. **Calibration.** $z^{*}$, its p-value and flag, and limits by inverting the calibrated test.
+
+pprof_spark has no empirical null yet: its plan lists it as later work, its provider tests use N(0, 1), and asking for another null fails.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Step | Work |
+| --- | --- |
+| Statistics | the provider tests' own |
+| Groups | one sort of the providers' sizes |
+| A robust fit per group | per iteration, a median and a weighted mean of the group's statistics |
+| Calibration and limits | one standardization per provider; mid-p limits by root finding |
+
+On the 1,000 simulated statistics of the comparison under Validation, Huber's fit took 4 or 5 iterations per group, and the bisquare run to $10^{-8}$ took 9 to 12: nothing beside computing the statistics. What the empirical null does need is every provider's statistic before any provider can be judged, a step over all providers at once between the tests and the flags.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="empirical-null" />
+
+pprof_py's estimator reimplements the intercept-only fit of `MASS::rlm`, which R pprof calls, and its empirical null follows the EmpiNull package's `fit_pci`.
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Real differences that are common get absorbed.** If a fifth of a group's providers are truly worse, by three of its standard deviations, the fitted centre moves up by 0.56 and the spread grows from 1.2 to 1.7, and only 41% of them are flagged, against 85% with the true null. With 5% of them, 80% are found. The bisquare does no better here, because both estimators use the same median-based scale.
+- **Few providers per group.** The scale comes from a median: with 50 providers in a group its standard error is about 16% of $\sigma$, with 250 about 7%. More groups follow size more closely, and each null is noisier.
+- **Two packages, two defaults.** R pprof defaults to rank groups and Huber's $\psi$ with 20 iterations; pprof_py's `EmpiricalNull.fit` to quartile groups and the bisquare run to $10^{-8}$. On the simulated statistics under Validation the groups' standard deviations differ by less than 1%, but a flag near the threshold can change. R pprof's documentation says pprof_py groups by rank; its default is quartiles. Set both explicitly when results must match.
+- **pprof_spark has only the theoretical null.** The same data give different flags in pprof_spark than in R or Python with an empirical null, and both document the survival measures with an empirical null grouped by person-time.
+- **Statistics that are not continuous.** The exact Poisson test cannot be calibrated, and a group whose statistics are mostly identical gets a scale of 0, which both packages refuse.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_py's estimator is checked against R's `MASS::rlm` on seven reference cases, among them samples of 8 and 2,000 values, a heavy-tailed one, a bimodal one and one with missing values, for the Huber, bisquare and MM presets, down to iteration counts and convergence flags. Its empirical nulls are checked against golden files from EmpiNull 1.2.0's `fit_pci`, the reference for empirical-null calibration. pprof_spark has no empirical null, so its parity matrix has no row for one.
+
+<Note kind="review">For this page, R pprof's `null_model` and pprof_py's estimator code were run on the same 1,000 simulated statistics. With the same grouping and estimator, the four groups' centres and standard deviations agree to the six decimals printed, with the same iteration counts, for both Huber's fit and the bisquare.</Note>
