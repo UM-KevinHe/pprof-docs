@@ -1,0 +1,62 @@
+{
+  "slug": "frailty-em",
+  "sources": [
+    {
+      "package": "python",
+      "piece": "FrailtyCoxPH.fit: the EM loop and the final polish",
+      "repo": "pprof_py",
+      "file": "pprof_py/models/survival/frailty_coxph.py",
+      "start": 96,
+      "end": 351,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/survival/frailty_coxph.py#L96-L351",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "gamma_posterior_moments: the E-step",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/frailty.py",
+      "start": 19,
+      "end": 55,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/frailty.py#L19-L55",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "update_gamma_theta: the θ M-step",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/frailty.py",
+      "start": 56,
+      "end": 112,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/frailty.py#L56-L112",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "baseline_hazard_lookup: the baseline as a step function",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/frailty.py",
+      "start": 113,
+      "end": 142,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/frailty.py#L113-L142",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "group_exposure: each provider's expected events at w = 1",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/frailty.py",
+      "start": 143,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/frailty.py#L143",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    }
+  ],
+  "parity": [],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

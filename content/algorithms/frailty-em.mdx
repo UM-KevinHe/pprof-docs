@@ -1,0 +1,95 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The shared frailty Cox model treats a provider's effect as a random multiplier of its patients' hazards. For record $j$ of provider $i$,
+
+<Equation n={1}>
+
+$$
+\lambda_{ij}(t) = w_i\, \lambda_0(t)\, e^{\eta_{ij}}, \qquad \eta_{ij} = Z_{ij}^{\top}\beta, \qquad w_i \sim \text{Gamma}(\text{mean } 1,\ \text{variance } \theta).
+$$
+
+</Equation>
+
+The unknowns are $\beta$, the baseline hazard, with a jump at every event time, and the frailties' variance $\theta$; the frailties themselves are never observed. With $a = 1/\theta$, $D_i$ the provider's events and $\Lambda_i = \sum_j e^{\eta_{ij}} \Lambda_0(t_{ij})$ its events expected at $w_i = 1$, integrating the frailties out gives
+
+<Equation n={2}>
+
+$$
+L = \prod_{i,j} \big(d\Lambda_0(t_{ij})\, e^{\eta_{ij}}\big)^{\delta_{ij}} \ \prod_i \frac{a^{a}\, \Gamma(a + D_i)}{\Gamma(a)\, (a + \Lambda_i)^{a + D_i}} .
+$$
+
+</Equation>
+
+Maximizing it directly means a search over $\beta$, $\theta$ and a jump at every event time, thousands of parameters coupled through every $\Lambda_i$. If the frailties were known, though, the model would be an ordinary Cox model with offsets $\log w_i$. The EM algorithm (Klein, 1992) turns that observation into a method.
+
+<Figure n={1} caption="One provider's frailty under a gamma prior with mean 1 and variance θ. The likelihood of its events peaks at observed over expected; the posterior, which EM's E-step uses, is a gamma distribution between the two. The marker is the posterior mean, copper above 1 and petrol below. Exact computations; no data are simulated.">
+  <FrailtyPosterior />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Given the data, each provider's frailty has a gamma posterior, because the gamma prior is conjugate to the Poisson-like likelihood of its events:
+
+<Equation n={3}>
+
+$$
+w_i \mid \text{data} \sim \text{Gamma}\big(\text{shape } a + D_i,\ \text{rate } a + \Lambda_i\big), \qquad
+E[w_i] = \frac{a + D_i}{a + \Lambda_i}, \qquad E[\log w_i] = \psi(a + D_i) - \log(a + \Lambda_i).
+$$
+
+</Equation>
+
+$E[w_i]$ is a shrunken observed-over-expected ratio: it puts weight $\Lambda_i/(\Lambda_i + a)$ on $D_i/\Lambda_i$ and the rest on 1, so small providers stay close to the mean and large ones keep their own ratio.
+
+The complete-data log-likelihood, as if the frailties were known, separates. Its terms in $\beta$ and the baseline are a Cox model's with offsets $\log w_i$, so with the frailties replaced by their posterior means the M-step for $(\beta, \Lambda_0)$ is an ordinary Cox fit with offsets $\log E[w_i]$ and Breslow's baseline. Its terms in $\theta$ are the gamma log-densities of the frailties, whose expectation is largest where $a = 1/\theta$ solves
+
+<Equation n={4}>
+
+$$
+\log a - \psi(a) + 1 + \frac{1}{m}\sum_i \big(E[\log w_i] - E[w_i]\big) = 0 .
+$$
+
+</Equation>
+
+<Note kind="theory">Each EM iteration raises the marginal likelihood of equation 2, so EM's fixed point is a maximum-likelihood estimate. The price is speed: EM converges linearly, at a rate set by how much of the information about $\theta$ the unobserved frailties hold, and it needs a complete Cox fit at every iteration.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+pprof_py's `FrailtyCoxPH.fit`:
+
+1. **Start** with $\theta = 0.1$ (or a given value), every $E[w_i] = 1$ and $\beta = 0$.
+2. **Cox M-step.** An ordinary `CoxPH` fit, by Newton–Raphson for up to 20 iterations to a tolerance of $10^{-9}$, with offsets $\log E[w_i]$ added to any of the data's own. The risk sets, strata, weights and ties are the package's single Cox implementation.
+3. **Exposure.** $\Lambda_i = \sum_j e^{\eta_{ij}} \big[\Lambda_0(\text{stop}_{ij}) - \Lambda_0(\text{start}_{ij})\big]$, with the Breslow baseline read as the step function it is, not interpolated, and accumulated within strata.
+4. **E-step.** The posterior moments of equation 3.
+5. **θ M-step.** Equation 4 by Newton's method on $a$, damped and backtracking to keep $a$ positive, for up to 50 steps to $10^{-8}$; skipped when $\theta$ is fixed.
+6. **Stop** when the largest relative change in $\beta$ and the relative change in $\theta$ are both below `tol` ($10^{-6}$), or after `max_iter` (50) iterations with a `ConvergenceWarning`.
+7. **Polish.** One more Cox fit at the final frailties, and the posterior moments recomputed from it.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Step | Work per EM iteration |
+| --- | --- |
+| Cox M-step | a complete Cox fit: the [risk-set sweep](/algorithms/risk-set-sweep/) inside each of its Newton iterations |
+| Exposure and E-step | one pass over the records, then $O(m)$ |
+| θ M-step | a few Newton steps on one number |
+
+The Cox fits dominate, and EM needs many of them. On 3,372 simulated records of 60 providers with 1,450 events (true $\theta = 0.3$, $\beta = 0.5$), EM took 59 iterations to meet the default tolerance and 148 to meet $10^{-10}$. Its path in $\theta$, from 0.1, was 0.209, 0.311, 0.356, 0.369, 0.372 and 0.373 before creeping back down to 0.3717.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in the package's source at the commit this site was built from.
+
+<SourceLinks slug="frailty-em" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **The iteration cap.** The example needed 59 iterations and the default allows 50: the fit stopped with a warning at $\hat\theta = 0.371671$, against 0.371683 at convergence. Here the difference is small; pprof_py's documentation warns that an early stop tends to leave $\hat\theta$ too far from zero, and suggests checking `theta_history_` and refitting with a larger `max_iter`.
+- **Weak heterogeneity.** When providers barely differ, $\theta$ heads for zero, where the gamma model degenerates; $\theta$ must stay positive, and the information about it is thin.
+- **Approximate standard errors.** pprof_py reports conditional Cox standard errors at the final frailties and marks its inference as approximate: the uncertainty in $\theta$ and in the frailties is not part of them, because a full observed-information (Louis) variance is not yet implemented.
+- **Python only.** R pprof and pprof_spark have no shared frailty model; R users have `survival::coxph` with a `frailty()` term, which on the example above did not give the same $\hat\theta$ (see Validation).
+
+<Section id="validation" n={7}>Validation</Section>
+
+No other package in the pprof ecosystem fits this model, so there is no parity row, and pprof_py's test suite at the pinned commit has no test of `FrailtyCoxPH`. Two checks were run for this page on the simulated example.
+
+<Note kind="review">The marginal log-likelihood of equation 2, recomputed independently with $\beta$ and the baseline profiled out by pprof_py's fit at fixed $\theta$, is −11974.508 at θ = 0.30, −11973.904 at pprof_py's $\hat\theta = 0.3717$, −11973.972 at 0.40 and −11974.887 at 0.4929: it peaks at pprof_py's estimate. R's `survival::coxph` with `frailty(group, distribution = "gamma")` returned $\hat\theta = 0.4929$ and $\hat\beta = 0.4797$ on the same data, against pprof_py's 0.3717 and 0.4775, with or without its sparse computation; on a second set with true θ = 0.05 the two gave 0.0568 and 0.0557. Why R's estimate sits 0.98 below the likelihood's peak was not settled here.</Note>

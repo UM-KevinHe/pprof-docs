@@ -83,7 +83,17 @@ algorithms:
     packages: [r, python, spark]
     entry: { r: 'fit_logistic_re(pd)', python: 'LogisticRandomEffectModel', spark: 'LogisticRE.fit(df, spec)' }
     page: true
-  - { slug: frailty-em, group: fitting, name: EM for shared gamma frailty, summary: 'Alternates frailties and coefficients until both settle.', usedBy: Shared frailty Cox, packages: [python] }
+  - slug: frailty-em
+    group: fitting
+    name: EM for shared gamma frailty
+    title: 'EM for shared gamma frailty: frailties and coefficients by turns'
+    summary: 'Alternates frailties and coefficients until both settle.'
+    lede: "A shared frailty multiplies all of a provider's hazards by an unobserved random factor. Given the frailties the model is an ordinary Cox fit; given the fit, each frailty has a gamma posterior in closed form. EM alternates the two, and every turn raises the marginal likelihood."
+    usedBy: Shared frailty Cox
+    model: frailty-cox
+    packages: [python]
+    entry: { python: 'FrailtyCoxPH().fit(X, ...)' }
+    page: true
   - { slug: coordinate-descent, group: fitting, name: Coordinate descent, summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.', usedBy: Penalized models, packages: [r, python] }
   - slug: poisson-binomial
     group: inference

@@ -1092,5 +1092,61 @@
     ],
     "tables": [],
     "datasets": []
+  },
+  "frailty-em": {
+    "sources": [
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/models/survival/frailty_coxph.py",
+        "from": [
+          "    def fit("
+        ],
+        "to": "    def predict_partial_hazard(",
+        "piece": "FrailtyCoxPH.fit: the EM loop and the final polish"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/frailty.py",
+        "from": [
+          "def gamma_posterior_moments("
+        ],
+        "to": "def update_gamma_theta(",
+        "piece": "gamma_posterior_moments: the E-step"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/frailty.py",
+        "from": [
+          "def update_gamma_theta("
+        ],
+        "to": "def baseline_hazard_lookup(",
+        "piece": "update_gamma_theta: the θ M-step"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/frailty.py",
+        "from": [
+          "def baseline_hazard_lookup("
+        ],
+        "to": "def group_exposure(",
+        "piece": "baseline_hazard_lookup: the baseline as a step function"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/frailty.py",
+        "from": [
+          "def group_exposure("
+        ],
+        "piece": "group_exposure: each provider's expected events at w = 1"
+      }
+    ],
+    "parity": [],
+    "tables": [],
+    "datasets": []
   }
 }

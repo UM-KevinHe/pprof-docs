@@ -275,3 +275,23 @@
 /* A long entry point wraps rather than widening the page on a phone */
 .statusbar > div { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
 .statusbar code { overflow-wrap: anywhere; }
+/* EM for shared gamma frailty */
+.fr2-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 22px; margin-bottom: 6px; }
+.fr2-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.fr2-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.2px solid var(--ink); }
+.fr2-legend .sw.lik { border-top: 1.8px dashed var(--ink-2); }
+.fr2-legend .sw.prior { border-top: 2px dotted var(--ink-3); }
+.fr2 .fr2-axis { stroke: var(--ink-3); stroke-width: 1; }
+.fr2 .fr2-one { stroke: var(--plate-line); stroke-width: 1; stroke-dasharray: 3 3; }
+.fr2 .fr2-post { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.fr2 .fr2-lik { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.fr2 .fr2-prior { fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.fr2 .fr2-mean { stroke: var(--steel); stroke-width: 1.5; }
+.fr2 .fr2-mean.above { stroke: var(--copper); }
+.fr2 .fr2-mean.below { stroke: var(--petrol); }
+.fr2 .fr2-dot { fill: var(--steel); stroke: var(--paper); stroke-width: 1.5; }
+.fr2 .fr2-dot.above { fill: var(--copper); }
+.fr2 .fr2-dot.below { fill: var(--petrol); }
+.fr2-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.fr2-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 3em; }
+@media (max-width: 760px) { .fr2-controls { grid-template-columns: minmax(0, 1fr); } }
