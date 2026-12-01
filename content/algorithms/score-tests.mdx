@@ -1,6 +1,6 @@
 <Section id="problem" n={1}>Problem</Section>
 
-To test whether provider $i$ differs from the reference $\gamma_0$, the obvious statistic is the estimate's distance from the reference in standard errors: the Wald test. It needs a finite estimate and a standard error that means something, and small providers often have neither. A provider whose patients all had the event, or none did, has no finite estimate at all; pprof holds such an effect at a bound, but a bound is not an estimate.
+To test whether provider $i$ differs from the reference $\gamma_0$, the obvious statistic is the estimate's distance from the reference in standard errors: the Wald test. It needs a finite estimate and a standard error that means something, and small providers often have neither. A provider whose patients all had the event, or none did, has no finite estimate at all; pprof holds such an effect at a bound, but a bound is not an estimate; [Firth's penalty](/algorithms/firth/) gives it a finite one.
 
 Rao's score test turns the question around: it works entirely at the reference, where everything is defined for every provider. It asks how steeply the provider's likelihood is still climbing at $\gamma_0$, measured against its curvature there.
 

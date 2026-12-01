@@ -216,3 +216,21 @@
 .en-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .en-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 3em; }
 @media (max-width: 760px) { .en-controls { grid-template-columns: minmax(0, 1fr); } }
+/* Firth's penalty */
+.fp-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 22px; margin-bottom: 6px; }
+.fp-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.fp-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.2px solid var(--ink); }
+.fp-legend .sw.lik { border-top: 1.8px dashed var(--ink-2); }
+.fp-legend .sw.jef { border-top: 2px dotted var(--ink-3); }
+.fp-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+.fp-legend .dot.firth { background: var(--ink); }
+.fp-legend .dot.ml { border: 1.8px solid var(--ink-2); }
+.fp .fp-pen { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.fp .fp-lik { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.fp .fp-jef { fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.fp .fp-firth { fill: var(--ink); }
+.fp .fp-ml { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.8; }
+.fp .fp-label, .fp .fp-note { fill: var(--ink-2); font-size: 12px; }
+.fp-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.fp-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 4.5em; }
+@media (max-width: 760px) { .fp-controls { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,100 @@
+<Section id="problem" n={1}>Problem</Section>
+
+Maximum likelihood estimates a provider's effect from its own patients' outcomes. When every patient had the event, or none did, there is no estimate: each larger, or smaller, effect fits better than the last, and the likelihood climbs toward a limit it never reaches. Small providers make this routine. A provider of 20 patients at a 20% risk has no events with probability 1.2%, so among a thousand such providers about a dozen have none.
+
+R pprof's maximum likelihood fit lets such an effect run until its iterations stop. In the example under Validation, a provider with no events ends at −7.57 with the default tolerance and at the bound, −10.95, with a tight one; neither number is an estimate. Firth (1993) penalized the likelihood with Jeffreys' prior, which keeps every estimate finite and removes the leading term of maximum likelihood's small-sample bias.
+
+<Figure n={1} caption="One provider whose effect γ is the only unknown, with the patients' risks spread around it as chosen. The likelihood, the penalty and their sum are each drawn relative to their highest value. With no events or all events the likelihood never stops rising; the penalized likelihood always turns back. Exact computations; no data are simulated.">
+  <FirthPenalty />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Firth's estimate maximizes the likelihood plus half the log-determinant of the information, the log of Jeffreys' invariant prior:
+
+<Equation n={1}>
+
+$$
+\ell^{*}(\gamma, \beta) = \ell(\gamma, \beta) + \tfrac12 \log\det I(\gamma, \beta).
+$$
+
+</Equation>
+
+As a provider's effect runs off to infinity, the information its patients carry, $\sum_j N_j p_j (1 - p_j)$, falls toward zero and its log toward $-\infty$, while the likelihood levels off: the penalized likelihood has a finite maximum. Setting its derivative to zero gives the modified score, in which each record's residual gains a term:
+
+<Equation n={2}>
+
+$$
+U^{*}_r = \sum_j \Big[\, Y_j - N_j p_j + h_j\big(\tfrac12 - p_j\big) \Big]\, x_{jr}, \qquad h_j = N_j p_j (1 - p_j)\, x_j^{\top} I^{-1} x_j ,
+$$
+
+</Equation>
+
+with $x_j = (e_i, Z_j)$ the record's row of the design. The $h_j$ are the leverages, the diagonal of the hat matrix, and they add up to the number of parameters, $m + p$. The penalty acts as if each record gained $h_j/2$ events and $h_j/2$ non-events: about one pseudo-observation per provider, split evenly. For one provider whose patients share a risk, equation 2 reads $y - np + \tfrac12 - p = 0$, so
+
+<Equation n={3}>
+
+$$
+\hat p^{\,\text{Firth}} = \frac{y + \tfrac12}{n + 1}:
+$$
+
+</Equation>
+
+the observed proportion with half an event and half a non-event added. No events among 20 patients gives 0.5/21 = 2.4%, an effect of −3.71 on the log-odds scale. For 20 patients at a 20% risk this estimate's bias is −0.003 on the log-odds scale; maximum likelihood is infinite 1.2% of the time and, leaving those cases out, biased by −0.088.
+
+Both the penalty and the leverages come through the block structure [SerBIN](/algorithms/serbin/#derivation) uses. With $I_{ii}$ provider $i$'s information, $S$ the Schur complement of the providers' block, $J_i = I_{\beta i} / I_{ii}$ and $w_j = N_j p_j (1 - p_j)$,
+
+<Equation n={4}>
+
+$$
+\log\det I = \sum_i \log I_{ii} + \log\det S, \qquad
+h_j = w_j \Big[ \frac{1}{I_{ii}} + J_i^{\top} S^{-1} J_i - 2\, Z_j^{\top} S^{-1} J_i + Z_j^{\top} S^{-1} Z_j \Big].
+$$
+
+</Equation>
+
+<Note kind="theory">Firth's penalty is not shrinkage toward the other providers. It pulls each estimate toward a risk of one half, by an amount that matters only when a provider has little information. In the example under Validation the other 38 providers' effects moved by at most 0.03.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The iteration as R pprof's `logis_firth_prov` runs it:
+
+1. **Start** with every $\gamma_i$ at the logit of the overall event rate and $\beta = 0$.
+2. **Per provider, in parallel:** the probabilities, clamped to $[10^{-10},\ 1 - 10^{-10}]$, then $I_{ii}$ and $I_{\beta i}$.
+3. **Shared:** $I_{\beta\beta}$, $J$, $S = I_{\beta\beta} - \sum_i J_i I_{i\beta}$ and its inverse, $\log\det S$, the penalized log-likelihood, and the stopping rule.
+4. **Per provider, in parallel:** the leverages of equation 4, the modified residuals $Y_j - N_j p_j + h_j(\tfrac12 - p_j)$ and the provider's modified score $u^{*}_i$.
+5. **The step**, SerBIN's block elimination applied to the modified score: $d_\beta = S^{-1}\big(u^{*}_\beta - \sum_i J_i u^{*}_i\big)$ and $d_{\gamma_i} = u^{*}_i / I_{ii} - J_i^{\top} d_\beta$.
+6. **Guard and stop.** Each $\gamma_i$ is kept within the median $\pm 10$; the default rule stops when the largest change in $\beta$ falls below $10^{-5}$, or after 10,000 iterations.
+
+Every step is a full Newton step with the expected information; there is no line search. The per-provider work runs on `threads` OpenMP threads, as in ParaFLR (Shao and He), but the $p \times p$ sums are matrix products over all records rather than per-thread partial sums, so the result does not depend on the number of threads. After a Firth fit, R pprof's likelihood-ratio test of a provider uses the penalized likelihood. pprof_py and pprof_spark have no Firth fit.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| | SerBIN | Firth |
+| --- | --- | --- |
+| Work per iteration | $O(np^2 + mp^2 + p^3)$ | the same, plus $O(np^2)$ for the leverages' quadratic forms |
+| Safeguard | backtracking | the bound on each $\gamma_i$ |
+| Iterations in the example | 6 | 6 at the default tolerance, 9 at $10^{-10}$ |
+
+The leverages need $S^{-1}$, which SerBIN already forms, and one quadratic form per record. Each provider's share stays local to it, which is what lets the work spread over threads.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="firth" />
+
+The computation follows ParaFLR, Shao and He's parallel Firth-corrected logistic regression for high-dimensional provider effects (UM-KevinHe/hpc-flr).
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Tiny providers are mostly penalty.** With no events and equal risks the estimate is $\operatorname{logit}\big(0.5/(n + 1)\big)$: −2.40 for 5 patients, −3.05 for 10 and −4.62 for 50, set by the provider's size as much as by its data. Flags for such providers are better left to the exact or score tests, which never need the estimate.
+- **Every estimate moves a little.** The penalty changes $\beta$ too, from 0.511 to 0.507 for the first coefficient in the example, so a Firth fit is not interchangeable with maximum likelihood results.
+- **Maximum likelihood's alternative is arbitrary.** Without the penalty, a separated provider's effect ends wherever the iterations stop: −7.57 and +7.81 for the example's two edited providers at the default tolerance, the bounds −10.95 and +9.05 at a tight one. R pprof's documentation says such effects sit at the bound.
+- **R only.** pprof_py and pprof_spark have no Firth fit, so a penalized fit cannot be reproduced in Python or Spark.
+
+<Section id="validation" n={7}>Validation</Section>
+
+Only R pprof fits Firth's model, so there is no parity row and no second implementation to compare with. For this page R pprof 2.0.12 was built from the pinned source and run on simulated data, `sim_kecc` with 40 providers, 5,731 records and 3 risk factors, with one provider edited to have no events and one to have all.
+
+<Note kind="review">At R pprof's Firth estimate, the modified score of equation 2, computed with leverages from the full, dense information matrix, is within $3 \times 10^{-4}$ of zero at the default tolerance and $3 \times 10^{-9}$ at a tolerance of $10^{-10}$. The leverages add up to the 43 parameters, each provider's to between 1.00 and 1.14, and the penalized log-likelihood recomputed densely matches the fit's, −2982.134.</Note>

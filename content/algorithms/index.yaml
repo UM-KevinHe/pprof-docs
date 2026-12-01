@@ -28,7 +28,17 @@ algorithms:
     packages: [r, python]
     entry: { r: 'fit_logistic_fe(algorithm = "BAN")', python: 'LogisticFixedEffectModel(algorithm="Ban")' }
     page: true
-  - { slug: firth, group: fitting, name: Firth-penalized fit, summary: 'Finite effects for providers whose outcomes are all the same.', usedBy: Logistic fixed effects, packages: [r] }
+  - slug: firth
+    group: fitting
+    name: Firth-penalized fit
+    title: "Firth's penalty: finite effects for providers with no or all events"
+    summary: 'Finite effects for providers whose outcomes are all the same.'
+    lede: "A provider whose patients all had the event, or none did, has no maximum likelihood estimate: its likelihood keeps rising as its effect runs off to infinity. Firth's penalty, half the log-determinant of the information, bends the likelihood back, so that every provider gets a finite effect and every estimate's small-sample bias shrinks."
+    usedBy: Logistic fixed effects
+    model: logistic-fe
+    packages: [r]
+    entry: { r: 'fit_logistic_fe(pd, penalty = "firth")' }
+    page: true
   - { slug: within, group: fitting, name: Within estimator, summary: 'Linear fixed effects from within-provider deviations, with no m × m block.', usedBy: Linear fixed effects, packages: [r, python, spark] }
   - slug: newton-halving
     group: fitting

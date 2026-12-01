@@ -807,5 +807,49 @@
     "parity": [],
     "tables": [],
     "datasets": []
+  },
+  "firth": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_logistic_fe.R",
+        "from": [
+          "fit_logistic_fe <- function"
+        ],
+        "piece": "fit_logistic_fe(penalty = \"firth\"), the entry point"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "src/fixed_effect.cpp",
+        "from": [
+          "List logis_firth_prov("
+        ],
+        "to": "// Likelihood-ratio test of one provider effect",
+        "piece": "logis_firth_prov: the penalized Newton iteration in C++"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "src/fixed_effect.cpp",
+        "from": [
+          "arma::vec penalized_lr("
+        ],
+        "piece": "penalized_lr: the likelihood-ratio statistic on the penalized likelihood"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_logistic_fe.R",
+        "from": [
+          "firth <- identical(fit$control$penalty, \"firth\")"
+        ],
+        "piece": "test(statistic = \"lr\") after a Firth fit"
+      }
+    ],
+    "parity": [],
+    "tables": [],
+    "datasets": []
   }
 }
