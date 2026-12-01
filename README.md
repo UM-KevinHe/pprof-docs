@@ -13,9 +13,12 @@ The visual design is the Arrowhead system from the documentation prototype: the 
 | Cox proportional hazards, in five depths | `/models/cox/` | `content/models/cox.mdx`, plus parity values generated from pprof_spark's fixtures |
 | API reference: `fit_cox()`, `CoxPH`, `CoxPH` | `/packages/<lang>/api/<symbol>/` | generated from the Rd file, the Python docstrings and the Scala source |
 | Validation | `/validation/` | generated from pprof_spark's project context and fixtures |
+| Lessons | `/learn/` | `content/lessons/index.yaml` |
+| From a probability to a provider effect | `/learn/probability-to-provider-effect/` | `content/lessons/probability-to-provider-effect.mdx` |
+| Standardized ratios and the funnel plot | `/learn/standardized-ratios-and-funnel/` | `content/lessons/standardized-ratios-and-funnel.mdx` |
 | Search | `/search/` | a Pagefind index built with the site |
 
-Learn and Algorithms are placeholders; their designs are in the prototype and move here next.
+Algorithms is a placeholder; its design is in the prototype and moves here next.
 
 ## Working on it
 
@@ -47,8 +50,9 @@ npm run preview     # serve out/ at http://localhost:3000
 - **An API page:** add the symbol to `scripts/api-symbols.json`, run `npm run generate`, and set `ref: <lang>/api/<symbol>` on the model in `content/capabilities.yaml`.
 - **A model page:** write `content/models/<id>.mdx` with the five `<Depth>` sections (idea, model, computation, code, evidence) and set `page: true` on the model in `content/capabilities.yaml`.
 - **A status:** edit `content/capabilities.yaml`; the catalog, the model page and the API pages all read it.
+- **A lesson:** write `content/lessons/<slug>.mdx` with numbered `<Section>` headings, and add it to `content/lessons/index.yaml`, whose section ids feed the rail.
 
-The MDX components are `Depth`, `Equation`, `Note`, `Figure`, `CodeTabs`, `RiskSets`, `ParityDigits` and `PrecisionFromFixtures` (`src/mdx-components.tsx`). Write equations as `$...$` and `$$...$$`; they render to MathML.
+The MDX components are `Depth` and `Section`, `Equation`, `Note`, `Figure`, `CodeTabs`, `Quiz`, `ParityDigits` and `PrecisionFromFixtures`, and the instruments `RiskSets`, `LogisticLab`, `ProviderMultiples`, `ArrowheadCost`, `ObservedExpected` and `SizeSpread` (`src/mdx-components.tsx`). `CodeTabs` takes `langs="r,python,spark"` when a PySpark block belongs under the Spark tab. Write equations as `$...$` and `$$...$$`; they render to MathML.
 
 ## Deploying
 
@@ -71,7 +75,7 @@ src/styles/         the prototype's four stylesheets, unchanged, and scaffold.cs
 
 ## Known gaps
 
-- `FunnelHero` and `RiskSets` carry the prototype's drawing code under `// @ts-nocheck`; they should become typed React components.
+- The instruments (`FunnelHero`, `RiskSets`, `LogisticLab`, `ProviderMultiples`, `ArrowheadCost`, `ObservedExpected`, `SizeSpread`) carry the prototype's drawing code under `// @ts-nocheck`, with shared helpers in `src/lib/island.ts`; they should become typed React components.
 - Only the Cox model has a page and only three API pages are generated; widen `scripts/api-symbols.json` package by package.
 - The Python generator reads numpy-style docstrings; griffe would cover the rest of pprof_py's API.
 - Statuses in `capabilities.yaml` are maintained by hand; a CI check against pprof_spark's parity matrix would catch drift.

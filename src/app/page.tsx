@@ -12,7 +12,7 @@ export default function Home() {
             <div>
               <p className="lede">pprof (provider profiling) compares health care providers on patient outcomes after adjusting for the patients they treat. It fits models with one effect per provider, turns each effect into a standardized measure, and tests every provider against a reference, in R, Python and Spark.</p>
               <div className="ctas" style={{ marginTop: 22 }}>
-                <Link className="btn primary" href="/models/cox/">Read the Cox model</Link>
+                <Link className="btn primary" href="/learn/probability-to-provider-effect/">Learn the ideas</Link>
                 <Link className="btn secondary" href="/models/">Browse models</Link>
               </div>
             </div>
@@ -39,7 +39,7 @@ export default function Home() {
           <div className="band-head"><h2 id="start-title">Start where you are</h2><p>The same model is explained at five depths: the idea, the mathematics, the computation, the code and the evidence.</p></div>
           <div className="start">
             <Link href="/models/cox/"><span className="t">A model, end to end</span><span className="d">The Cox model from risk sets to the evidence that its numbers are right.</span></Link>
-            <Link href="/models/"><span className="t">Find a model</span><span className="d">Twenty models and five shared components, with each package&rsquo;s status.</span></Link>
+            <Link href="/learn/"><span className="t">Understand the ideas</span><span className="d">Interactive lessons, from a probability curve to the funnel plot.</span></Link>
             <Link href="/packages/"><span className="t">Look up an API</span><span className="d">Signatures and parameters generated from each package&rsquo;s source.</span></Link>
             <Link href="/validation/"><span className="t">Check the evidence</span><span className="d">Tolerance classes and reference values, read from the test fixtures.</span></Link>
           </div>

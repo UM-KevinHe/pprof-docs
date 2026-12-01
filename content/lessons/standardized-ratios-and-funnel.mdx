@@ -1,0 +1,115 @@
+<Section id="observed-expected" n={1}>Observed and expected</Section>
+
+The first lesson gave every facility an effect $\gamma_i$. To compare a facility with the norm, pprof asks what its own patients would have experienced at a typical facility: same risk factors, but the typical effect $\tilde\gamma$ in place of the facility's own.
+
+<Equation n={1}>
+
+$$
+E_i = \sum_{j} \hat p_{ij}(\tilde\gamma), \qquad \operatorname{logit} \hat p_{ij}(\tilde\gamma) = \tilde\gamma + Z_{ij}^{\top}\hat\beta
+$$
+
+</Equation>
+
+That sum is the expected count $E_i$. The observed count $O_i$ is what actually happened, and their ratio is the indirectly standardized ratio:
+
+<Equation n={2}>
+
+$$
+\mathrm{SR}_i = \frac{O_i}{E_i}
+$$
+
+</Equation>
+
+<Note kind="impl">pprof takes the median of the provider effects as the typical facility, which stays put when a few effects are extreme.</Note>
+
+<Figure n={1} caption="Sixteen patients of one simulated facility. Each bar is a patient's probability of readmission at a typical facility; their sum is E. A filled square marks a patient who was readmitted; their count is O. Sicker patients raise E as well as O; only the facility's own effect moves the ratio.">
+  <ObservedExpected />
+</Figure>
+
+<Section id="indirect-direct" n={2}>Indirect or direct</Section>
+
+Indirect standardization compares a facility with what its own patients would have had elsewhere. Direct standardization asks the reverse question: what rate would the whole population have had at this facility?
+
+<Equation n={3}>
+
+$$
+\mathrm{DR}_i = \frac{\sum_{k} \hat p_{k}(\gamma_i)}{\sum_{k} \hat p_{k}(\tilde\gamma)}
+$$
+
+</Equation>
+
+Here $k$ runs over every patient in the population, not only the facility's own. The two ratios answer different questions, and pprof computes both.
+
+<Note kind="theory">Each indirect ratio uses its own facility's patients as the standard, so two facilities with different case mix are each compared with themselves. Direct ratios share one population.</Note>
+
+<Section id="swing" n={3}>Why small facilities swing</Section>
+
+Take a facility that is exactly typical and let chance run. Its ratio will not be exactly 1: with few expected events, one or two readmissions either way move it a long way. Drag the facility's size and watch the spread.
+
+<Figure n={2} caption="Left: the ratio for 600 simulated facilities of the chosen size, all with no true difference, each patient readmitted with probability 0.2. The shaded band holds the middle 95%. Right: the same band drawn for every size is the funnel; the yellow line is the size you chose.">
+  <SizeSpread />
+</Figure>
+
+The spread shrinks like one over the square root of $E$. A facility expecting 10 events can reach a ratio of 1.6 by chance alone; one expecting 150 almost never strays beyond 1.15.
+
+<Section id="funnel" n={4}>The funnel plot</Section>
+
+Draw those 95% ranges for every size at once and you have the funnel. A facility outside it is flagged, above or below the reference. Inside it, a facility is not different from the reference, however extreme its ratio looks.
+
+<Equation n={4}>
+
+$$
+1 - \frac{z}{\sqrt{E_i}} \;\lesssim\; \mathrm{SR}_i \;\lesssim\; 1 + \frac{z}{\sqrt{E_i}}
+$$
+
+</Equation>
+
+This approximation is only the shape. pprof's limits come from the test it actually runs, here the exact Poisson-binomial tail of each facility's count, so the funnel and the flags can never disagree. It is the figure on [the home page](/).
+
+<Note kind="impl">pprof_py draws its funnel limits from the same test as the flags, so a point outside the funnel is always a flagged facility.</Note>
+
+<Section id="code" n={5}>In code</Section>
+
+Each package computes the measure, runs one test per facility, and draws the funnel from that test.
+
+<CodeTabs langs="r,python,spark">
+
+```r
+sm  <- standardize(fit, type = "indirect")  # O, E and O/E per provider
+tst <- test(fit, statistic = "score")       # 1 above, -1 below, 0 not different
+plot(tst, type = "funnel")                  # limits from the same test
+```
+
+```python
+sm  = model.calculate_standardized_measures()   # O, E and O/E per facility
+tst = model.test()                              # one test per facility
+model.plot_funnel()                             # limits from the same test
+```
+
+```python
+from pprof_spark import LogisticFixedEffect
+
+fit = LogisticFixedEffect("readmitted", ["x1", "x2", "x3"], "facility",
+                          row_id="id", cluster="patient").fit(df)
+sm    = fit.standardized_measures(df, ("indirect", "direct"))   # DataFrames
+flags = fit.provider_tests(df, method="poibin_exact")
+```
+
+</CodeTabs>
+
+<Section id="check" n={6}>Check yourself</Section>
+
+<Quiz
+  question="Facility A has a ratio of 1.8 with 5 expected readmissions. Facility B has a ratio of 1.3 with 120. Which is more likely to be flagged above the reference?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Facility A: its ratio is higher.' },
+    { value: 'b', label: 'Facility B: its excess is far larger than chance allows at its size.' },
+    { value: 'c', label: 'Neither: both are within 2 of the reference.' },
+  ]}
+  feedback={{
+    a: 'Not quite. At five expected events, nine observed is within what chance produces; size matters as much as the ratio. Try another answer.',
+    b: 'Right. Nine readmissions where five were expected is within chance at that size. A hundred and fifty-six where 120 were expected is more than three standard deviations above the reference.',
+    c: 'Not quite. Distance from 1 is not the test. For facility B, 36 extra readmissions on 120 expected is far beyond chance. Try another answer.',
+  }}
+/>

@@ -1,0 +1,148 @@
+<Section id="curve" n={1}>A curve for risk</Section>
+
+Each dot below is a patient. Its position along the axis is a risk score built from age and comorbidities. A patient sits at the top if they were readmitted within 30 days, and at the bottom if not.
+
+We want a curve that gives the probability of readmission at each risk score. Logistic regression uses this S-shaped one:
+
+<Equation n={1}>
+
+$$
+p(x) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}}
+$$
+
+</Equation>
+
+Move the two sliders. $\beta_0$ slides the curve left and right; $\beta_1$ sets how steeply risk rises.
+
+<Figure n={1} caption="Forty simulated patients. The yellow handles are yours to move; the readout is the log-likelihood of your curve. Press Fit to watch Newton's method take over from wherever you left it.">
+  <LogisticLab />
+</Figure>
+
+<Section id="fit" n={2}>How good is a curve?</Section>
+
+A good curve gives high probability to the patients who were readmitted and low probability to those who were not. The log-likelihood adds up the log of the probability the curve gave to what actually happened:
+
+<Equation n={2}>
+
+$$
+\ell(\beta_0, \beta_1) = \sum_{i} \Big[\, y_i \log p(x_i) + (1 - y_i) \log\{1 - p(x_i)\} \Big]
+$$
+
+</Equation>
+
+It is never positive, and larger is better. Push it as high as you can with the sliders, then press Fit. Newton's method uses the slope and the curvature of $\ell$ to jump almost straight to the top; here it needs only a handful of steps.
+
+<Note kind="theory">$\ell$ is concave in $(\beta_0, \beta_1)$, so it has a single maximum, and Newton's method reaches it from any reasonable start.</Note>
+
+<Section id="log-odds" n={3}>The log-odds scale</Section>
+
+The S-curve is a straight line in disguise. Take the log-odds of the probability and the curve becomes $\beta_0 + \beta_1 x$:
+
+<Equation n={3}>
+
+$$
+\log\frac{p(x)}{1 - p(x)} = \beta_0 + \beta_1 x
+$$
+
+</Equation>
+
+Switch the figure to the log-odds scale to see it. This is why coefficients are reported on the log-odds scale: $\beta_1$ is the change in log-odds per unit of risk score, and $\exp(\beta_1)$ is an odds ratio.
+
+<Section id="providers" n={4}>One intercept per provider</Section>
+
+Now the patients come from different dialysis facilities, which differ in their care. Give each facility its own intercept $\gamma_i$, and keep the risk factors' coefficients $\beta$ shared by all:
+
+<Equation n={4}>
+
+$$
+\log\frac{p_{ij}}{1 - p_{ij}} = \gamma_i + Z_{ij}^{\top}\beta
+$$
+
+</Equation>
+
+The intercepts are the provider effects. A facility whose curve sits to the left readmits more patients than others would at the same risk; one whose curve sits to the right, fewer. Because $\beta$ is estimated within facilities, a facility is not blamed for treating sicker patients.
+
+<Figure n={2} caption="Four simulated facilities share one slope and differ only in their intercepts. The dashed curve is the median facility.">
+  <ProviderMultiples />
+</Figure>
+
+<Note kind="impl">A facility whose patients were all readmitted, or none, has no finite effect. pprof keeps each effect within 10 log-odds of the median, and the score test can still assess the facility.</Note>
+
+<Section id="thousands" n={5}>Thousands of intercepts</Section>
+
+With $m$ facilities and $p$ risk factors the model has $m + p$ parameters. Newton's method needs their information matrix, which has $(m + p)^2$ entries. For thousands of facilities that is tens of millions of numbers per iteration, almost all of them zero.
+
+The zeros have a pattern. A patient belongs to one facility, so the facility block $H$ is diagonal; only the border $B$, which links facilities to risk factors, and the small block $C$ are dense. Drag $m$ and watch what that pattern saves.
+
+<Figure n={3} caption="The information matrix of the provider model. Memory is for double-precision numbers; work counts the multiplications of one Newton step.">
+  <ArrowheadCost m={7000} id="m-lesson" />
+</Figure>
+
+Eliminate the diagonal block and what is left is a $p \times p$ system for the shared coefficients. Each facility's step then follows from its own sums:
+
+<Equation n={5}>
+
+$$
+S\,\Delta\beta = r, \qquad S = C - \sum_{i} \frac{b_i b_i^{\top}}{h_i}, \qquad \Delta\gamma_i = \frac{g_i - b_i^{\top}\Delta\beta}{h_i}
+$$
+
+</Equation>
+
+This is the exact Newton step, not an approximation. It is SerBIN, serial blockwise inversion Newton, and pprof_spark computes the same sums in one pass over the data per iteration, across a cluster.
+
+<Note kind="theory">$S$ is the Schur complement of $H$: the within-facility covariance of the risk factors. A risk factor that is constant within every facility makes $S$ singular, because $\beta$ is identified by within-facility variation only.</Note>
+
+<Section id="code" n={6}>In code</Section>
+
+Everything in this lesson is one call in each package. The language follows your choice at the top of the page.
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d  <- sim_kecc(n_providers = 200, seed = 1)
+pd <- pp_data(d, y = "y", x = c("x1", "x2", "x3"),
+              provider = "provider", patient = "patient", cutoff = 10)
+
+fit <- fit_logistic_fe(pd)        # SerBIN by default
+summary(fit)                       # the shared coefficients beta
+coef(fit)$gamma                    # one effect per provider
+```
+
+```python
+from pprof_py import LogisticFixedEffectModel
+
+model = LogisticFixedEffectModel()
+model.fit(df, y_var="readmitted", x_vars=["x1", "x2", "x3"],
+          provider_var="facility")     # SerBIN by default
+model.summary()                         # the shared coefficients beta
+model.test()                            # one test per facility
+```
+
+```scala
+import pprof.spark.engine.logistic.{LogisticFE, LogisticSpec, LogisticOptions}
+
+val spec = LogisticSpec(outcome = "readmitted", features = Seq("x1", "x2", "x3"),
+                        provider = "facility", cluster = Some("patient"))
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())   // SerBIN on the cluster
+```
+
+</CodeTabs>
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="Facility 12 treated six patients, and all six were readmitted. What happens to its provider effect γ₁₂?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'It is estimated like any other facility’s effect.' },
+    { value: 'b', label: 'It has no finite estimate; pprof bounds it, and the score test can still assess the facility.' },
+    { value: 'c', label: 'It is set to the median of the other facilities’ effects.' },
+  ]}
+  feedback={{
+    a: 'Not quite. With all six readmitted, the likelihood keeps rising as γ₁₂ grows, so the usual estimate does not exist. Try another answer.',
+    b: 'Right. With every outcome the same, the likelihood keeps rising as γ₁₂ grows, so there is no finite maximum. pprof keeps the effect within 10 log-odds of the median, and the score test, evaluated at the reference rather than at the estimate, still applies.',
+    c: 'Not quite. pprof does not swap in the median; that would hide the facility’s own outcomes. Try another answer.',
+  }}
+/>

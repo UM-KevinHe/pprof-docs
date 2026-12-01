@@ -49,6 +49,7 @@ models:
     group: binary
     name: Logistic fixed effects
     summary: One effect per provider, fitted by SerBIN for thousands of providers.
+    lesson: probability-to-provider-effect
     equation: '\operatorname{logit} p_{ij} = \gamma_i + Z_{ij}^\top\beta'
     glyph: sig
     r: { status: available, api: fit_logistic_fe() }
@@ -195,6 +196,7 @@ models:
     group: shared
     name: Standardization
     summary: Indirect and direct standardized ratios, rates and differences.
+    lesson: standardized-ratios-and-funnel
     equation: 'O_i / E_i'
     glyph: oe
     r: { status: available, api: standardize() }

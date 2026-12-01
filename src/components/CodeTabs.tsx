@@ -10,10 +10,14 @@ function langOf(pre: ReactNode): Lens {
   return LANG[/language-(\w+)/.exec(cls)?.[1] ?? ''] ?? 'python';
 }
 
-/** One example per language; the reader's lens decides which shows. Fenced blocks: r, python, scala. */
-export function CodeTabs({ children }: { children: ReactNode }) {
+/**
+ * One example per language; the reader's lens decides which shows. Fenced blocks: r, python, scala.
+ * `langs="r,python,spark"` assigns the blocks in order, for a PySpark block under the Spark tab.
+ */
+export function CodeTabs({ children, langs: order }: { children: ReactNode; langs?: string }) {
   const blocks = Children.toArray(children).filter(isValidElement);
-  const langs = blocks.map(langOf);
+  const given = order?.split(',').map((s) => LANG[s.trim()]);
+  const langs = blocks.map((b, i) => given?.[i] ?? langOf(b));
   return (
     <div className="code wide" data-code>
       <CodeTabBar langs={langs} />

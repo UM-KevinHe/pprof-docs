@@ -43,7 +43,7 @@ export default function Models() {
                     <span className="glyph" dangerouslySetInnerHTML={{ __html: miniGlyph(m.glyph) }} />
                     <div className="what">
                       <h3>{m.page ? <Link href={`/models/${m.id}/`}>{m.name}</Link> : m.name}</h3>
-                      <p>{m.summary}</p>
+                      <p>{m.summary}{m.lesson && <> <Link href={`/learn/${m.lesson}/`}>Lesson</Link></>}</p>
                       <div className="eqline">{m.equation ? <Tex tex={m.equation} /> : m.note}</div>
                     </div>
                     <div className="impls">

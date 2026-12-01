@@ -1,0 +1,37 @@
+# Lessons, in reading order within each track. Each lesson's text is content/lessons/<slug>.mdx;
+# its sections here feed the rail and must match the ids of its <Section> headings.
+tracks:
+  - id: binary
+    title: Binary outcomes
+    next: Exact tests and the Poisson-binomial
+lessons:
+  - slug: probability-to-provider-effect
+    track: binary
+    order: 1
+    title: From a probability to a provider effect
+    lede: Logistic regression for one group of patients, then for thousands of providers at once. You will fit a curve by hand, watch Newton's method finish the job, and see why pprof never builds the matrix a textbook would.
+    minutes: 25
+    needs: what a probability is
+    uses: [fit_logistic_fe(), LogisticFixedEffectModel, LogisticFE]
+    sections:
+      - { id: curve, label: A curve for risk }
+      - { id: fit, label: How good is a curve? }
+      - { id: log-odds, label: The log-odds scale }
+      - { id: providers, label: One intercept per provider }
+      - { id: thousands, label: Thousands of intercepts }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: standardized-ratios-and-funnel
+    track: binary
+    order: 2
+    title: Standardized ratios and the funnel plot
+    lede: How a facility's outcomes become one number that can be compared, and why a small facility's number swings so far. You will move a facility's case mix and size and watch the ratio, its expected value and its chance range respond.
+    minutes: 20
+    uses: [standardize(), calculate_standardized_measures(), standardized_measures()]
+    sections:
+      - { id: observed-expected, label: Observed and expected }
+      - { id: indirect-direct, label: Indirect or direct }
+      - { id: swing, label: Why small facilities swing }
+      - { id: funnel, label: The funnel plot }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }

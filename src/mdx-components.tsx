@@ -2,7 +2,13 @@ import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { AnchorHTMLAttributes } from 'react';
 import { CodeTabs } from '@/components/CodeTabs';
-import { Depth } from '@/components/Depth';
+import { ArrowheadCost } from '@/components/ArrowheadCost';
+import { Depth, Section } from '@/components/Depth';
+import { LogisticLab } from '@/components/LogisticLab';
+import { ObservedExpected } from '@/components/ObservedExpected';
+import { ProviderMultiples } from '@/components/ProviderMultiples';
+import { Quiz } from '@/components/Quiz';
+import { SizeSpread } from '@/components/SizeSpread';
 import { Equation } from '@/components/Equation';
 import { Figure } from '@/components/Figure';
 import { Note } from '@/components/Note';
@@ -15,5 +21,8 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 }
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
-  return { ...components, a: A, CodeTabs, Depth, Equation, Figure, Note, ParityDigits, PrecisionFromFixtures, RiskSets };
+  return {
+    ...components, a: A, ArrowheadCost, CodeTabs, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
+    ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, Section, SizeSpread,
+  };
 }

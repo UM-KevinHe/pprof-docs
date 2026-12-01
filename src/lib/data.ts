@@ -9,7 +9,7 @@ export type StatusKey = 'none' | 'planned' | 'in-progress' | 'available' | 'veri
 export type Impl = { status: StatusKey; api?: string; ref?: string; reference?: string; lifecycle?: 'experimental' | 'superseded' | 'deprecated' };
 export type Model = {
   id: string; group: string; name: string; summary: string; equation?: string; note?: string; glyph: string;
-  effects?: string[]; page?: boolean; lede?: string; r: Impl; python: Impl; spark: Impl;
+  effects?: string[]; page?: boolean; lesson?: string; lede?: string; r: Impl; python: Impl; spark: Impl;
 };
 export type Capabilities = { groups: { id: string; title: string }[]; models: Model[] };
 
@@ -43,3 +43,12 @@ export function generated<T>(p: string): T {
   return JSON.parse(fs.readFileSync(path.join(root, 'generated', p), 'utf8'));
 }
 export const apiHref = (ref: string) => `/packages/${ref}/`;
+
+export type Lesson = {
+  slug: string; track: string; order: number; title: string; lede: string; minutes: number;
+  needs?: string; uses: string[]; sections: { id: string; label: string }[];
+};
+export type Lessons = { tracks: { id: string; title: string; next?: string }[]; lessons: Lesson[] };
+export function lessons(): Lessons {
+  return yaml.load(fs.readFileSync(path.join(root, 'content/lessons/index.yaml'), 'utf8')) as Lessons;
+}
