@@ -1,0 +1,83 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "fit_cox",
+  "title": "fit_cox()",
+  "model": "cox",
+  "summary": "Cox model with provider strata or a pooled baseline",
+  "description": [
+    "Fits the Cox proportional hazards model of the survival measures (SMR, SHR, STrR) through `survival::coxph()`. By default the provider is a stratification variable, so that each provider has its own baseline hazard and the covariate effects are estimated within providers (He and Schaubel 2015); the national baseline is then the Breslow estimator over every row with the fitted linear predictor as an offset. This is the two-stage model of the KECC measures: stage one estimates the covariate effects in the stratified model, stage two estimates the optional covariates `x2` with the stage-one linear predictor as offset and gives the baseline. With `strata = \"none\"` one pooled model is fitted, without provider effects.",
+    "Rows with `included = FALSE` are left out; set `cutoff = 0` in `pp_data()` to fit every provider, as the measures do, and choose the providers to report in `test()`. When `data` has a patient column it is passed as `cluster` to `survival::coxph()`, so that the robust (patient-clustered) covariance is available from `vcov.cox()` and `summary()`. The expected number of events of every row is $E_i = \\exp(\\eta_i)\\,[\\Lambda_0(t_i) - \\Lambda_0(s_i)]$ with $\\eta_i$ the full linear predictor (covariates of both stages and the offset) and $\\Lambda_0$ the Breslow estimator of the national cumulative baseline hazard at $\\eta = 0$, weighted by the case weights; the row's martingale residual is $\\delta_i - E_i$. For `ties = \"breslow\"` these are the residuals `survival::residuals.coxph()` returns for the second-stage model, and `expected` is what the KECC measures compute as `event - residual`."
+  ],
+  "signatures": [
+    "fit_cox(\n  data,\n  strata = c(\"provider\", \"none\"),\n  x2 = NULL,\n  ties = c(\"breslow\", \"efron\"),\n  message = FALSE\n)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "data",
+          "description": "an object from `pp_data()` with a survival outcome (`time`, `event`, optional `start`, `weights` and `offset`)."
+        },
+        {
+          "name": "strata",
+          "description": "`\"provider\"` (default) or `\"none\"`."
+        },
+        {
+          "name": "x2",
+          "description": "optional names of covariate columns fitted in the second stage with the first-stage linear predictor as offset (calendar-year indicators in the KECC measures, say); they must be in `data`'s covariates `x` or be further numeric columns of the original data frame named in `x`. `NULL` (default) for no second-stage covariates."
+        },
+        {
+          "name": "ties",
+          "description": "`\"breslow\"` (default, the KECC convention) or `\"efron\"`."
+        },
+        {
+          "name": "message",
+          "description": "print the fit. Default `FALSE`."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `cox`: a list with",
+    "items": [
+      {
+        "name": "coefficients",
+        "description": "`beta` (first stage) and `beta2` (second stage, or `NULL`)."
+      },
+      {
+        "name": "stage1, stage2",
+        "description": "the `survival::coxph()` fits (`stage2` is `NULL` without `x2`)."
+      },
+      {
+        "name": "linear_predictor",
+        "description": "the full linear predictor of every included row, including the offset."
+      },
+      {
+        "name": "expected, residuals",
+        "description": "expected events and martingale residuals per row."
+      },
+      {
+        "name": "baseline",
+        "description": "a data frame with the distinct event times and the national cumulative baseline hazard."
+      },
+      {
+        "name": "data, vars, sizes, rows, control, converged",
+        "description": "as in `fit_logistic_fe()`."
+      }
+    ]
+  },
+  "example": {
+    "language": "r",
+    "code": "s <- sim_kecc(n_providers = 20, type = \"survival\", seed = 1)\nps <- pp_data(s, x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", time = \"stop\", start = \"start\",\n              event = \"event\", cutoff = 0, message = FALSE)\nfit <- fit_cox(ps)\nfit\ncoef(fit)$beta",
+    "source": "man/fit_cox.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/model_cox.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_cox.R#L78"
+  }
+}

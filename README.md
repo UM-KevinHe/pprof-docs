@@ -1,0 +1,78 @@
+# pprof-docs
+
+The documentation site for the pprof ecosystem: [pprof for R](https://github.com/UM-KevinHe/pprof), [pprof_py](https://github.com/UM-KevinHe/pprof_py) and [pprof_spark](https://github.com/UM-KevinHe/pprof_spark). It is a static Next.js site written in MDX, with mathematics rendered at build time and API pages generated from the three source repositories. It deploys to GitHub Pages.
+
+The visual design is the Arrowhead system from the documentation prototype: the stylesheets in `src/styles/` are the prototype's, unchanged, with `scaffold.css` on top.
+
+## What is here
+
+| Page | Path | Where its content comes from |
+| --- | --- | --- |
+| Home, with the funnel instrument | `/` | `src/app/page.tsx` |
+| Model catalog, 20 models and 5 components | `/models/` | `content/capabilities.yaml` |
+| Cox proportional hazards, in five depths | `/models/cox/` | `content/models/cox.mdx`, plus parity values generated from pprof_spark's fixtures |
+| API reference: `fit_cox()`, `CoxPH`, `CoxPH` | `/packages/<lang>/api/<symbol>/` | generated from the Rd file, the Python docstrings and the Scala source |
+| Validation | `/validation/` | generated from pprof_spark's project context and fixtures |
+| Search | `/search/` | a Pagefind index built with the site |
+
+Learn and Algorithms are placeholders; their designs are in the prototype and move here next.
+
+## Working on it
+
+There is no need for a local environment: open the repository in a GitHub Codespace, which installs everything and fetches the source repositories (`.devcontainer/`). Locally you need Node 20 or newer, Python 3.10 or newer and git.
+
+```bash
+npm ci              # install the pinned packages
+npm run sync        # fetch pprof, pprof_py and pprof_spark at the commits in repos.json
+npm run generate    # regenerate generated/ from them
+npm run dev         # the site at http://localhost:3000
+npm run build       # the static site in out/, with its search index
+npm run preview     # serve out/ at http://localhost:3000
+```
+
+## How generated content works
+
+`repos.json` pins each source repository to a commit. `npm run sync` fetches those commits into `.repos/` (with `SYNC_LATEST=1`, each branch head instead). `npm run generate` reads them and writes JSON under `generated/`:
+
+- `generated/api/r/*.json` from the roxygen Rd files (`scripts/gen-api-r.mjs`)
+- `generated/api/python/*.json` from numpy-style docstrings, read with Python's `ast` (`scripts/gen-api-python.py`)
+- `generated/api/spark/*.json` from the Scala signatures and case classes (`scripts/gen-api-scala.mjs`); per-field descriptions live in `content/api-notes/spark/`
+- `generated/parity/cox.json` from the hexadecimal doubles in pprof_spark's fixtures (`scripts/gen-parity.mjs`)
+- `generated/validation/tolerances.json` from the tolerance table in pprof_spark's `docs/PROJECT_CONTEXT.md`
+
+`generated/` is committed, so the site builds without fetching anything. CI regenerates it on every build and prints what changed, so a change in a source repository shows up in the pull request that bumps its pin.
+
+## Adding things
+
+- **An API page:** add the symbol to `scripts/api-symbols.json`, run `npm run generate`, and set `ref: <lang>/api/<symbol>` on the model in `content/capabilities.yaml`.
+- **A model page:** write `content/models/<id>.mdx` with the five `<Depth>` sections (idea, model, computation, code, evidence) and set `page: true` on the model in `content/capabilities.yaml`.
+- **A status:** edit `content/capabilities.yaml`; the catalog, the model page and the API pages all read it.
+
+The MDX components are `Depth`, `Equation`, `Note`, `Figure`, `CodeTabs`, `RiskSets`, `ParityDigits` and `PrecisionFromFixtures` (`src/mdx-components.tsx`). Write equations as `$...$` and `$$...$$`; they render to MathML.
+
+## Deploying
+
+1. Create the repository on GitHub and push this folder to `main`.
+2. In Settings, Pages, set Source to GitHub Actions.
+3. The workflow in `.github/workflows/deploy.yml` builds on every push and pull request, and deploys `main` to `https://<owner>.github.io/<repository>/`.
+
+The existing pkgdown and Sphinx sites stay up during the migration; the footer links to them.
+
+## Layout
+
+```
+content/            capabilities.yaml, model pages (MDX), notes merged into generated API pages
+generated/          JSON written by the generators; committed
+scripts/            sync and the generators
+src/app/            routes: home, models, packages, validation, search, placeholders
+src/components/     the design system's components, and the instruments ported from the prototype
+src/styles/         the prototype's four stylesheets, unchanged, and scaffold.css on top
+```
+
+## Known gaps
+
+- `FunnelHero` and `RiskSets` carry the prototype's drawing code under `// @ts-nocheck`; they should become typed React components.
+- Only the Cox model has a page and only three API pages are generated; widen `scripts/api-symbols.json` package by package.
+- The Python generator reads numpy-style docstrings; griffe would cover the rest of pprof_py's API.
+- Statuses in `capabilities.yaml` are maintained by hand; a CI check against pprof_spark's parity matrix would catch drift.
+- The site pins Next.js 15.5. Moving to Next.js 16 means naming the MDX plugins as strings in `next.config.mjs` for Turbopack, or building with webpack.

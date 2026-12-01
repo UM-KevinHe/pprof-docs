@@ -1,0 +1,29 @@
+[
+  {
+    "lang": "r",
+    "symbol": "fit_cox",
+    "title": "fit_cox()",
+    "summary": "Cox model with provider strata or a pooled baseline",
+    "model": "cox",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "python",
+    "symbol": "CoxPH",
+    "title": "CoxPH",
+    "summary": "Cox Proportional Hazards regression, fit by maximizing the (Breslow, by default) partial likelihood via Newton-Raphson.",
+    "model": "cox",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "spark",
+    "symbol": "CoxPH",
+    "title": "CoxPH",
+    "summary": "Stratified Cox regression on a Spark DataFrame. Strata are kept whole, packed into blocks and swept on executors; Newton steps run on the driver.",
+    "model": "cox",
+    "package": "pprof_spark",
+    "version": "0.1.0-SNAPSHOT"
+  }
+]

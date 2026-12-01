@@ -1,0 +1,29 @@
+{
+  "summary": "Stratified Cox regression on a Spark DataFrame. Strata are kept whole, packed into blocks and swept on executors; Newton steps run on the driver.",
+  "description": "Parity-verified against pprof_py 0.7.0 and R on every fixture case, and experimental until the package-level scale test. Results are bitwise identical across JDK 17 and 21 and under Spark Connect.",
+  "CoxSpec": {
+    "time": "Exit time column; the row is at risk on (entry, time].",
+    "event": "Event indicator column: 1 for an event, 0 for censored.",
+    "features": "Covariate columns; at least one.",
+    "strata": "Stratum column, usually the provider: each stratum gets its own baseline hazard.",
+    "rowId": "Row identifier, so residuals can be joined back to the input.",
+    "weight": "Case-weight column.",
+    "offset": "Offset column added to the linear predictor.",
+    "entry": "Entry-time column, for left truncation and (start, stop] data.",
+    "cluster": "Cluster column for the robust variance, usually the patient.",
+    "rowKey": "Several columns that together identify a row, instead of rowId."
+  },
+  "CoxOptions": {
+    "ties": "Ties.Breslow, the KECC convention, or Ties.Efron.",
+    "maxIterations": "Newton–Raphson iteration limit, as in survival::coxph.control.",
+    "eps": "Convergence tolerance on the log partial likelihood.",
+    "maxHalvings": "How many times a step may be halved when it lowers the likelihood.",
+    "aliasTolerance": "Pivot tolerance for detecting aliased covariates in the Cholesky factor.",
+    "confidenceLevel": "Level of the coefficient intervals.",
+    "maxStratumRows": "Optional cap on the rows of one stratum.",
+    "blocks": "How strata are packed into blocks.",
+    "robust": "Sandwich variance, per row or clustered by spec.cluster.",
+    "maxStratumBytes": "Largest stratum one task may hold.",
+    "aggregateAboveBytes": "Strata larger than this are evaluated from per-time aggregates."
+  }
+}

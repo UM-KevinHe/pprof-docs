@@ -1,0 +1,74 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/PROJECT_CONTEXT.md#L643"
+  },
+  "classes": [
+    {
+      "name": "T-fn",
+      "compares": "Objective, score, and information at fixed parameter values (relative, scaled by magnitude)",
+      "limit": "1e-12"
+    },
+    {
+      "name": "T-iter",
+      "compares": "Lockstep iterates over the first five iterations from identical starts (relative)",
+      "limit": "1e-10"
+    },
+    {
+      "name": "T-coef",
+      "compares": "Converged coefficients (absolute plus relative to the reference value)",
+      "limit": "atol 1e-10, rtol 1e-8"
+    },
+    {
+      "name": "T-var",
+      "compares": "Standard errors and covariance (relative)",
+      "limit": "1e-7"
+    },
+    {
+      "name": "T-base",
+      "compares": "Baseline cumulative hazard and survival (relative)",
+      "limit": "1e-8"
+    },
+    {
+      "name": "T-res",
+      "compares": "Residuals (absolute, scaled)",
+      "limit": "1e-9"
+    },
+    {
+      "name": "T-meas",
+      "compares": "Expected counts, ratios, and rates (relative); observed counts exact",
+      "limit": "1e-8"
+    },
+    {
+      "name": "T-test",
+      "compares": "Test statistics (relative)",
+      "limit": "1e-8"
+    },
+    {
+      "name": "T-opt",
+      "compares": "Optimizer-limited estimates: the three-stage stage 2 SDs, intercept and BLUPs, σ's profile limits, and anything computed through them when both implementations run end to end (element-wise rule)",
+      "limit": "rtol 2e-4, atol 1e-6 (D-42)"
+    },
+    {
+      "name": "T-est",
+      "compares": "pprof_spark's logistic random-effect estimates against pprof_py's tightened optimum, nearer the optimum than T-opt assumes; T-opt where σ̂ < 0.1 and against lme4",
+      "limit": "rtol 1e-6, atol 1e-9 (D-59)"
+    },
+    {
+      "name": "T-p",
+      "compares": "p-values: compare the statistics; when p < 1e-10, compare log₁₀ p (absolute 1e-6) or document the reference algorithm's accuracy limit",
+      "limit": "—"
+    },
+    {
+      "name": "T-flag",
+      "compares": "Flags match exactly, except cases within 1e-8 (relative) of a threshold, which are reported rather than failed",
+      "limit": "—"
+    },
+    {
+      "name": "T-part",
+      "compares": "Layout and platform invariance, R1 and R2 (relative)",
+      "limit": "1e-12 objective; 1e-10 parameters"
+    }
+  ]
+}

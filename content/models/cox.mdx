@@ -1,0 +1,150 @@
+<Depth id="idea" n={1}>Who is at risk, and when?</Depth>
+
+Follow patients from the start of dialysis. Some die during follow-up, some leave the study alive, some join it late. At each death the Cox model asks a narrow question: among the patients still at risk at that moment, why this one?
+
+<Note kind="theory">The baseline hazard cancels from the numerator and the denominator at every event time, which is why the partial likelihood never needs it (Cox, 1972).</Note>
+
+<Figure n={1} caption="Drag the yellow time marker, or step through the events. Patients at risk at the marked time are drawn solid; the bars at the right show each patient's relative risk. With strata, only patients of the same provider share a risk set. Simulated patients.">
+  <RiskSets />
+</Figure>
+
+Each event contributes one factor: the relative risk of the patient who had the event, divided by the total relative risk of everyone at risk with them. Multiply the factors over all events and you have the partial likelihood.
+
+<Depth id="model" n={2}>The model</Depth>
+
+For patient $j$ of provider $i$, with risk factors $Z_{ij}$, the hazard at time $t$ is
+
+<Equation n={1}>
+
+$$
+\lambda_{ij}(t) = \lambda_{0i}(t)\,\exp\!\left(Z_{ij}^{\top}\beta\right)
+$$
+
+</Equation>
+
+where $\lambda_{0i}$ is provider $i$'s baseline hazard, left unspecified. Stratifying by provider estimates $\beta$ within providers, so differences in case mix between providers cannot leak into the coefficients.
+
+<Note kind="impl">Tied event times use Breslow's approximation by default, the convention of the KECC measures. Efron's is available in every package; the exact partial likelihood for ties is not implemented.</Note>
+
+The coefficients maximize the partial likelihood, a product over event times $t_k$ of the event patient's share of the risk set of its own provider:
+
+<Equation n={2}>
+
+$$
+L(\beta) = \prod_{k} \frac{\exp\left(Z_{k}^{\top}\beta\right)}{\sum_{l \in R_{i(k)}(t_k)} \exp\left(Z_{l}^{\top}\beta\right)}
+$$
+
+</Equation>
+
+### From coefficients to a standardized ratio
+
+A second stage estimates the national baseline $\Lambda_0$ with the first stage's linear predictor $\eta$ as an offset. A row at risk on the interval $(s, t]$ then expects
+
+<Equation n={3}>
+
+$$
+E_{ij} = \exp\left(\eta_{ij}\right)\left[\Lambda_0(t_{ij}) - \Lambda_0(s_{ij})\right]
+$$
+
+</Equation>
+
+events. Summing over a provider's rows gives its expected count $E_i$, and the standardized ratio is $O_i / E_i$: the SMR when the event is death.
+
+<Note kind="review">Proportional-hazards diagnostics such as Schoenfeld residuals are not yet in pprof_spark; check the assumption in R or Python first.</Note>
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+The partial likelihood is not a sum of independent row terms: every event needs the totals of its whole risk set. Two facts make it fast anyway.
+
+**One sweep per stratum.** Sorted by time, a single backward pass accumulates the risk-set sums
+
+<Equation n={4}>
+
+$$
+S_0(t) = \sum_{l \in R(t)} e^{Z_l^{\top}\beta}, \qquad S_1(t) = \sum_{l \in R(t)} e^{Z_l^{\top}\beta} Z_l, \qquad S_2(t) = \sum_{l \in R(t)} e^{Z_l^{\top}\beta} Z_l Z_l^{\top}
+$$
+
+</Equation>
+
+from which the score and the information follow, so a Newton iteration costs $O(np^2)$.
+
+**Strata are independent.** Given $\beta$, each provider's terms involve only its own rows, so strata can be computed anywhere and in any order. That is what lets pprof_spark spread thousands of providers across a cluster.
+
+<Note kind="impl">Sums are compensated and combined in a fixed order, so results do not depend on partitioning or cluster size: fits are bitwise identical on JDK 17 and 21 and under Spark Connect.</Note>
+
+Newton–Raphson starts from $\beta = 0$ and halves any step that would lower the partial likelihood. The defaults match `survival::coxph.control`: at most 20 iterations and a tolerance of $10^{-9}$.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The same two-stage model in each package. Switch the language here or at the top of the page; your choice follows you to every page. Full references: [R](/packages/r/api/fit_cox/), [Python](/packages/python/api/CoxPH/), [Spark](/packages/spark/api/CoxPH/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+s  <- sim_kecc(n_providers = 50, type = "survival", seed = 1)
+pd <- pp_data(s, x = c("x1", "x2", "x3"), provider = "provider",
+              patient = "patient", time = "stop", start = "start",
+              event = "event", cutoff = 0)
+
+fit <- fit_cox(pd, strata = "provider", ties = "breslow")
+summary(fit)                            # risk-factor coefficients
+smr <- standardize(fit, type = "indirect")
+tst <- test(fit, statistic = "midp")    # 1 above, -1 below, 0 not different
+```
+
+```python
+from pprof_py import CoxPH
+
+model = CoxPH(ties="breslow")
+model.fit(
+    df[["x1", "x2", "x3"]],
+    start=df["start"], stop=df["stop"], event=df["event"],
+    strata=df["provider"],      # one baseline hazard per provider
+    cluster=df["patient"],      # patient-clustered robust variance
+)
+model.summary()                 # coef, exp(coef), se, z, p, interval
+```
+
+```scala
+import pprof.spark.engine.cox.{CoxPH, CoxSpec, CoxOptions, Ties}
+
+val spec = CoxSpec(
+  time = "stop", event = "event", features = Seq("x1", "x2", "x3"),
+  strata = Some("provider"), entry = Some("start"), cluster = Some("patient"))
+
+val fit = CoxPH.fit(df, spec, CoxOptions(ties = Ties.Breslow, robust = true))
+val baseline = CoxPH.baseline(df, fit)   // per-stratum baseline hazard
+```
+
+</CodeTabs>
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's `CoxPH` is compared with R's `survival::coxph` on shared synthetic data covering right-censored, left-truncated, stratified, offset and weighted fits under both tie methods; pprof_spark is compared with both. The numbers below are read from pprof_spark's test fixtures when the site is built. [How every package is validated](/validation/)
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and R 4.3.3 with survival 3.5-8 on fixture rc-stratified. Further right is closer; double precision ends near 10⁻¹⁶. The shaded range is what the package reports across every validated survival feature.">
+  <PrecisionFromFixtures />
+</Figure>
+
+<div className="parity">
+  <ParityDigits name="coefficient" feature="x1" />
+  <ParityDigits name="log partial likelihood" />
+</div>
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Right-censored data, strata, Breslow and Efron ties | survival::coxph | Verified against R | Verified |
+| Left truncation and (start, stop] data | survival::coxph | Verified against R | Verified |
+| Case weights, offsets, robust variance | survival::coxph | Verified against R | Verified |
+| Baseline hazard, prediction, residuals | survival::coxph | Verified against R | Verified |
+| Two-stage SMR and SHR | Available | Verified end to end | Verified against pprof_py |
+
+### Known limitations
+
+- The exact partial likelihood for tied times is not implemented in any package.
+- pprof_py's `CoxPH` does not warn when `max_iter` is reached; check `converged_`.
+- pprof_spark does not yet detect infinite coefficients from a monotone likelihood, and has no Schoenfeld residuals.
+
+<Note kind="perf">pprof_py fits 200,000 rows in 3,000 strata with 6 covariates in about 1.8 seconds on one vCPU with Breslow ties, as its README reports.</Note>

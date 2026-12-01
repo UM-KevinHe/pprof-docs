@@ -1,0 +1,18 @@
+{
+  "r": [
+    { "symbol": "fit_cox", "rd": "man/fit_cox.Rd", "model": "cox" }
+  ],
+  "python": [
+    { "symbol": "CoxPH", "file": "pprof_py/models/survival/coxph.py", "model": "cox",
+      "example": { "file": "README.md", "after": "### Cox proportional hazards" } }
+  ],
+  "spark": [
+    { "symbol": "CoxPH", "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala", "model": "cox",
+      "defs": ["fit", "baseline", "residuals"],
+      "classes": [
+        { "name": "CoxSpec", "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxInput.scala", "title": "spec: CoxSpec" },
+        { "name": "CoxOptions", "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala", "title": "options: CoxOptions" }
+      ],
+      "example": { "file": "docs/guide/python.md", "after": "## Cox models" } }
+  ]
+}

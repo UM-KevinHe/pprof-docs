@@ -1,0 +1,36 @@
+/* Overrides for the Next.js site; the four stylesheets above are the prototype's, unchanged. */
+:root { --f-serif: "Newsreader Variable", "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+.seg.solid button[aria-pressed="true"] { background: var(--petrol); color: var(--on-petrol); }
+.seg.quiet button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--plate-line); }
+.code [data-lang] pre { background: transparent; }
+.hljs-keyword, .hljs-built_in, .hljs-type { color: var(--syn-kw); font-weight: 500; }
+.hljs-string, .hljs-regexp { color: var(--syn-str); }
+.hljs-number, .hljs-literal { color: var(--syn-num); }
+.hljs-comment { color: var(--syn-com); font-style: italic; }
+.hljs-title.function_, .hljs-title { color: var(--syn-fn); font-weight: 600; }
+.flow > .katex, .flow > span.katex-display { grid-column: 1; }
+.eq .katex-display { margin: 0; }
+.cat-row .what h3 a { color: inherit; text-decoration: none; }
+.cat-row .what h3 a:hover { color: var(--petrol); text-decoration: underline; }
+.cat-row .impl a { color: var(--ink-2); }
+.api-main .desc code, .api-main p code { font-family: var(--f-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: var(--r-s); }
+.sig { white-space: pre; }
+.notice { background: var(--paper-2); border-radius: var(--r-l); padding: 16px 18px; font-size: 15px; color: var(--ink-2); max-width: 70ch; }
+.generated-note { font-size: 12.5px; color: var(--ink-3); margin-top: 28px; }
+.pagefind-ui { --pagefind-ui-primary: var(--petrol); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--paper); --pagefind-ui-border: var(--rule); --pagefind-ui-tag: var(--paper-2); --pagefind-ui-font: var(--f-sans); }
+.cat-row.is-designed .what h3::after { content: none; }
+.prose table { width: 100%; border-collapse: collapse; font-family: var(--f-sans); font-size: 14px; margin: 6px 0 24px; }
+.prose th, .prose td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.prose th { font-weight: 600; color: var(--ink-2); font-size: 13px; border-bottom-color: var(--ink); }
+.flow > table, .flow > .parity { grid-column: 1 / -1; }
+.flow > .parity { margin: 0 0 26px; }
+.flow > ul { padding-left: 22px; }
+.start { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.start a { display: block; padding: 16px 18px; border: 1px solid var(--rule); border-radius: var(--r-l); text-decoration: none; color: var(--ink); }
+.start a:hover { border-color: var(--petrol); }
+.start .t { display: block; font-family: var(--f-serif); font-size: 21px; margin-bottom: 4px; }
+.start .d { font-size: 14.5px; color: var(--ink-2); }
+@media (max-width: 900px) { .start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .start { grid-template-columns: minmax(0, 1fr); } }
+/* Code inside a block keeps its line breaks: the prototype's inline-code rule must not reach <pre>. */
+.prose pre code, .api-main pre code { white-space: inherit; background: none; padding: 0; font-size: inherit; border-radius: 0; }

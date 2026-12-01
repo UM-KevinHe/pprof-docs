@@ -1,0 +1,238 @@
+# The one place model × package statuses live. The catalog, the model pages and the API pages all read it.
+# status: none | planned | in-progress | available | verified   (verified = matches an independent reference)
+# lifecycle (optional): experimental | superseded | deprecated, after R's lifecycle convention
+# ref: the API page, as <lang>/api/<symbol>
+groups:
+  - { id: continuous, title: Continuous outcomes }
+  - { id: binary, title: Binary and binomial outcomes }
+  - { id: survival, title: Time to event }
+  - { id: competing, title: Competing risks }
+  - { id: shared, title: Components every model shares }
+models:
+  - id: linear-fe
+    group: continuous
+    name: Linear fixed effects
+    summary: One intercept per provider, estimated within providers.
+    equation: 'y_{ij} = \gamma_i + Z_{ij}^\top\beta + \varepsilon_{ij}'
+    glyph: lines
+    r: { status: available, api: fit_linear_fe() }
+    python: { status: available, api: LinearFixedEffectModel }
+    spark: { status: verified, api: LinearFE, lifecycle: experimental }
+  - id: linear-re
+    group: continuous
+    name: Linear random effects
+    summary: Provider intercepts drawn from a normal distribution, with REML or ML.
+    equation: '\gamma_i \sim N(0, \sigma^2)'
+    glyph: shrink
+    r: { status: available, api: fit_linear_re() }
+    python: { status: verified, api: LinearRandomEffectModel, reference: lme4 }
+    spark: { status: in-progress, api: LinearRE }
+  - id: linear-cre
+    group: continuous
+    name: Linear correlated random effects
+    summary: Random provider effects allowed to correlate with the case mix.
+    equation: '\gamma_i = \alpha + \bar Z_i^\top\delta + u_i'
+    glyph: corr
+    r: { status: available, api: fit_linear_cre() }
+    python: { status: none }
+    spark: { status: none }
+  - id: penalized-linear
+    group: continuous
+    name: 'Penalized linear: lasso, elastic net, group lasso'
+    summary: Selects risk factors; the provider effects stay unpenalized.
+    equation: '\min\ \ell(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
+    glyph: path
+    r: { status: available, api: var_select() }
+    python: { status: verified, api: PenalizedLinear, reference: glmnet }
+    spark: { status: none }
+  - id: logistic-fe
+    group: binary
+    name: Logistic fixed effects
+    summary: One effect per provider, fitted by SerBIN for thousands of providers.
+    equation: '\operatorname{logit} p_{ij} = \gamma_i + Z_{ij}^\top\beta'
+    glyph: sig
+    r: { status: available, api: fit_logistic_fe() }
+    python: { status: verified, api: LogisticFixedEffectModel, reference: R pprof }
+    spark: { status: verified, api: LogisticFE, lifecycle: experimental }
+  - id: logistic-re
+    group: binary
+    name: Logistic random effects
+    summary: Random provider intercepts, by Laplace or adaptive quadrature.
+    equation: '\gamma_i \sim N(0, \sigma^2)'
+    glyph: sigshrink
+    r: { status: available, api: fit_logistic_re() }
+    python: { status: verified, api: LogisticRandomEffectModel, reference: lme4 }
+    spark: { status: in-progress, api: LogisticRE }
+  - id: logistic-cre
+    group: binary
+    name: Logistic correlated random effects
+    summary: Random provider effects allowed to correlate with the case mix.
+    equation: '\gamma_i = \alpha + \bar Z_i^\top\delta + u_i'
+    glyph: corr
+    r: { status: available, api: fit_logistic_cre() }
+    python: { status: none }
+    spark: { status: none }
+  - id: fe-random-cluster
+    group: binary
+    name: Fixed provider effects with random clusters
+    summary: Providers as fixed effects, nested clusters such as hospitals as random.
+    equation: '\operatorname{logit} p = \gamma_i + u_c + Z^\top\beta'
+    glyph: cluster
+    r: { status: none }
+    python: { status: available, api: LogisticFERandomClusterModel }
+    spark: { status: in-progress, api: LogisticFERandomCluster }
+  - id: three-stage
+    group: binary
+    name: Three-stage model
+    summary: Providers crossed with clusters, as in the standardized readmission ratio.
+    note: Stage 1, then stage 2, then stage 3
+    glyph: stages
+    r: { status: none }
+    python: { status: available, api: LogisticThreeStageModel }
+    spark: { status: verified, api: ThreeStagePipeline, lifecycle: experimental }
+  - id: penalized-logistic
+    group: binary
+    name: 'Penalized logistic: lasso, elastic net, group lasso'
+    summary: Selects risk factors with the provider effects unpenalized.
+    equation: '\min\ {-\ell}(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
+    glyph: path
+    r: { status: available, api: var_select() }
+    python: { status: verified, api: PenalizedLogistic, reference: glmnet }
+    spark: { status: none }
+  - id: provider-penalized-logistic
+    group: binary
+    name: Provider-penalized logistic
+    summary: Shrinks the provider effects themselves, with penalized covariates.
+    equation: '\min\ {-\ell} + \lambda_1 \textstyle\sum_i \gamma_i^2 + \lambda_2 \sum_k |\beta_k|'
+    glyph: pathdots
+    r: { status: none }
+    python: { status: available, api: ProviderPenalizedLogistic }
+    spark: { status: none }
+  - id: cox
+    group: survival
+    name: Cox proportional hazards
+    summary: A baseline hazard per provider; the two-stage SMR and SHR.
+    equation: '\lambda_{ij}(t) = \lambda_{0i}(t)\, e^{Z_{ij}^\top\beta}'
+    glyph: surv
+    page: true
+    lede: A model for times to events such as death, hospitalization or transplant. Each provider keeps its own baseline hazard, and the risk factors act the same way at every provider. It underlies the standardized mortality, hospitalization and transplant ratios (SMR, SHR, STrR).
+    r: { status: available, api: fit_cox(), ref: r/api/fit_cox }
+    python: { status: verified, api: CoxPH, reference: R, ref: python/api/CoxPH }
+    spark: { status: verified, api: CoxPH, lifecycle: experimental, ref: spark/api/CoxPH }
+  - id: frailty-cox
+    group: survival
+    name: Shared frailty Cox
+    summary: A gamma frailty shared within providers, fitted by EM.
+    equation: '\lambda(t) = w_i\, \lambda_0(t)\, e^{Z^\top\beta}'
+    glyph: survband
+    r: { status: none }
+    python: { status: available, api: FrailtyCoxPH }
+    spark: { status: planned }
+  - id: time-varying-cox
+    group: survival
+    name: Time-varying coefficients
+    summary: Risk-factor effects that change over follow-up.
+    equation: '\lambda(t) = \lambda_0(t)\, e^{Z^\top\beta(t)}'
+    glyph: survtv
+    r: { status: none }
+    python: { status: available, api: TimeVaryingCoxPH }
+    spark: { status: planned }
+  - id: penalized-cox
+    group: survival
+    name: 'Penalized Cox: lasso, elastic net, group lasso'
+    summary: Risk-factor selection for time to event, with cross-validation.
+    equation: '\min\ {-\log L}(\beta) + \lambda \textstyle\sum_k |\beta_k|'
+    glyph: path
+    r: { status: available, api: var_select() }
+    python: { status: verified, api: PenalizedCoxPH, reference: glmnet }
+    spark: { status: planned }
+  - id: provider-penalized-cox
+    group: survival
+    name: Provider-penalized Cox
+    summary: Penalized provider effects alongside penalized covariates.
+    equation: '\min\ {-\log L} + \lambda_1 \textstyle\sum_i \gamma_i^2 + \cdots'
+    glyph: pathdots
+    r: { status: none }
+    python: { status: available, api: ProviderPenalizedCoxPH }
+    spark: { status: none }
+  - id: discrete-survival
+    group: survival
+    name: Discrete-time survival
+    summary: Interval hazards with provider effects and a baseline per interval.
+    equation: '\operatorname{logit} h_{ijt} = \gamma_i + \alpha_t + Z^\top\beta'
+    glyph: bars
+    r: { status: available, api: fit_discrete_fe() }
+    python: { status: available, api: DiscreteSurvival }
+    spark: { status: none }
+  - id: stepwise-cox
+    group: survival
+    name: Stepwise selection for Cox
+    summary: Forward, backward or both, by AIC, BIC or p-value.
+    note: Add or drop one term at a time
+    glyph: stepwise
+    r: { status: none }
+    python: { status: available, api: CoxPHSelector }
+    spark: { status: none }
+  - id: cause-specific
+    group: competing
+    name: Cause-specific hazards
+    summary: One Cox model per cause, the others treated as censoring.
+    equation: '\lambda_k(t) = \lambda_{0k}(t)\, e^{Z^\top\beta_k}'
+    glyph: cif
+    r: { status: none }
+    python: { status: verified, api: CauseSpecificCoxPH, reference: R }
+    spark: { status: planned }
+  - id: fine-gray
+    group: competing
+    name: Fine–Gray subdistribution hazards
+    summary: Models the cumulative incidence of one cause directly; left-truncated weights differ from R.
+    equation: 'F_k(t) = 1 - \exp\{-\Lambda_k(t)\, e^{Z^\top\beta}\}'
+    glyph: cifstack
+    r: { status: none }
+    python: { status: verified, api: FineGrayPH, reference: 'R, on right-censored data' }
+    spark: { status: planned }
+  - id: standardization
+    group: shared
+    name: Standardization
+    summary: Indirect and direct standardized ratios, rates and differences.
+    equation: 'O_i / E_i'
+    glyph: oe
+    r: { status: available, api: standardize() }
+    python: { status: verified, api: calculate_standardized_measures(), reference: R pprof }
+    spark: { status: verified, api: LogisticStandardization, lifecycle: experimental }
+  - id: provider-tests
+    group: shared
+    name: Provider tests
+    summary: Exact, score, Wald, mid-p and bootstrap tests with flags.
+    note: 'A flag of −1, 0 or 1'
+    glyph: funnel
+    r: { status: available, api: test() }
+    python: { status: verified, api: test(), reference: R pprof }
+    spark: { status: verified, api: LogisticProviderTests, lifecycle: experimental }
+  - id: reference-distributions
+    group: shared
+    name: Reference distributions
+    summary: Theoretical and size-stratified empirical nulls for the statistics.
+    equation: 'Z \sim N(\hat\mu, \hat\sigma^2)'
+    glyph: bell
+    r: { status: available, api: null_model() }
+    python: { status: available, api: empirical_null }
+    spark: { status: in-progress, api: null models }
+  - id: reliability
+    group: shared
+    name: Inter-unit reliability
+    summary: How much between-provider variation is signal.
+    equation: '\mathrm{IUR} = \sigma_b^2 / (\sigma_b^2 + \sigma_w^2)'
+    glyph: scatter
+    r: { status: available, api: iur() }
+    python: { status: available, api: iur }
+    spark: { status: none }
+  - id: displays
+    group: shared
+    name: Displays and reports
+    summary: Funnel, caterpillar, observed against expected, and HTML reports.
+    note: Every value, flag and limit comes from the test
+    glyph: caterpillar
+    r: { status: available, api: plot() }
+    python: { status: available, api: presentation }
+    spark: { status: none }

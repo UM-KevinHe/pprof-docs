@@ -1,0 +1,5 @@
+[
+  { "name": "pprof", "url": "https://github.com/UM-KevinHe/pprof.git", "branch": "pprof-main", "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0" },
+  { "name": "pprof_py", "url": "https://github.com/UM-KevinHe/pprof_py.git", "branch": "main", "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe" },
+  { "name": "pprof_spark", "url": "https://github.com/UM-KevinHe/pprof_spark.git", "branch": "main", "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c" }
+]

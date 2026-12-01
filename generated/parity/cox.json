@@ -1,0 +1,141 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures"
+  },
+  "references": {
+    "r": "R 4.3.3, survival 3.5-8",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "family": "cox",
+      "id": "rc-stratified",
+      "ties": "breslow",
+      "fit": "default",
+      "rows": 600,
+      "strata": 25,
+      "events": 412,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.4443106965554866,
+          "python": 0.44431069655548644,
+          "relDiff": 3.748130643372354e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.15470528661281466,
+          "python": -0.15470528661281469,
+          "relDiff": 1.794093545432199e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.04574959622049788,
+          "python": 0.04574959622049817,
+          "relDiff": 6.370188330395105e-15
+        },
+        {
+          "name": "standard error",
+          "feature": "x1",
+          "r": 0.05110677789888358,
+          "python": 0.051106777898883536,
+          "relDiff": 8.146348710501048e-16
+        },
+        {
+          "name": "standard error",
+          "feature": "x2",
+          "r": 0.0472227846967496,
+          "python": 0.047222784696749585,
+          "relDiff": 2.9387906488220465e-16
+        },
+        {
+          "name": "standard error",
+          "feature": "x3",
+          "r": 0.044358456140676156,
+          "python": 0.04435845614067614,
+          "relDiff": 3.128555187719596e-16
+        },
+        {
+          "name": "log partial likelihood",
+          "r": -967.9514771124495,
+          "python": -967.9514771124499,
+          "relDiff": 3.5235290324912245e-16
+        }
+      ]
+    },
+    {
+      "family": "cox",
+      "id": "rc-stratified",
+      "ties": "efron",
+      "fit": "tight",
+      "rows": 600,
+      "strata": 25,
+      "events": 412,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.4591151683005066,
+          "python": 0.45911516830050625,
+          "relDiff": 7.254539391944971e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.16119718944677516,
+          "python": -0.16119718944677533,
+          "relDiff": 1.0331039533959137e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.05018450470167318,
+          "python": 0.050184504701673294,
+          "relDiff": 2.2122825187276203e-15
+        },
+        {
+          "name": "standard error",
+          "feature": "x1",
+          "r": 0.05129990140879307,
+          "python": 0.05129990140879307,
+          "relDiff": 0
+        },
+        {
+          "name": "standard error",
+          "feature": "x2",
+          "r": 0.047357640952496546,
+          "python": 0.047357640952496546,
+          "relDiff": 0
+        },
+        {
+          "name": "standard error",
+          "feature": "x3",
+          "r": 0.04429276092439807,
+          "python": 0.04429276092439806,
+          "relDiff": 3.1331954744257237e-16
+        },
+        {
+          "name": "log partial likelihood",
+          "r": -954.6297958216829,
+          "python": -954.6297958216834,
+          "relDiff": 4.763598966603041e-16
+        }
+      ]
+    }
+  ]
+}
