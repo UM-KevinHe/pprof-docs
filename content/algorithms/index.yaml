@@ -17,10 +17,30 @@ algorithms:
     packages: [r, python, spark]
     entry: { r: 'fit_logistic_fe(algorithm = "SerBIN")', python: 'LogisticFixedEffectModel(algorithm="Serbin")', spark: LogisticFE.fit }
     page: true
-  - { slug: ban, group: fitting, name: Block ascent Newton, summary: 'An alternative for the provider model, one block of parameters at a time.', usedBy: Logistic fixed effects, packages: [r, python] }
+  - slug: ban
+    group: fitting
+    name: Block ascent Newton
+    title: 'Block ascent Newton: one block at a time'
+    summary: 'An alternative for the provider model, one block of parameters at a time.'
+    lede: "Block ascent Newton (He, Kalbfleisch, Li and Li, 2013) fits the logistic provider model by alternating: a Newton step for every provider effect with the coefficients held fixed, then one for the coefficients with the provider effects held fixed. Each step is cheap; how many it takes depends on how strongly the two blocks are coupled."
+    usedBy: Logistic fixed effects
+    model: logistic-fe
+    packages: [r, python]
+    entry: { r: 'fit_logistic_fe(algorithm = "BAN")', python: 'LogisticFixedEffectModel(algorithm="Ban")' }
+    page: true
   - { slug: firth, group: fitting, name: Firth-penalized fit, summary: 'Finite effects for providers whose outcomes are all the same.', usedBy: Logistic fixed effects, packages: [r] }
   - { slug: within, group: fitting, name: Within estimator, summary: 'Linear fixed effects from within-provider deviations, with no m × m block.', usedBy: Linear fixed effects, packages: [r, python, spark] }
-  - { slug: newton-halving, group: fitting, name: Newton–Raphson with step halving, summary: 'Maximizes the partial likelihood; halves any step that lowers it.', usedBy: Cox proportional hazards, packages: [r, python, spark], see: /models/cox/#computation }
+  - slug: newton-halving
+    group: fitting
+    name: Newton–Raphson with step halving
+    title: 'Newton–Raphson with step halving'
+    summary: 'Maximizes the partial likelihood; halves any step that lowers it.'
+    lede: "The Cox model's coefficients are fitted by Newton's method on the partial likelihood, from β = 0, with a safeguard: a step that would lower the likelihood, or overflow it, is halved until it does not. The safeguard rarely fires from zero, but it is what keeps a far start from diverging."
+    usedBy: Cox proportional hazards
+    model: cox
+    packages: [r, python, spark]
+    entry: { r: 'fit_cox(), through survival::coxph', python: 'CoxPH(max_iter=20, eps=1e-9)', spark: 'CoxOptions(maxIterations, eps, maxHalvings)' }
+    page: true
   - slug: risk-set-sweep
     group: fitting
     name: Risk-set sweep

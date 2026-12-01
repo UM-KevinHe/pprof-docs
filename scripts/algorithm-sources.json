@@ -79,7 +79,8 @@
         "label": "Covariate tests and variances"
       }
     ],
-    "tables": []
+    "tables": [],
+    "datasets": []
   },
   "poisson-binomial": {
     "sources": [
@@ -181,7 +182,8 @@
         "file": "docs/spec/logistic/provider-tests.md",
         "header": "| Observed count (500 rows"
       }
-    ]
+    ],
+    "datasets": []
   },
   "risk-set-sweep": {
     "sources": [
@@ -264,6 +266,127 @@
         "label": "(start, stop] data and left truncation"
       }
     ],
-    "tables": []
+    "tables": [],
+    "datasets": []
+  },
+  "newton-halving": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_cox.R",
+        "from": [
+          "fit_cox <- function"
+        ],
+        "piece": "fit_cox(), which fits through survival::coxph"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/optimization.py",
+        "from": [
+          "def newton_raphson("
+        ],
+        "piece": "newton_raphson: the iteration, the halving and the stopping rule"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Newton.scala",
+        "from": [
+          "object Newton"
+        ],
+        "piece": "Newton.maximize, on the driver"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Newton.scala",
+        "from": [
+          "  def relativeChange("
+        ],
+        "piece": "relativeChange: the convergence test"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala",
+        "from": [
+          "Newton.maximize"
+        ],
+        "piece": "CoxPH.fit: one distributed pass per evaluation"
+      }
+    ],
+    "parity": [
+      {
+        "match": "Cox PH, first slice",
+        "label": "Right-censored data, strata, Breslow ties"
+      },
+      {
+        "match": "Cox PH: Efron ties",
+        "label": "Efron ties, case weights and offsets"
+      }
+    ],
+    "tables": [],
+    "datasets": [
+      {
+        "id": "tiny-ties",
+        "repo": "pprof_spark",
+        "file": "fixtures/cox/tiny-ties/input.csv"
+      }
+    ]
+  },
+  "ban": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_logistic_fe.R",
+        "from": [
+          "fit_logistic_fe <- function"
+        ],
+        "piece": "fit_logistic_fe(algorithm = \"BAN\"), the entry point"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "src/fixed_effect.cpp",
+        "from": [
+          "List logis_fe_prov("
+        ],
+        "to": "// Serial blockwise inversion Newton (SerBIN).",
+        "piece": "logis_fe_prov, the alternating updates in C++"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/logistic/fixed_effect.py",
+        "from": [
+          "class BanAlgorithm"
+        ],
+        "piece": "BanAlgorithm, which centres the covariates first"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/tests/logistic/test_fe_line_search.py",
+        "from": [
+          "(\"Ban\", 1e-7)"
+        ],
+        "piece": "Test: BAN and SerBIN reach the same fit"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/tests/logistic/test_origin_and_trials.py",
+        "from": [
+          "Covariate-origin invariance of Ban"
+        ],
+        "piece": "Test: BAN does not depend on where the covariates' zero lies"
+      }
+    ],
+    "parity": [],
+    "tables": [],
+    "datasets": []
   }
 }

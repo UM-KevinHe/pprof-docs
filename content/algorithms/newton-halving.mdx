@@ -1,0 +1,97 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The partial likelihood has no closed-form maximum, so the coefficients are found by climbing it. Newton's method replaces $\ell$ near the current $\beta$ by a quadratic and jumps to that quadratic's top. Close to the optimum the jump is nearly perfect; far from it, the quadratic can be a poor guide, and the jump can land lower than it started, or so far out that $e^{\eta}$ overflows and the likelihood is no longer a number.
+
+<Figure n={1} caption="The log partial likelihood of pprof_spark's tiny-ties test case: eight records, six events, read from the repository when this site is built. Choose a start and watch Newton's method from there; hollow circles are full steps that were halved. A start of 4 reproduces the probe in pprof_spark's tutorial: two halvings in the first iteration, then plain Newton steps to the optimum.">
+  <NewtonHalving />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Near the current $\beta$, approximate $\ell$ by its second-order Taylor expansion, with $U$ the score and $I$ the information:
+
+<Equation n={1}>
+
+$$
+\ell(\beta + \Delta) \approx \ell(\beta) + U(\beta)^{\top}\Delta - \tfrac12\,\Delta^{\top} I(\beta)\,\Delta .
+$$
+
+</Equation>
+
+Maximizing the right-hand side gives the Newton step, and near the optimum the error is roughly squared at every iteration:
+
+<Equation n={2}>
+
+$$
+\Delta = I(\beta)^{-1}\,U(\beta), \qquad \beta_{k+1} - \hat\beta \approx c\,(\beta_k - \hat\beta)^2 .
+$$
+
+</Equation>
+
+Because $\ell$ is concave, $I$ is positive definite, so $U^{\top}\Delta = U^{\top} I^{-1} U > 0$: the step always points uphill. A long step can still overshoot, but a short enough one in the same direction must gain. Step halving uses exactly that:
+
+<Equation n={3}>
+
+$$
+\beta_{k+1} = \beta_k + 2^{-h}\Delta, \qquad h = \min\big\{\, h \ge 0 : \ell(\beta_k + 2^{-h}\Delta) \text{ is finite and } \ge \ell(\beta_k) \,\big\}.
+$$
+
+</Equation>
+
+The iteration stops when the log-likelihood barely moves:
+
+<Equation n={4}>
+
+$$
+\frac{|\ell(\beta_{k+1}) - \ell(\beta_k)|}{|\ell(\beta_k)|} < \varepsilon = 10^{-9}.
+$$
+
+</Equation>
+
+<Note kind="theory">The test is on $\ell$, not $\beta$: a relative change of $10^{-9}$ corresponds to a step of about $10^{-4}$ on tiny-ties. Because the step that passes the test is accepted in full, and Newton's convergence is quadratic, the returned $\beta$ is far more accurate than that.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The loop as pprof_spark's driver runs it; each evaluation of $\ell$, $U$ and $I$ is one pass of [the risk-set sweep](/algorithms/risk-set-sweep/) over the data.
+
+1. **Start** at $\beta = 0$ and evaluate; a likelihood that is not finite there fails the fit at once.
+2. **Factor** $I$ by Cholesky, failing with the names of any aliased covariates, and solve for the step.
+3. **Evaluate the full step.** If $\ell$ is finite and its relative change is below $\varepsilon$, accept the step and stop.
+4. **Otherwise halve** the step from the current $\beta$ while $\ell$ falls or is not finite, at most 20 times, then accept it and test convergence on it.
+5. **Repeat** to at most 20 iterations; a fit that reaches the limit is returned with its estimates and reported as not converged.
+
+<Note kind="review">The order of steps 3 and 4 is a deliberate choice. pprof_py halves a step whose $\ell$ fell before testing convergence; at convergence that fall is rounding noise, so whether the last step is halved depended on the order of the rows. pprof_spark tests convergence first, as R does, so the same data give the same bits. R also halves on a different schedule, averaging the new and old $\beta$ with growing weight on the old.</Note>
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Per iteration | Work |
+| --- | --- |
+| One evaluation of $\ell$, $U$ and $I$ | one pass over the data, $O(np^2)$ |
+| The Newton step | a $p \times p$ Cholesky solve, $O(p^3)$, negligible next to the pass |
+| Each halving | one more pass |
+
+From $\beta = 0$ a fit typically takes three to six iterations and no halvings, so a fit is a handful of passes. In Spark each pass is one distributed job; the solve runs on the driver. The information comes with every evaluation, so the covariance after convergence costs no further pass; halving trials compute a score and information they do not need, which a later version can skip.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="newton-halving" />
+
+R pprof fits through survival::coxph, whose compiled routines run their own Newton iteration with step halving.
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **An infinite coefficient,** when a covariate separates events from survivors, makes the likelihood rise forever. The steps settle near +1 per iteration and the fit stops at the iteration limit, or, with a looser tolerance, reports convergence with an enormous standard error. pprof_spark does not yet detect this; R warns.
+- **A likelihood that is not finite at $\beta = 0$,** from extreme offsets, fails at once; one still not finite after 20 halvings fails naming the iteration.
+- **Twenty halvings ending on a lower likelihood** are accepted anyway, so a stalled fit could in principle be declared converged.
+- **Covariates on very different scales** can trip the aliasing check, whose threshold is relative to the largest diagonal entry of $I$; covariates are centred but not scaled.
+- **The iteration limit** returns the estimates with the fit marked as not converged and a warning, never silently.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_spark's first five iterates are compared in lockstep with pprof_py's, and its iteration counts at default settings must match. Converged values are compared at tighter settings, a tolerance of $10^{-11}$ and 100 iterations, so that a difference in stopping rules cannot pass for a difference in results.
+
+<ParityBudget slug="newton-halving" />
+
+<Note kind="review">The largest coefficient ratio, 0.995 of the tolerance, is the ordering difference above: on tiny-ties pprof_py returns its second iterate plus half the final step, $1.05 \times 10^{-8}$ from the full step that pprof_spark and R both return.</Note>

@@ -1,0 +1,228 @@
+{
+  "slug": "newton-halving",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "fit_cox(), which fits through survival::coxph",
+      "repo": "pprof",
+      "file": "R/model_cox.R",
+      "start": 78,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_cox.R#L78",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "newton_raphson: the iteration, the halving and the stopping rule",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/optimization.py",
+      "start": 40,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/optimization.py#L40",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "Newton.maximize, on the driver",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Newton.scala",
+      "start": 48,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Newton.scala#L48",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "relativeChange: the convergence test",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Newton.scala",
+      "start": 111,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Newton.scala#L111",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "CoxPH.fit: one distributed pass per evaluation",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala",
+      "start": 157,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala#L157",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "Cox PH, first slice",
+      "label": "Right-censored data, strata, Breslow ties",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-coef",
+          "ratio": 0.995,
+          "case": "tiny-ties vs pprof_py, X-010"
+        },
+        {
+          "cls": "T-fn",
+          "ratio": 0.011,
+          "case": null
+        },
+        {
+          "cls": "T-iter",
+          "ratio": 0.00021,
+          "case": null
+        },
+        {
+          "cls": "T-var",
+          "ratio": 0.00029,
+          "case": null
+        },
+        {
+          "cls": "T-test",
+          "ratio": 1.3e-7,
+          "case": null
+        },
+        {
+          "cls": "T-part",
+          "ratio": 1.6e-7,
+          "case": null
+        }
+      ]
+    },
+    {
+      "id": "Cox PH: Efron ties",
+      "label": "Efron ties, case weights and offsets",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-coef",
+          "ratio": 0.596,
+          "case": null
+        },
+        {
+          "cls": "T-fn",
+          "ratio": 0.02,
+          "case": null
+        },
+        {
+          "cls": "T-iter",
+          "ratio": 0.00023,
+          "case": null
+        },
+        {
+          "cls": "T-var",
+          "ratio": 0.0015,
+          "case": null
+        },
+        {
+          "cls": "T-test",
+          "ratio": 1.6e-7,
+          "case": null
+        },
+        {
+          "cls": "T-part",
+          "ratio": 0,
+          "case": null
+        }
+      ]
+    }
+  ],
+  "tables": {},
+  "datasets": {
+    "tiny-ties": {
+      "columns": [
+        "id",
+        "stratum",
+        "time",
+        "event",
+        "weight",
+        "offset",
+        "x1"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0.5
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          -0.25
+        ],
+        [
+          2,
+          0,
+          2,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          3,
+          1,
+          1,
+          0,
+          -1
+        ],
+        [
+          5,
+          0,
+          3,
+          1,
+          1,
+          0,
+          0.75
+        ],
+        [
+          6,
+          0,
+          4,
+          0,
+          1,
+          0,
+          0.25
+        ],
+        [
+          7,
+          0,
+          4,
+          1,
+          1,
+          0,
+          -0.5
+        ]
+      ],
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/fixtures/cox/tiny-ties/input.csv",
+      "file": "fixtures/cox/tiny-ties/input.csv",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  },
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

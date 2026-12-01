@@ -1,0 +1,81 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The logistic provider model has $m$ provider effects $\gamma$ and $p$ shared coefficients $\beta$, and a Newton step for all of them at once needs the coupling between the two blocks. [SerBIN](/algorithms/serbin/) solves that coupling exactly. Block ascent Newton, the earlier of pprof's two algorithms, avoids it: it alternates a cheap step for one block with the other held fixed. The price is the number of steps, which depends on how strongly the blocks are coupled.
+
+<Figure n={1} caption="A two-parameter quadratic stand-in for the provider model: one provider effect γ, one coefficient β, and a covariate whose mean sits a chosen number of standard deviations from zero. The black path alternates between the blocks; the petrol arrow is the exact Newton step. Shift the covariate, or centre it.">
+  <BlockAscentPath />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+With the scores and information of [SerBIN's derivation](/algorithms/serbin/#derivation), a Newton step for the provider effects with $\beta$ held fixed involves each provider's own sums only:
+
+<Equation n={1}>
+
+$$
+\Delta\gamma_i = \frac{g_i}{h_i}, \qquad i = 1, \dots, m .
+$$
+
+</Equation>
+
+A Newton step for the coefficients with $\gamma$ held fixed uses the coefficients' own block of the information:
+
+<Equation n={2}>
+
+$$
+\Delta\beta = C^{-1} g_\beta .
+$$
+
+</Equation>
+
+The exact Newton step instead solves $S\,\Delta\beta = r$ with $S = C - \sum_i b_i b_i^{\top}/h_i$. Block ascent uses $C$ where the exact step uses $S$: it leaves out the coupling $B$ between the blocks. Near the optimum, where $\ell$ is close to quadratic, each sweep through both blocks shrinks the error by about the squared coupling $\rho^2$:
+
+<Equation n={3}>
+
+$$
+\lVert \theta_{k+1} - \hat\theta \rVert \approx \rho^2\, \lVert \theta_k - \hat\theta \rVert, \qquad \text{sweeps to a tolerance } \tau \approx \frac{\log \tau}{\log \rho^2}.
+$$
+
+</Equation>
+
+Convergence is linear, against Newton's quadratic convergence. When $\rho$ is near 1 the count explodes: at $\rho^2 = 0.96$, reaching $10^{-8}$ takes about 470 sweeps.
+
+<Note kind="theory">The provider effects carry the model's intercept. A covariate whose mean is far from zero acts as a second intercept, so it couples strongly with every provider effect; centring it removes that part of the coupling. What remains comes from case mix that genuinely differs between providers.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The iteration as R pprof's C++ runs it:
+
+1. **Provider effects.** Compute every provider's $g_i$ and $h_i$ in one pass and take the step of equation 1 for all providers together, shortened by Armijo backtracking if it does not gain enough.
+2. **Bound** every $\gamma_i$ to within 10 of the median provider effect, as SerBIN does.
+3. **Coefficients.** With the new $\gamma$, compute $C$ and $g_\beta$ in another pass and take the step of equation 2, again with backtracking.
+4. **Stop** when the accepted change in $\beta$ is below the tolerance in every coordinate ($10^{-5}$ by default), or at the iteration limit (10,000), with a warning.
+
+pprof_py runs the same alternation on centred covariates, $Z - \bar Z$, and converts the provider effects back afterwards, $\gamma = \gamma_c - \bar Z^{\top}\beta$. R pprof's loop uses the covariates as given.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Per iteration | Block ascent Newton | SerBIN |
+| --- | --- | --- |
+| Passes over the data | two, one per block, plus line searches | one, plus the line search |
+| Linear algebra | $m$ divisions and one $p \times p$ solve | the same, plus forming $S$ from $m$ rank-one terms |
+| Iterations | linear convergence, rate set by the coupling | quadratic convergence, a handful |
+
+Each block ascent iteration is a little cheaper, but the count is what matters. pprof_py records it on one of its reference datasets: 19 iterations with centred covariates, 705 with the covariates shifted by $(+5, -3)$, and no convergence within 10,000 at $(+50, -30)$. SerBIN's exact steps do not depend on where the covariates' zero lies.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from. pprof_spark does not implement block ascent; SerBIN fits the model there.
+
+<SourceLinks slug="ban" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Strong coupling** slows the iteration to a crawl; a fit can reach the iteration limit with $\beta$ still moving. R pprof warns that the fit stopped at `max_iter` without meeting the stopping rule.
+- **Covariates far from zero** are the commonest cause of coupling. In R pprof the iteration count depends on where the covariates' zero lies; centre them first, or use SerBIN.
+- **A loose tolerance can stop early:** under slow, linear convergence a small change in $\beta$ per sweep does not mean $\beta$ is close to the optimum.
+- **Providers with no events, or only events,** have no finite effect, and are held at the bound as in SerBIN.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_py's tests fit the same data with both algorithms and require block ascent to reach SerBIN's fit, to $10^{-7}$ where SerBIN's own test uses $10^{-8}$. A second test shifts the covariates' origin and requires block ascent's results not to change, which is what centring buys. R pprof's implementation, from the algorithm's authors, is the reference.

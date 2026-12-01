@@ -23,7 +23,7 @@ for (const [slug, cfg] of Object.entries(config)) {
     const url = sourceUrl(s.repo, s.file) + `#L${start}` + (end && end > start ? `-L${end}` : '');
     return { package: s.package, piece: s.piece, repo: s.repo, file: s.file, start, end: end ?? null, url, commit: commit(s.repo) };
   });
-  const parity = cfg.parity.map((p) => {
+  const parity = (cfg.parity ?? []).map((p) => {
     const row = matrix.find((l) => l.startsWith('|') && (p.match ? l.split('|')[1]?.trim().startsWith(p.match) : l.split('|')[1]?.includes(`(${p.id})`)));
     if (!row) throw new Error(`${slug}: parity row ${p.match ?? `(${p.id})`} not found in docs/parity/matrix.md`);
     const cells = row.split('|').slice(1, -1).map((c) => c.trim());
@@ -47,5 +47,11 @@ for (const [slug, cfg] of Object.entries(config)) {
     for (let k = at + 2; k < lines.length && lines[k].startsWith('|'); k++) rows.push(cells(lines[k]));
     tables[t.id] = { header: cells(lines[at]), rows, url: sourceUrl(t.repo, t.file) + `#L${at + 1}`, file: t.file, commit: commit(t.repo) };
   }
-  write(`algorithms/${slug}.json`, { slug, sources, parity, tables, matrix: { url: sourceUrl('pprof_spark', 'docs/parity/matrix.md'), commit: commit('pprof_spark') } });
+  const datasets = {};
+  for (const d of cfg.datasets ?? []) {
+    const [head, ...lines] = read(d.repo, d.file).trim().split('\n');
+    const columns = head.split(',');
+    datasets[d.id] = { columns, rows: lines.map((l) => l.split(',').map(Number)), url: sourceUrl(d.repo, d.file), file: d.file, commit: commit(d.repo) };
+  }
+  write(`algorithms/${slug}.json`, { slug, sources, parity, tables, datasets, matrix: { url: sourceUrl('pprof_spark', 'docs/parity/matrix.md'), commit: commit('pprof_spark') } });
 }

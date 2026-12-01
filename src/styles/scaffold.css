@@ -116,3 +116,28 @@
 @media (max-width: 760px) { .sweep-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .sweep .chart text, .sweep .pid { font-size: 19px; } .sweep .life { stroke-width: 4; } }
 .pt.move { transition: transform 1s cubic-bezier(.65, 0, .35, 1), opacity .2s; }
+/* Newton with step halving */
+.newton-grid { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; align-items: start; }
+.newton .nh-curve { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.newton .nh-step { stroke: var(--petrol); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.newton .nh-iterate { fill: var(--petrol); }
+.newton .nh-start { fill: var(--hl); stroke: var(--ink); stroke-width: 2; }
+.newton .nh-rejected { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 2 2; }
+.newton .nh-label { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.newton-panel { display: grid; gap: 12px; }
+.newton-say, .ban-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; }
+/* Block ascent */
+.ban-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 26px; align-items: start; }
+.ban-plot { width: 100%; height: auto; display: block; }
+.ban .ban-ground { fill: var(--paper); stroke: var(--plate-line); }
+.ban .ban-contour { fill: none; stroke: var(--plate-line); stroke-width: 1.4; }
+.ban .ban-path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.ban .ban-newton { stroke: var(--petrol); stroke-width: 2.4; }
+.ban .ban-start { fill: var(--hl); stroke: var(--ink); stroke-width: 2; }
+.ban .ban-opt { fill: var(--petrol); }
+.ban .ban-axis { font-family: var(--f-math); font-style: italic; font-size: 16px; fill: var(--ink-2); }
+.ban-panel { display: grid; gap: 12px; align-content: start; }
+.ban-panel .legend-line, .prose .ban-panel .legend-line { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--f-sans); font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.legend-line .sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--ink); }
+.legend-line .sw.newton { border-top: 2.4px solid var(--petrol); }
+@media (max-width: 760px) { .newton-grid, .ban-grid { grid-template-columns: minmax(0, 1fr); } .ban-plot { max-width: 320px; } }

@@ -4,7 +4,9 @@ import type { AnchorHTMLAttributes } from 'react';
 import { CodeTabs } from '@/components/CodeTabs';
 import { ArrowheadCost } from '@/components/ArrowheadCost';
 import { BacktrackLadder } from '@/components/BacktrackLadder';
+import { BlockAscentPath } from '@/components/BlockAscentPath';
 import { BlockElimination } from '@/components/BlockElimination';
+import { NewtonHalving } from '@/components/NewtonHalving';
 import { ParityBudget } from '@/components/ParityBudget';
 import { PoissonBinomialExplorer } from '@/components/PoissonBinomialExplorer';
 import { SourceTable } from '@/components/SourceTable';
@@ -29,7 +31,7 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockElimination, CodeTabs, ParityBudget, PoissonBinomialExplorer, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
+    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
   };
 }

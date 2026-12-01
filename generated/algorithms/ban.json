@@ -1,0 +1,62 @@
+{
+  "slug": "ban",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "fit_logistic_fe(algorithm = \"BAN\"), the entry point",
+      "repo": "pprof",
+      "file": "R/model_logistic_fe.R",
+      "start": 92,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_logistic_fe.R#L92",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "logis_fe_prov, the alternating updates in C++",
+      "repo": "pprof",
+      "file": "src/fixed_effect.cpp",
+      "start": 111,
+      "end": 209,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/src/fixed_effect.cpp#L111-L209",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "BanAlgorithm, which centres the covariates first",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/logistic/fixed_effect.py",
+      "start": 411,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/logistic/fixed_effect.py#L411",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "Test: BAN and SerBIN reach the same fit",
+      "repo": "pprof_py",
+      "file": "pprof_py/tests/logistic/test_fe_line_search.py",
+      "start": 45,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/tests/logistic/test_fe_line_search.py#L45",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "Test: BAN does not depend on where the covariates' zero lies",
+      "repo": "pprof_py",
+      "file": "pprof_py/tests/logistic/test_origin_and_trials.py",
+      "start": 1,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/tests/logistic/test_origin_and_trials.py#L1",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    }
+  ],
+  "parity": [],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}
