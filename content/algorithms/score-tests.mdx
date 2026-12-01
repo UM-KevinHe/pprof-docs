@@ -1,0 +1,114 @@
+<Section id="problem" n={1}>Problem</Section>
+
+To test whether provider $i$ differs from the reference $\gamma_0$, the obvious statistic is the estimate's distance from the reference in standard errors: the Wald test. It needs a finite estimate and a standard error that means something, and small providers often have neither. A provider whose patients all had the event, or none did, has no finite estimate at all; pprof holds such an effect at a bound, but a bound is not an estimate.
+
+Rao's score test turns the question around: it works entirely at the reference, where everything is defined for every provider. It asks how steeply the provider's likelihood is still climbing at $\gamma_0$, measured against its curvature there.
+
+<Figure n={1} caption="One simulated provider whose patients average a 20% risk at the reference, tested three ways at the 95% level. The black curve is the provider's log-likelihood relative to the reference; dashed curves are each test's quadratic approximation, and the yellow segment is what each test measures. Set the events to 0, or to the number of patients, to see the Wald test lose its footing.">
+  <ProviderTestTrinity />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+With the coefficients held at $\hat\beta$, provider $i$'s log-likelihood is a function of its own effect alone:
+
+<Equation n={1}>
+
+$$
+\ell_i(\gamma) = \sum_{j \in i} \Big[\, y_j\big(\gamma + Z_j^{\top}\hat\beta\big) - \log\big(1 + e^{\gamma + Z_j^{\top}\hat\beta}\big) \Big].
+$$
+
+</Equation>
+
+Its slope and curvature at the reference are the provider's observed count less its expected count, and the count's variance, with $\pi^0_j = \sigma(\gamma_0 + Z_j^{\top}\hat\beta)$:
+
+<Equation n={2}>
+
+$$
+U_i(\gamma_0) = \sum_{j \in i} \big(y_j - \pi^0_j\big) = O_i - E_i, \qquad
+I_i(\gamma_0) = \sum_{j \in i} \pi^0_j \big(1 - \pi^0_j\big) = V_i .
+$$
+
+</Equation>
+
+The score statistic is the slope in units of its own standard deviation:
+
+<Equation n={3}>
+
+$$
+z_i = \frac{U_i(\gamma_0)}{\sqrt{I_i(\gamma_0)}} = \frac{O_i - E_i}{\sqrt{V_i}} .
+$$
+
+</Equation>
+
+For grouped records of $n_j$ trials, $E_i = \sum n_j \pi^0_j$ and $V_i = \sum n_j \pi^0_j(1 - \pi^0_j)$. The Wald and likelihood-ratio statistics measure the same distance from the other end:
+
+<Equation n={4}>
+
+$$
+z^{\mathrm{W}}_i = \frac{\hat\gamma_i - \gamma_0}{\operatorname{SE}(\hat\gamma_i)}, \qquad
+z^{\mathrm{LR}}_i = \operatorname{sign}(O_i - E_i)\,\sqrt{2\big[\ell_i(\hat\gamma_i) - \ell_i(\gamma_0)\big]} .
+$$
+
+</Equation>
+
+All three agree for large providers, where $\ell_i$ is close to a parabola. They part where it is not, and only the score statistic never needs $\hat\gamma_i$.
+
+<Note kind="theory">The score statistic is the observed count standardized by its mean and variance under the hypothesis: exactly the normal approximation to [the exact Poisson-binomial test](/algorithms/poisson-binomial/). Solved for the ratio, it gives the funnel's familiar shape, $O_i/E_i$ within $1 \pm c\sqrt{V_i}/E_i$.</Note>
+
+When a patient contributes several records, the records' outcomes are correlated and $V_i$ understates the count's variance. R pprof and pprof_py offer a robust score statistic that sums residuals within each patient $k$ first:
+
+<Equation n={5}>
+
+$$
+V^{\mathrm{robust}}_i = \sum_{k \in i} \Big( \sum_{j \in k} \big(y_j - \pi^0_j\big) \Big)^2 ,
+$$
+
+</Equation>
+
+and a stabilized one that replaces it with a variance built from a correlation of residuals pooled over all patients by record position.
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The test as pprof_spark runs it, provider by provider where each provider's records already live:
+
+1. **The reference.** $\gamma_0$, the median of the fitted provider effects, is computed once on the driver and sent to the executors with $\hat\beta$.
+2. **One walk** over the provider's records gives $\pi^0_j$, clipped away from 0 and 1, and with it $O_i$, $E_i$ and $V_i$.
+3. **The statistic** $z_i$ of equation 3; a provider with $V_i$ below $10^{-14}$, whose patients all have probabilities of almost exactly 0 or 1 at the reference, gets $z_i = 0$.
+4. **The decision.** The p-value is $2\bar\Phi(|z_i|)$, and the provider is flagged above or below the reference when $|z_i|$ exceeds the critical value.
+
+R pprof also gives the score test confidence limits for $\gamma_i$, by solving $z_i(g) = \pm c$ for the effects $g$ the test would not reject, so that an interval excludes the reference exactly when the provider is flagged. pprof_py and pprof_spark report no limits for the score test. All three hold $\hat\beta$ at the full model's estimate; R alone also offers a restricted score test that re-solves the other parameters under the hypothesis.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Test | Work per provider | What it needs |
+| --- | --- | --- |
+| Score | one walk over its records, $O(n_i)$, no iteration | $\hat\beta$ and $\gamma_0$ |
+| Wald | none | the fitted $\hat\gamma_i$ and its variance |
+| Likelihood ratio | one evaluation of the likelihood | the fit |
+| Exact | $O\big(n_i \cdot \min(o,\ n_i - o)\big)$ | the records |
+| Bootstrap | 10,000 simulated counts | the records |
+
+The score test is the cheapest test that reads the data, and its cost does not depend on how far a provider is from the reference. Limits by inversion, in R, add a root-finding search per limit.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="score-tests" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Few expected events.** The count is skewed, and the normal reference misjudges exactly the tails that decide a flag; the exact test does not. The [Poisson-binomial page](/algorithms/poisson-binomial/) shows by how much.
+- **A variance of almost zero.** A provider whose patients all have probabilities of almost exactly 0 or 1 at the reference gets $z = 0$ and is never flagged by the score test.
+- **Several records per patient.** The naive variance ignores the correlation between a patient's records and flags too often. Use the robust or stabilized statistic in R pprof or pprof_py; pprof_spark has only the naive one.
+- **$\hat\beta$ is treated as known.** With a national model fitted on every provider its uncertainty is small beside one provider's, but it is not part of the test.
+- **Infinite limits.** In R, a provider with no events has no finite lower limit and one with all events no finite upper limit; a patient-clustered statistic, bounded by the square root of the number of events, can leave a limit infinite for a provider with very few.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_spark's score test is compared with pprof_py's and with R pprof's, on test cases that include providers with no events and grouped binomial records, as part of the logistic provider tests.
+
+<ParityBudget slug="score-tests" />
+
+<Note kind="review">The ratios are shared with the exact test, which the same comparison covers; the largest, 0.0528 of the tolerance, comes from the binomial test case.</Note>

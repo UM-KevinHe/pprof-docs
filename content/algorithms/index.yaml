@@ -67,7 +67,17 @@ algorithms:
     entry: { r: 'test(fit, statistic = "exact")', python: 'model.test(test_method="poibin_exact")', spark: LogisticProviderTests.test }
     page: true
   - { slug: exact-midp, group: inference, name: Exact Poisson and mid-p tests, summary: 'Observed against expected events for time-to-event measures.', usedBy: Provider tests, packages: [r, python, spark] }
-  - { slug: score-tests, group: inference, name: Score tests at the reference, summary: "Defined even when a provider's estimate does not exist.", usedBy: Provider tests, packages: [r, python, spark] }
+  - slug: score-tests
+    group: inference
+    name: Score tests at the reference
+    title: 'Score tests at the reference'
+    summary: "Defined even when a provider's estimate does not exist."
+    lede: "A provider can be tested where its estimate lies or where the hypothesis lies. The Wald test starts from the estimate, which a small provider may not have; the score test starts from the reference, where everything is always defined, and costs one pass over the provider's records."
+    usedBy: Provider tests
+    model: provider-tests
+    packages: [r, python, spark]
+    entry: { r: 'test(fit, statistic = "score")', python: 'model.test(test_method="score")', spark: 'LogisticProviderTests.test(df, fit, method = "score")' }
+    page: true
   - { slug: robust-variance, group: inference, name: Robust and clustered variances, summary: 'Sandwich estimates with patients as clusters.', usedBy: Tests and intervals, packages: [r, python, spark] }
   - { slug: empirical-null, group: inference, name: Empirical null, summary: 'A reference distribution fitted within groups of providers of similar size.', usedBy: Reference distributions, packages: [r, python] }
   - { slug: strata-blocks, group: scale, name: Strata packed into blocks, summary: 'Row data crosses the network once; iterations move only summaries.', usedBy: Every pprof_spark model, packages: [spark], see: /models/cox/#computation }

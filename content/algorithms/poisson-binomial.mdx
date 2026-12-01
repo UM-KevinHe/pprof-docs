@@ -16,6 +16,8 @@ and the provider's count of events $O_i$ is a sum of independent Bernoulli outco
   <PoissonBinomialExplorer />
 </Figure>
 
+The normal approximation in the figure is exactly the [score test](/algorithms/score-tests/): the count standardized by its mean and variance at the reference.
+
 <Note kind="theory">The count's variance, $\sum_j \pi_j(1 - \pi_j)$, is smaller than a binomial's with the same mean by $\sum_j (\pi_j - \bar\pi)^2$ whenever the patients' risks differ. Case mix changes the test, not only the expected count.</Note>
 
 <Section id="derivation" n={2}>Derivation</Section>

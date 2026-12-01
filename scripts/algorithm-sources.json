@@ -388,5 +388,71 @@
     "parity": [],
     "tables": [],
     "datasets": []
+  },
+  "score-tests": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_logistic_fe.R",
+        "from": [
+          "test.logistic_fe <- function"
+        ],
+        "piece": "test(), with the naive, robust and stabilized score statistics"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_logistic_fe.R",
+        "from": [
+          "} else if (statistic == \"score\") {"
+        ],
+        "piece": "The score branch, with its limits by inversion"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+        "from": [
+          "elif test_method == \"score\":"
+        ],
+        "piece": "The naive score test"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+        "from": [
+          "elif test_method in (\"robust_score\", \"stabilized_score\"):"
+        ],
+        "piece": "The patient-clustered score tests"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+        "from": [
+          "def _stabilized_meat("
+        ],
+        "piece": "_stabilized_meat: the pooled correlation for the stabilized variance"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticProviderTests.scala",
+        "from": [
+          "      case \"score\" =>"
+        ],
+        "piece": "The score test, provider by provider where the records live"
+      }
+    ],
+    "parity": [
+      {
+        "id": "2c",
+        "label": "Logistic provider tests"
+      }
+    ],
+    "tables": [],
+    "datasets": []
   }
 }

@@ -1,0 +1,91 @@
+{
+  "slug": "score-tests",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "test(), with the naive, robust and stabilized score statistics",
+      "repo": "pprof",
+      "file": "R/test_logistic_fe.R",
+      "start": 104,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_logistic_fe.R#L104",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "The score branch, with its limits by inversion",
+      "repo": "pprof",
+      "file": "R/test_logistic_fe.R",
+      "start": 167,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_logistic_fe.R#L167",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "The naive score test",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+      "start": 210,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/logistic/fixed_effect/provider_tests.py#L210",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "The patient-clustered score tests",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+      "start": 219,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/logistic/fixed_effect/provider_tests.py#L219",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "_stabilized_meat: the pooled correlation for the stabilized variance",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+      "start": 47,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/logistic/fixed_effect/provider_tests.py#L47",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "The score test, provider by provider where the records live",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticProviderTests.scala",
+      "start": 301,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/logistic/LogisticProviderTests.scala#L301",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "2c",
+      "label": "Logistic provider tests",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-test",
+          "ratio": 0.0528,
+          "case": "lfe-binomial"
+        },
+        {
+          "cls": "T-coef",
+          "ratio": 0.0028,
+          "case": null
+        }
+      ]
+    }
+  ],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}
