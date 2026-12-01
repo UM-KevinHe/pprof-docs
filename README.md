@@ -79,7 +79,6 @@ src/styles/         the prototype's four stylesheets, unchanged, and scaffold.cs
 
 ## Known gaps
 
-- The instruments (`FunnelHero`, `RiskSets`, `LogisticLab`, `ProviderMultiples`, `ArrowheadCost`, `ObservedExpected`, `SizeSpread`) carry the prototype's drawing code under `// @ts-nocheck`, with shared helpers in `src/lib/island.ts`; they should become typed React components.
 - Only the Cox model has a page and only three API pages are generated; widen `scripts/api-symbols.json` package by package.
 - The Python generator reads numpy-style docstrings; griffe would cover the rest of pprof_py's API.
 - Statuses in `capabilities.yaml` are maintained by hand; a CI check against pprof_spark's parity matrix would catch drift.

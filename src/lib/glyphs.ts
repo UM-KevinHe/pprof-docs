@@ -1,17 +1,16 @@
-// @ts-nocheck
 // Catalog glyphs, ported unchanged from the prototype. Each returns an inline SVG string.
-function sigPath(x0, x1, y0, y1, mid, k, step) {
-  var d = '', x;
+function sigPath(x0: number, x1: number, y0: number, y1: number, mid: number, k: number, step?: number): string {
+  var d = '', x: number;
   for (x = x0; x <= x1 + 0.01; x += (step || 3)) {
     var y = y1 - (y1 - y0) / (1 + Math.exp(-(x - mid) / k));
     d += (d ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
   }
   return d;
 }
-function tri(x, y, s, up) { return up ? 'M' + x + ' ' + (y - s) + ' L' + (x + s) + ' ' + (y + s * .8) + ' L' + (x - s) + ' ' + (y + s * .8) + 'Z' : 'M' + x + ' ' + (y + s) + ' L' + (x + s) + ' ' + (y - s * .8) + ' L' + (x - s) + ' ' + (y - s * .8) + 'Z'; }
-export function miniGlyph(kind) {
-  var s = '<svg viewBox="0 0 44 32" aria-hidden="true">', P = function (d, st) { s += '<path d="' + d + '" fill="none" style="' + st + '"/>'; };
-  var C = function (x, y, r, f) { s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + f + '"/>'; };
+function tri(x: number, y: number, s: number, up: boolean): string { return up ? 'M' + x + ' ' + (y - s) + ' L' + (x + s) + ' ' + (y + s * .8) + ' L' + (x - s) + ' ' + (y + s * .8) + 'Z' : 'M' + x + ' ' + (y + s) + ' L' + (x + s) + ' ' + (y - s * .8) + ' L' + (x - s) + ' ' + (y - s * .8) + 'Z'; }
+export function miniGlyph(kind: string): string {
+  var s = '<svg viewBox="0 0 44 32" aria-hidden="true">', P = function (d: string, st: string) { s += '<path d="' + d + '" fill="none" style="' + st + '"/>'; };
+  var C = function (x: number, y: number, r: number, f: string) { s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + f + '"/>'; };
   var pe = 'stroke:var(--petrol);stroke-width:1.8', st = 'stroke:var(--steel);stroke-width:1.4', ink = 'stroke:var(--ink-2);stroke-width:1.6';
   switch (kind) {
     case 'lines': [0, 1, 2].forEach(function (j) { P('M4 ' + (26 - j * 7) + ' L40 ' + (14 - j * 7), j === 1 ? pe : st); }); break;

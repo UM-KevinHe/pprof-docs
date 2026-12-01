@@ -115,3 +115,4 @@
 .sweep-scale p { font-size: 14.5px; color: var(--ink-2); margin: 6px 0 0; }
 @media (max-width: 760px) { .sweep-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .sweep .chart text, .sweep .pid { font-size: 19px; } .sweep .life { stroke-width: 4; } }
+.pt.move { transition: transform 1s cubic-bezier(.65, 0, .35, 1), opacity .2s; }

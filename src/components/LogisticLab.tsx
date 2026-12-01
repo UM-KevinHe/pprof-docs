@@ -1,124 +1,130 @@
-// @ts-nocheck
 'use client';
-// The logistic curve lab: sliders, the log-likelihood and an animated Newton fit. Ported from the documentation prototype with its drawing code intact; to be rewritten as typed React.
-import { useEffect, useRef } from 'react';
-import { $, $$, S, T, bytes, clear, el, fmt, gauss, group, onResize, reducedMotion, rng, sci, segInit, segSet, sig, wid, widthOf } from '@/lib/island';
+import { useEffect, useRef, useState } from 'react';
+import { reducedMotion, rng } from '@/lib/draw';
+import { fixed, sigmoid } from '@/lib/figures';
+import { useWidth } from '@/lib/useWidth';
+import { Seg } from './Seg';
 
-const EQ = '<math display="block"><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mo>(</mo><mn class="live-term" data-lab-b0txt>0.00</mn><mo>+</mo><mn class="live-term" data-lab-b1txt>1.00</mn><mi>x</mi><mo>)</mo></mrow></msup></mrow></mfrac></math>';
+type Scale = 'p' | 'logit';
+type Iterate = { k: number; b0: number; b1: number; ll: number; halved: boolean };
 
-export function LogisticLab() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const root = ref.current; if (!root) return;
-    const cleanup = [];
-const LAB = root;
-(function () {
-  var r = rng(7), data = [];
-  for (var i = 0; i < 40; i++) { var x = -2.7 + 5.4 * r(), p = 1 / (1 + Math.exp(-(-0.4 + 1.35 * x))); data.push({ x: x, y: r() < p ? 1 : 0, j: (i % 3) * 0.018 }); }
-  var s0 = $('[data-lab-b0]', LAB), s1 = $('[data-lab-b1]', LAB), svg = $('[data-lab-svg]', LAB), st = { b0: 0, b1: 1, scale: 'p', busy: false, best: null };
-  function sig(z) { return 1 / (1 + Math.exp(-z)); }
-  function ll(b0, b1) { var s = 0; data.forEach(function (d) { var p = sig(b0 + b1 * d.x); p = Math.min(1 - 1e-12, Math.max(1e-12, p)); s += d.y ? Math.log(p) : Math.log(1 - p); }); return s; }
-  var W, H, M, X, Y, curve;
-  function build() {
-    W = widthOf(svg); H = W < 520 ? 290 : 340; M = { l: W < 520 ? 40 : 52, r: 12, t: 16, b: 40 };
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px'; clear(svg);
-    X = function (x) { return M.l + (x + 3) / 6 * (W - M.l - M.r); };
-    var lo = st.scale === 'p' ? -0.06 : -6, hi = st.scale === 'p' ? 1.06 : 6;
-    Y = function (v) { return M.t + (hi - v) / (hi - lo) * (H - M.t - M.b); };
-    (st.scale === 'p' ? [0, .25, .5, .75, 1] : [-6, -4, -2, 0, 2, 4, 6]).forEach(function (v) {
-      el('line', { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), class: 'grid' }, svg);
-      T(svg, M.l - 8, Y(v) + 4, st.scale === 'p' ? v.toFixed(2).replace(/0$/, '') : fmt(v, 0), { 'text-anchor': 'end' });
-    });
-    [-3, -2, -1, 0, 1, 2, 3].forEach(function (v) { T(svg, X(v), H - 20, fmt(v, 0), { 'text-anchor': 'middle' }); });
-    T(svg, M.l + (W - M.l - M.r) / 2, H - 3, 'Risk score x', { 'text-anchor': 'middle', class: 'axis-title' });
-    var yt = T(svg, 0, 0, st.scale === 'p' ? 'Probability of readmission' : 'Log-odds of readmission', { class: 'axis-title', 'text-anchor': 'middle', transform: 'translate(11 ' + (M.t + (H - M.t - M.b) / 2) + ') rotate(-90)' });
-    yt.setAttribute('dy', '0.3em');
-    if (st.scale === 'logit') el('line', { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), class: 'ref' }, svg);
-    data.forEach(function (d) {
-      if (st.scale === 'p') S('circle', { cx: X(d.x), cy: Y(d.y ? 1 - d.j : d.j), r: 5 }, 'fill:var(--ink);opacity:.55', svg);
-      else S('line', { x1: X(d.x), x2: X(d.x), y1: d.y ? M.t : H - M.b, y2: d.y ? M.t + 10 : H - M.b - 10 }, 'stroke:var(--ink);stroke-width:2;opacity:.55', svg);
-    });
-    if (st.scale === 'logit') { T(svg, W - M.r - 4, M.t + 22, 'readmitted', { 'text-anchor': 'end', style: 'font-size:11.5px' }); T(svg, W - M.r - 4, H - M.b - 14, 'not readmitted', { 'text-anchor': 'end', style: 'font-size:11.5px' }); }
-    curve = S('path', { fill: 'none' }, 'stroke:var(--petrol);stroke-width:3;stroke-linecap:round', svg);
-    paint();
-  }
-  function paint() {
-    var d = '';
-    for (var k = 0; k <= 120; k++) {
-      var x = -3 + k / 20, z = st.b0 + st.b1 * x, v = st.scale === 'p' ? sig(z) : Math.max(-6.4, Math.min(6.4, z));
-      d += (k ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(v).toFixed(1);
-    }
-    curve.setAttribute('d', d);
-    $('[data-lab-b0out]', LAB).textContent = fmt(st.b0, 2); $('[data-lab-b1out]', LAB).textContent = fmt(st.b1, 2);
-    $('[data-lab-b0txt]', LAB).textContent = fmt(st.b0, 2); $('[data-lab-b1txt]', LAB).textContent = fmt(st.b1, 2);
-    $('[data-lab-ll]', LAB).textContent = fmt(ll(st.b0, st.b1), 2);
-    $('[data-lab-best]', LAB).textContent = st.best === null ? 'Larger is better. The best possible appears after you press Fit.' : 'Maximum: ' + fmt(st.best, 2) + (Math.abs(ll(st.b0, st.b1) - st.best) < 0.005 ? ', and you are on it' : '');
-  }
-  function setB(b0, b1) { st.b0 = b0; st.b1 = b1; s0.value = Math.max(-3, Math.min(3, b0)); s1.value = Math.max(-1, Math.min(4, b1)); paint(); }
-  s0.addEventListener('input', function () { st.b0 = +s0.value; paint(); });
-  s1.addEventListener('input', function () { st.b1 = +s1.value; paint(); });
-  function newtonStep(b0, b1) {
-    var g0 = 0, g1 = 0, h00 = 0, h01 = 0, h11 = 0;
-    data.forEach(function (d) { var p = sig(b0 + b1 * d.x), w = p * (1 - p); g0 += d.y - p; g1 += (d.y - p) * d.x; h00 += w; h01 += w * d.x; h11 += w * d.x * d.x; });
-    var det = h00 * h11 - h01 * h01, d0 = (h11 * g0 - h01 * g1) / det, d1 = (-h01 * g0 + h00 * g1) / det, t = 1, l0 = ll(b0, b1);
-    while (ll(b0 + t * d0, b1 + t * d1) < l0 - 1e-12 && t > 1e-3) t /= 2;
-    return { b0: b0 + t * d0, b1: b1 + t * d1, size: Math.abs(t * d0) + Math.abs(t * d1), halved: t < 1 };
-  }
-  var body = $('[data-lab-log] tbody', LAB);
-  function row(k, b0, b1, note) {
-    var tr = document.createElement('tr'); tr.className = 'new';
-    tr.innerHTML = '<td>' + k + '</td><td>' + fmt(b0, 3) + '</td><td>' + fmt(b1, 3) + '</td><td>' + fmt(ll(b0, b1), 3) + (note ? '<span class="visually-hidden"> ' + note + '</span>' : '') + '</td>';
-    $$('tr.new', body).forEach(function (t) { t.className = ''; });
-    body.appendChild(tr);
-  }
-  $('[data-lab-fit]', LAB).addEventListener('click', function () {
-    if (st.busy) return; st.busy = true; body.innerHTML = '';
-    var b0 = st.b0, b1 = st.b1, k = 0; row(0, b0, b1);
-    (function next() {
-      var s = newtonStep(b0, b1); b0 = s.b0; b1 = s.b1; k++;
-      setB(b0, b1); row(k, b0, b1, s.halved ? 'step halved' : '');
-      if (s.size > 1e-7 && k < 12) setTimeout(next, reducedMotion() ? 0 : 520);
-      else { st.best = ll(b0, b1); st.busy = false; paint(); }
-    })();
+/** Forty simulated patients: a risk score and whether they were readmitted. */
+const DATA = (() => {
+  const r = rng(7);
+  return Array.from({ length: 40 }, (_, i) => {
+    const x = -2.7 + 5.4 * r(), p = sigmoid(-0.4 + 1.35 * x);
+    return { x, y: r() < p ? 1 : 0, jitter: (i % 3) * 0.018 };
   });
-  $('[data-lab-reset]', LAB).addEventListener('click', function () { if (st.busy) return; body.innerHTML = ''; setB(0, 1); });
-  segInit($('[data-lab-scale]', LAB), function (v) { st.scale = v; build(); });
-  build();
-  cleanup.push(onResize(build));
 })();
+function loglik(b0: number, b1: number) {
+  let s = 0;
+  for (const d of DATA) { const p = Math.min(1 - 1e-12, Math.max(1e-12, sigmoid(b0 + b1 * d.x))); s += d.y ? Math.log(p) : Math.log(1 - p); }
+  return s;
+}
+/** One Newton step for (β₀, β₁), halving it while it would lower the log-likelihood. */
+function newtonStep(b0: number, b1: number) {
+  let g0 = 0, g1 = 0, h00 = 0, h01 = 0, h11 = 0;
+  for (const d of DATA) { const p = sigmoid(b0 + b1 * d.x), w = p * (1 - p); g0 += d.y - p; g1 += (d.y - p) * d.x; h00 += w; h01 += w * d.x; h11 += w * d.x * d.x; }
+  const det = h00 * h11 - h01 * h01, d0 = (h11 * g0 - h01 * g1) / det, d1 = (-h01 * g0 + h00 * g1) / det, l0 = loglik(b0, b1);
+  let t = 1;
+  while (loglik(b0 + t * d0, b1 + t * d1) < l0 - 1e-12 && t > 1e-3) t /= 2;
+  return { b0: b0 + t * d0, b1: b1 + t * d1, size: Math.abs(t * d0) + Math.abs(t * d1), halved: t < 1 };
+}
+const equation = (b0: string, b1: string) => `<math display="block"><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>\u2212</mo><mo>(</mo><mn class="live-term">${b0}</mn><mo>+</mo><mn class="live-term">${b1}</mn><mi>x</mi><mo>)</mo></mrow></msup></mrow></mfrac></math>`;
 
+/** The logistic curve lab: move the coefficients, read the log-likelihood, and watch Newton's method fit. */
+export function LogisticLab() {
+  const [b0, setB0] = useState(0);
+  const [b1, setB1] = useState(1);
+  const [scale, setScale] = useState<Scale>('p');
+  const [iterates, setIterates] = useState<Iterate[]>([]);
+  const [best, setBest] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const [box, W] = useWidth<HTMLDivElement>(640);
 
-    return () => cleanup.forEach((f) => f());
-  }, []);
+  const fit = () => {
+    if (busy) return;
+    setBusy(true);
+    let c0 = b0, c1 = b1, k = 0;
+    const log: Iterate[] = [{ k: 0, b0: c0, b1: c1, ll: loglik(c0, c1), halved: false }];
+    setIterates([...log]);
+    const next = () => {
+      const s = newtonStep(c0, c1);
+      c0 = s.b0; c1 = s.b1; k++;
+      log.push({ k, b0: c0, b1: c1, ll: loglik(c0, c1), halved: s.halved });
+      setB0(c0); setB1(c1); setIterates([...log]);
+      if (s.size > 1e-7 && k < 12) timer.current = setTimeout(next, reducedMotion() ? 0 : 520);
+      else { setBest(loglik(c0, c1)); setBusy(false); }
+    };
+    next();
+  };
+  const reset = () => { if (busy) return; setIterates([]); setB0(0); setB1(1); };
+
+  const H = W < 520 ? 290 : 340, M = { l: W < 520 ? 40 : 52, r: 12, t: 16, b: 40 };
+  const lo = scale === 'p' ? -0.06 : -6, hi = scale === 'p' ? 1.06 : 6;
+  const X = (x: number) => M.l + ((x + 3) / 6) * (W - M.l - M.r);
+  const Y = (v: number) => M.t + ((hi - v) / (hi - lo)) * (H - M.t - M.b);
+  let curve = '';
+  for (let k = 0; k <= 120; k++) {
+    const x = -3 + k / 20, z = b0 + b1 * x, v = scale === 'p' ? sigmoid(z) : Math.max(-6.4, Math.min(6.4, z));
+    curve += `${k ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(v).toFixed(1)}`;
+  }
+  const ll = loglik(b0, b1);
+  const ticks = scale === 'p' ? [0, 0.25, 0.5, 0.75, 1] : [-6, -4, -2, 0, 2, 4, 6];
+
   return (
-    <div ref={ref} data-lab>
-      <div className="lab">
-        <div>
-          <div className="toolbar">
-            <div className="field">
-              <span id="scale-label">Scale</span>
-              <div className="seg quiet" role="group" aria-labelledby="scale-label" data-lab-scale>
-                <button type="button" data-value="p" aria-pressed="true">Probability</button>
-                <button type="button" data-value="logit" aria-pressed="false">Log-odds</button>
-              </div>
-            </div>
-          </div>
-          <svg className="chart" data-lab-svg role="img" aria-label="Patients and a logistic curve" />
+    <div className="lab">
+      <div>
+        <div className="toolbar">
+          <Seg id="scale-label" label="Scale" value={scale} onChange={setScale} options={[{ value: 'p', label: 'Probability' }, { value: 'logit', label: 'Log-odds' }]} />
         </div>
-        <div className="controls">
-          <div className="eqlive" dangerouslySetInnerHTML={{ __html: EQ }} />
-          <div className="slider"><label htmlFor="b0">β<sub>0</sub></label><input id="b0" type="range" min="-3" max="3" step="0.01" defaultValue="0" data-lab-b0 /><output data-lab-b0out>0.00</output></div>
-          <div className="slider"><label htmlFor="b1">β<sub>1</sub></label><input id="b1" type="range" min="-1" max="4" step="0.01" defaultValue="1" data-lab-b1 /><output data-lab-b1out>1.00</output></div>
-          <div className="ll">Log-likelihood ℓ<span className="v" data-lab-ll>−</span><span className="best" data-lab-best /></div>
-          <div className="row">
-            <button className="btn primary" type="button" style={{ height: 36, fontSize: 14 }} data-lab-fit>Fit with Newton&rsquo;s method</button>
-            <button className="btn secondary" type="button" style={{ height: 36, fontSize: 14 }} data-lab-reset>Reset</button>
-          </div>
-          <table className="iterlog" data-lab-log aria-label="Newton iterations">
-            <thead><tr><th scope="col">Step</th><th scope="col">β₀</th><th scope="col">β₁</th><th scope="col">ℓ</th></tr></thead>
-            <tbody />
-          </table>
+        <div ref={box}>
+          <svg className="chart" viewBox={`0 0 ${W} ${H}`} style={{ height: H }} role="img" aria-label="Patients and a logistic curve">
+            {ticks.map((v) => (
+              <g key={v}>
+                <line x1={M.l} x2={W - M.r} y1={Y(v)} y2={Y(v)} className="grid" />
+                <text x={M.l - 8} y={Y(v) + 4} textAnchor="end">{scale === 'p' ? v.toFixed(2).replace(/0$/, '') : fixed(v, 0)}</text>
+              </g>
+            ))}
+            {[-3, -2, -1, 0, 1, 2, 3].map((v) => <text key={v} x={X(v)} y={H - 20} textAnchor="middle">{fixed(v, 0)}</text>)}
+            <text x={M.l + (W - M.l - M.r) / 2} y={H - 3} textAnchor="middle" className="axis-title">Risk score x</text>
+            <text className="axis-title" textAnchor="middle" dy="0.3em" transform={`translate(11 ${M.t + (H - M.t - M.b) / 2}) rotate(-90)`}>{scale === 'p' ? 'Probability of readmission' : 'Log-odds of readmission'}</text>
+            {scale === 'logit' && <line x1={M.l} x2={W - M.r} y1={Y(0)} y2={Y(0)} className="ref" />}
+            {DATA.map((d, i) => scale === 'p'
+              ? <circle key={i} cx={X(d.x)} cy={Y(d.y ? 1 - d.jitter : d.jitter)} r={5} style={{ fill: 'var(--ink)', opacity: 0.55 }} />
+              : <line key={i} x1={X(d.x)} x2={X(d.x)} y1={d.y ? M.t : H - M.b} y2={d.y ? M.t + 10 : H - M.b - 10} style={{ stroke: 'var(--ink)', strokeWidth: 2, opacity: 0.55 }} />)}
+            {scale === 'logit' && <>
+              <text x={W - M.r - 4} y={M.t + 22} textAnchor="end" style={{ fontSize: 11.5 }}>readmitted</text>
+              <text x={W - M.r - 4} y={H - M.b - 14} textAnchor="end" style={{ fontSize: 11.5 }}>not readmitted</text>
+            </>}
+            <path d={curve} fill="none" style={{ stroke: 'var(--petrol)', strokeWidth: 3, strokeLinecap: 'round' }} />
+          </svg>
         </div>
+      </div>
+      <div className="controls">
+        <div className="eqlive" dangerouslySetInnerHTML={{ __html: equation(fixed(b0, 2), fixed(b1, 2)) }} />
+        <div className="slider"><label htmlFor="b0">&beta;<sub>0</sub></label><input id="b0" type="range" min="-3" max="3" step="0.01" value={Math.max(-3, Math.min(3, b0))} onChange={(e) => setB0(+e.target.value)} /><output>{fixed(b0, 2)}</output></div>
+        <div className="slider"><label htmlFor="b1">&beta;<sub>1</sub></label><input id="b1" type="range" min="-1" max="4" step="0.01" value={Math.max(-1, Math.min(4, b1))} onChange={(e) => setB1(+e.target.value)} /><output>{fixed(b1, 2)}</output></div>
+        <div className="ll">Log-likelihood &#8467;<span className="v">{fixed(ll, 2)}</span>
+          <span className="best">{best === null ? 'Larger is better. The best possible appears after you press Fit.' : `Maximum: ${fixed(best, 2)}${Math.abs(ll - best) < 0.005 ? ', and you are on it' : ''}`}</span>
+        </div>
+        <div className="row">
+          <button className="btn primary" type="button" style={{ height: 36, fontSize: 14 }} onClick={fit} disabled={busy}>Fit with Newton&rsquo;s method</button>
+          <button className="btn secondary" type="button" style={{ height: 36, fontSize: 14 }} onClick={reset}>Reset</button>
+        </div>
+        <table className="iterlog" aria-label="Newton iterations">
+          <thead><tr><th scope="col">Step</th><th scope="col">&beta;&#8320;</th><th scope="col">&beta;&#8321;</th><th scope="col">&#8467;</th></tr></thead>
+          <tbody>
+            {iterates.map((it, i) => (
+              <tr key={it.k} className={i === iterates.length - 1 && i > 0 ? 'new' : undefined}>
+                <td>{it.k}</td><td>{fixed(it.b0, 3)}</td><td>{fixed(it.b1, 3)}</td>
+                <td>{fixed(it.ll, 3)}{it.halved && <span className="visually-hidden"> step halved</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
