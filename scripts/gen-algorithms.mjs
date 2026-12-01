@@ -37,5 +37,15 @@ for (const [slug, cfg] of Object.entries(config)) {
       ratios,
     };
   });
-  write(`algorithms/${slug}.json`, { slug, sources, parity, matrix: { url: sourceUrl('pprof_spark', 'docs/parity/matrix.md'), commit: commit('pprof_spark') } });
+  const tables = {};
+  for (const t of cfg.tables ?? []) {
+    const lines = read(t.repo, t.file).split('\n');
+    const at = lines.findIndex((l) => l.startsWith(t.header));
+    if (at < 0) throw new Error(`${slug}: table "${t.header}" not found in ${t.repo}/${t.file}`);
+    const cells = (l) => l.split('|').slice(1, -1).map((c) => c.trim());
+    const rows = [];
+    for (let k = at + 2; k < lines.length && lines[k].startsWith('|'); k++) rows.push(cells(lines[k]));
+    tables[t.id] = { header: cells(lines[at]), rows, url: sourceUrl(t.repo, t.file) + `#L${at + 1}`, file: t.file, commit: commit(t.repo) };
+  }
+  write(`algorithms/${slug}.json`, { slug, sources, parity, tables, matrix: { url: sourceUrl('pprof_spark', 'docs/parity/matrix.md'), commit: commit('pprof_spark') } });
 }

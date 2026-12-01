@@ -76,3 +76,16 @@
 .algo-list .planned { font-size: 12px; color: var(--ink-3); }
 @media (max-width: 1060px) { .algo-list li > div { grid-template-columns: minmax(0, 1fr) auto; } .algo-list li > div .ds, .algo-list li > div .use { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .elim { grid-template-columns: minmax(0, 1fr); } .elim svg { max-width: 260px; } .budget-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+/* Poisson-binomial explorer */
+.pbx-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 22px; margin-bottom: 10px; }
+.pbx .pbar { cursor: pointer; transition: fill .15s; }
+.pbx .pbar.body { fill: var(--steel); opacity: .55; }
+.pbx .pbar.tail-up { fill: var(--copper); }
+.pbx .pbar.tail-down { fill: var(--petrol); }
+.pbx .pbar.obs { fill: var(--hl); stroke: var(--ink); stroke-width: 1.2; }
+.pbx .ncurve { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.pbx .omark { stroke: var(--ink); stroke-width: 1.2; }
+.pbx .olabel { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.pbx-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.pbx-say { font-family: var(--f-serif); font-size: 17.5px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; }
+@media (max-width: 760px) { .pbx-controls { grid-template-columns: minmax(0, 1fr); } }

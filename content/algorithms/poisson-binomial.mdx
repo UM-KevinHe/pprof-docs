@@ -1,0 +1,104 @@
+<Section id="problem" n={1}>Problem</Section>
+
+A provider test asks whether provider $i$'s effect equals the reference $\gamma_0$, the median provider by default, with the risk factors' coefficients held at $\hat\beta$. Under that hypothesis each of its patients has an event with their own probability,
+
+<Equation n={1}>
+
+$$
+\pi_j = \sigma\big(\gamma_0 + Z_j^{\top}\hat\beta\big),
+$$
+
+</Equation>
+
+and the provider's count of events $O_i$ is a sum of independent Bernoulli outcomes with different probabilities: a Poisson-binomial variable. For a small provider its distribution is discrete and skewed, and a normal approximation with the same mean and variance misjudges exactly the tails that decide a flag.
+
+<Figure n={1} caption="A simulated facility whose patients have readmission probabilities averaging 0.2. The bars are the exact distribution of its count at the reference, and the dashed curve the normal approximation with the same mean and variance. Move the observed count, the number of patients and the spread of their risks, or click a bar.">
+  <PoissonBinomialExplorer />
+</Figure>
+
+<Note kind="theory">The count's variance, $\sum_j \pi_j(1 - \pi_j)$, is smaller than a binomial's with the same mean by $\sum_j (\pi_j - \bar\pi)^2$ whenever the patients' risks differ. Case mix changes the test, not only the expected count.</Note>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+The distribution of $X = \sum_j \operatorname{Bernoulli}(\pi_j)$ is the coefficient sequence of a product of $n$ linear factors, one per patient:
+
+<Equation n={2}>
+
+$$
+P(X = k) = \big[t^k\big] \prod_{j=1}^{n} \big(1 - \pi_j + \pi_j\, t\big).
+$$
+
+</Equation>
+
+Multiplying the factors in one at a time gives the exact recursion, with every term non-negative:
+
+<Equation n={3}>
+
+$$
+p^{(j)}_k = p^{(j-1)}_k (1 - \pi_j) + p^{(j-1)}_{k-1}\, \pi_j, \qquad p^{(0)}_0 = 1 .
+$$
+
+</Equation>
+
+At the observed count $o$, two-sided tests use mid-p tails, which share the point mass at $o$ between them; one-sided tests use $P(X \ge o)$ or $P(X \le o)$:
+
+<Equation n={4}>
+
+$$
+\text{upper} = P(X > o) + \tfrac12 P(X = o), \qquad \text{lower} = P(X < o) + \tfrac12 P(X = o).
+$$
+
+</Equation>
+
+The smaller tail becomes a z-statistic, $z = \bar\Phi^{-1}(\text{upper})$ when upper $\le$ lower and $z = -\bar\Phi^{-1}(\text{lower})$ otherwise. The p-value is $2\bar\Phi(|z|)$, and the provider is flagged above or below the reference when $|z|$ exceeds $\Phi^{-1}(1 - \alpha/2)$, 1.96 at the 95% level.
+
+<Note kind="impl">Probabilities are clipped to $[10^{-10},\, 1 - 10^{-10}]$, and grouped records are expanded into their trials, up to 20,000 per provider.</Note>
+
+An exact confidence interval for $\gamma_i$ follows by inverting the test: it is the set of effects $g$ the test would not reject, found by solving $z(g) = \pm c$. Each tail at a trial $g$ recomputes the distribution, so a limit costs about 20 to 40 tail evaluations.
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The steps as pprof_spark takes them, provider by provider, where each provider's records already live:
+
+1. **The reference.** $\gamma_0$, the median of the fitted provider effects, is computed once on the driver and sent to the executors with $\hat\beta$.
+2. **The probabilities.** For each record, $\pi_j$ from equation 1, clipped, with grouped records expanded into trials.
+3. **The smaller tail first.** If $o$ is at most the expected count $\sum_j \pi_j$, the lower tail is the small one; otherwise the upper.
+4. **A truncated recursion.** Run equation 3 only up to $k = o$ over the events for a lower tail, or up to $n - o$ over the non-events, with probabilities $1 - \pi_j$, for an upper tail.
+5. **Both tails.** The small tail is a sum of non-negative terms, so it keeps its relative accuracy; the other tail is one minus it.
+6. **The decision.** $z$, the p-value and the flag; tails below $10^{-300}$ are raised to it, which caps $|z|$.
+
+pprof_py and R pprof compute the whole distribution instead, pprof_py by a fast Fourier transform and R through the poibin package's characteristic-function method, and read the upper tail as one minus the cumulative probability plus half the point mass. That is accurate to about $10^{-16}$ in absolute terms: plenty near the usual thresholds, but a tail of $10^{-11}$ keeps only about five digits, and one of $10^{-25}$ is lost.
+
+<SourceTable slug="poisson-binomial" table="accuracy" />
+
+<Section id="cost" n={4}>Cost</Section>
+
+| | Whole distribution (pprof_py, R) | Truncated recursion (pprof_spark) |
+| --- | --- | --- |
+| Work per provider | $O(n \log n)$ by FFT | $O\big(n \cdot \min(o,\ n - o)\big)$ |
+| Accuracy of a small tail | about $10^{-16}$ absolute | relative, near machine precision |
+| An exact interval | 20 to 40 tail evaluations per limit | the same |
+
+A provider's recursion stops at the observed count, so a provider far from its expectation, the case that matters for a flag, is the cheapest. In Spark the tests run where each provider's records already are, with $\gamma_0$, $\hat\beta$ and the provider effects shipped once; no records move, and only the test results return to the driver.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="poisson-binomial" />
+
+pprof_py's distribution comes from the fast-poibin package, and R pprof's from the poibin package.
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Small tails read as one minus a cumulative probability** lose relative accuracy below about $10^{-7}$ in pprof_py and R pprof. Flags at the usual levels are unaffected, but such p-values carry few correct digits. pprof_spark computes the small tail directly.
+- **Tails below $10^{-300}$** are raised to $10^{-300}$, so $|z|$ saturates; the flag is still right.
+- **More than 20,000 trials in one provider** make the exact test refuse; use the score test or the bootstrap for large binomial counts.
+- **A z-statistic within $10^{-8}$ of the critical value** can be flagged differently by two correct implementations; the comparisons report such cases rather than fail them.
+- **The test treats $\hat\beta$ and $\gamma_0$ as known.** With a national model fitted on every provider their uncertainty is small beside one provider's, but it is not part of the test.
+
+<Section id="validation" n={7}>Validation</Section>
+
+The tails are checked against mpmath at 60 significant digits, in both directions and down to $10^{-40}$, on four reference cases: binomial records, common events, rare events and a wide spread of risks. The tests themselves are compared with pprof_py's and with R pprof's. Where pprof_py's upper tail is below $10^{-7}$, mpmath decides, because pprof_py's own value is no longer accurate there.
+
+<ParityBudget slug="poisson-binomial" />

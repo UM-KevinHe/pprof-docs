@@ -1,0 +1,164 @@
+{
+  "slug": "poisson-binomial",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "test(), the provider tests for the logistic model",
+      "repo": "pprof",
+      "file": "R/test_logistic_fe.R",
+      "start": 104,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_logistic_fe.R#L104",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "exact_poibin: mid-p tails from the poibin package",
+      "repo": "pprof",
+      "file": "R/test_logistic_fe.R",
+      "start": 280,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_logistic_fe.R#L280",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "poibin_tails: tails from the whole distribution",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/effect_tests.py",
+      "start": 52,
+      "end": 63,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/effect_tests.py#L52-L63",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "_poibin_probs: clipping and trial expansion",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/effect_tests.py",
+      "start": 64,
+      "end": 77,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/effect_tests.py#L64-L77",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "PoissonBinomial.tails: the smaller tail first",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala",
+      "start": 36,
+      "end": 69,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala#L36-L69",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "truncated: the recursion, stopped at the observed count",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala",
+      "start": 70,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala#L70",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "z: tails to a z-statistic",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala",
+      "start": 108,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala#L108",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "invertDecreasing: exact intervals by inverting the test",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala",
+      "start": 131,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/PoissonBinomial.scala#L131",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "LogisticProviderTests.test, run where each provider's records live",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticProviderTests.scala",
+      "start": 78,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/logistic/LogisticProviderTests.scala#L78",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "2c",
+      "label": "Logistic provider tests",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-test",
+          "ratio": 0.0528,
+          "case": "lfe-binomial"
+        },
+        {
+          "cls": "T-coef",
+          "ratio": 0.0028,
+          "case": null
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "accuracy": {
+      "header": [
+        "Observed count (500 rows, π from 0.1 to 0.3)",
+        "Smaller tail (mpmath, 60 digits)",
+        "pprof_py's relative error",
+        "Recursion's relative error"
+      ],
+      "rows": [
+        [
+          "5",
+          "lower 2.36e-41",
+          "1.5e-15",
+          "1.5e-15"
+        ],
+        [
+          "40",
+          "lower 5.51e-14",
+          "7.0e-16",
+          "7.0e-16"
+        ],
+        [
+          "100",
+          "upper 0.480",
+          "1.1e-15",
+          "9.8e-17"
+        ],
+        [
+          "160",
+          "upper 6.37e-11",
+          "1.4e-5",
+          "4.2e-16"
+        ],
+        [
+          "200",
+          "upper 1.33e-25",
+          "6.7e9",
+          "1.5e-15"
+        ]
+      ],
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/spec/logistic/provider-tests.md#L51",
+      "file": "docs/spec/logistic/provider-tests.md",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  },
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

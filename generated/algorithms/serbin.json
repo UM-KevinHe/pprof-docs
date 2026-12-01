@@ -140,6 +140,7 @@
       ]
     }
   ],
+  "tables": {},
   "matrix": {
     "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
     "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"

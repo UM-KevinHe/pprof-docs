@@ -6,6 +6,8 @@ import { ArrowheadCost } from '@/components/ArrowheadCost';
 import { BacktrackLadder } from '@/components/BacktrackLadder';
 import { BlockElimination } from '@/components/BlockElimination';
 import { ParityBudget } from '@/components/ParityBudget';
+import { PoissonBinomialExplorer } from '@/components/PoissonBinomialExplorer';
+import { SourceTable } from '@/components/SourceTable';
 import { SourceLinks } from '@/components/SourceLinks';
 import { Depth, Section } from '@/components/Depth';
 import { LogisticLab } from '@/components/LogisticLab';
@@ -26,7 +28,7 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockElimination, CodeTabs, ParityBudget, SourceLinks, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
+    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockElimination, CodeTabs, ParityBudget, PoissonBinomialExplorer, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, Section, SizeSpread,
   };
 }

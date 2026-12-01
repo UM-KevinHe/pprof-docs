@@ -25,7 +25,17 @@ algorithms:
   - { slug: pirls, group: fitting, name: PIRLS with Laplace or Gauss–Hermite, summary: 'Random intercepts by penalized reweighting and quadrature.', usedBy: Random-effect models, packages: [python], partial: [spark] }
   - { slug: frailty-em, group: fitting, name: EM for shared gamma frailty, summary: 'Alternates frailties and coefficients until both settle.', usedBy: Shared frailty Cox, packages: [python] }
   - { slug: coordinate-descent, group: fitting, name: Coordinate descent, summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.', usedBy: Penalized models, packages: [r, python] }
-  - { slug: poisson-binomial, group: inference, name: Exact Poisson-binomial tails, summary: "The finite-sample distribution of a provider's event count.", usedBy: Provider tests, packages: [r, python, spark] }
+  - slug: poisson-binomial
+    group: inference
+    name: Exact Poisson-binomial tails
+    title: 'Exact Poisson-binomial tails: is a count more than chance?'
+    summary: "The finite-sample distribution of a provider's event count."
+    lede: "Every logistic provider test in pprof asks one question: is this provider's number of events more extreme than its own patients would produce at the reference? Under that hypothesis the count has a Poisson-binomial distribution, and pprof tests against its exact tails rather than a normal approximation."
+    usedBy: Provider tests
+    model: provider-tests
+    packages: [r, python, spark]
+    entry: { r: 'test(fit, statistic = "exact")', python: 'model.test(test_method="poibin_exact")', spark: LogisticProviderTests.test }
+    page: true
   - { slug: exact-midp, group: inference, name: Exact Poisson and mid-p tests, summary: 'Observed against expected events for time-to-event measures.', usedBy: Provider tests, packages: [r, python, spark] }
   - { slug: score-tests, group: inference, name: Score tests at the reference, summary: "Defined even when a provider's estimate does not exist.", usedBy: Provider tests, packages: [r, python, spark] }
   - { slug: robust-variance, group: inference, name: Robust and clustered variances, summary: 'Sandwich estimates with patients as clusters.', usedBy: Tests and intervals, packages: [r, python, spark] }
