@@ -1,0 +1,109 @@
+<Section id="problem" n={1}>Problem</Section>
+
+In the logistic random-effects model each provider's effect is drawn from a normal distribution rather than estimated on its own. For record $j$ of provider $i$,
+
+<Equation n={1}>
+
+$$
+\operatorname{logit} P(Y_{ij} = 1 \mid u_i) = Z_{ij}^{\top}\beta + \sigma u_i, \qquad u_i \sim N(0, 1),
+$$
+
+</Equation>
+
+so the effects $\sigma u_i$ have standard deviation $\sigma$, and small providers' effects are pulled toward zero. Estimating $\beta$ and $\sigma$ means maximizing the marginal likelihood, in which every provider's effect is integrated out:
+
+<Equation n={2}>
+
+$$
+L(\sigma, \beta) = \prod_i \int \prod_j \mu_{ij}(u)^{Y_{ij}} \big(1 - \mu_{ij}(u)\big)^{1 - Y_{ij}}\, \phi(u)\, du, \qquad \mu_{ij}(u) = \operatorname{expit}\big(Z_{ij}^{\top}\beta + \sigma u\big).
+$$
+
+</Equation>
+
+With binary outcomes these integrals have no closed form, and a fit evaluates thousands of them at every step of its search. They have to be approximated, cheaply and well enough.
+
+<Figure n={1} caption="One provider at a baseline risk of 20%, with a random effect of standard deviation σ. The solid curve is the integrand of equation 2 for that provider, scaled to a peak of 1; its area, relative to the Laplace Gaussian's, sets the approximation's error. Choose more nodes to see where adaptive Gauss–Hermite quadrature evaluates it. Exact computations; no data are simulated.">
+  <LaplaceIntegrand />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Each provider's integrand is concentrated around its peak. Its log is minus half the penalized deviance,
+
+<Equation n={3}>
+
+$$
+P_i(u) = -2 \sum_j \ell_{ij}(u) + u^2,
+$$
+
+</Equation>
+
+with $\ell_{ij}$ the record's log-likelihood. $P_i$ is strictly convex, so its minimizer $u_i^{*}$, the conditional mode, is unique: the root of $\sigma\sum_j (Y_{ij} - \mu_{ij}) - u$. Its curvature there is $2h_i$, with $h_i = 1 + \sigma^2 W_i$ and $W_i = \sum_j \mu_{ij}(1 - \mu_{ij})$.
+
+The Laplace approximation replaces each integrand by the Gaussian with the same peak and curvature, whose integral is known. Up to a constant, the deviance becomes
+
+<Equation n={4}>
+
+$$
+D(\sigma, \beta) = \sum_i \Big[ P_i(u_i^{*}) + \log h_i \Big],
+$$
+
+</Equation>
+
+the penalized weighted residual sum of squares plus $\log\det H$, which lme4's `glmer` minimizes by default (nAGQ = 1). Adaptive Gauss–Hermite quadrature keeps the same centre and scale but evaluates the integrand at $k$ points, $u_i^{*} + x_q/\sqrt{h_i}$, with the probabilists' Gauss–Hermite nodes $x_q$ and weights $w_q$:
+
+<Equation n={5}>
+
+$$
+L_i \approx \sqrt{\frac{2\pi}{h_i}}\ \sum_{q=1}^{k} w_q\, f_i\!\Big(u_i^{*} + \frac{x_q}{\sqrt{h_i}}\Big)\, e^{x_q^2/2},
+$$
+
+</Equation>
+
+with $f_i$ the integrand. One node, at the peak, is the Laplace approximation.
+
+<Note kind="theory">The Laplace approximation is exact when the integrand is Gaussian, as in the linear model. With binary outcomes its error depends on how skewed each provider's integrand is. For a provider of 5 patients who all had the event, with σ = 1 and a baseline risk of 20%, it misstates −2 log L by 0.027; five adaptive nodes cut that to $6 \times 10^{-5}$, and nine to $4 \times 10^{-7}$. For 100 patients with 20 events and σ = 0.5 the Laplace error is 0.004: small per provider, but there are thousands of providers, and the errors change with σ, the quantity being estimated.</Note>
+
+nAGQ = 0, the cheaper criterion, also estimates $\beta$ inside the penalized problem, jointly with the modes, so that only $\sigma$ is left to the outer search.
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+pprof_py and pprof_spark fit in two stages, as `glmer` does:
+
+1. **Stage 1, nAGQ = 0.** For a given $\sigma$, penalized iteratively reweighted least squares (PIRLS) minimizes $\sum_i P_i$ over $\beta$ and every $u_i$ jointly. In pprof_spark each step is a Newton step whose providers' block is diagonal, so it is eliminated through the Schur complement as in [SerBIN](/algorithms/serbin/), with step halving when the penalized deviance rises. $\sigma$ itself is chosen by minimizing the nAGQ = 0 criterion: pprof_py by BOBYQA (or Powell without nlopt), pprof_spark by a grid on $\sigma$ bracketing Brent's method, with $\sigma = 0$ checked as a boundary.
+2. **Stage 2, nAGQ = 1, the default.** From stage 1's answer, $(\sigma, \beta)$ minimize the Laplace deviance of equation 4. Every evaluation finds each provider's mode $u_i^{*}$ by Newton's method on its own rows, from $u = 0$, inside a bracket where the score changes sign. pprof_py searches by Nelder–Mead; pprof_spark by a bounded quasi-Newton method with the deviance's analytic gradient, until the projected gradient's largest component is at most $10^{-8}(1 + |D|)$.
+3. **At the estimate:** the modes give the predicted effects $\hat\sigma \hat u_i$, with conditional variances $\hat\sigma^2/h_i$, and $\operatorname{Var}(\hat\beta)$ comes from the information conditional on the modes.
+
+R pprof's `fit_logistic_re` wraps `glmer` itself, so it uses the same Laplace deviance by default, and its `nAGQ` argument, passed through, gives adaptive Gauss–Hermite quadrature. pprof_py and pprof_spark use Gauss–Hermite elsewhere: the three-stage model's `marginal` estimator places adaptive Gauss–Hermite nodes at each cluster's posterior mode, and pprof_py's exact tests for random-effect models mix over 32 Gauss–Hermite nodes.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Step | Work | In pprof_spark |
+| --- | --- | --- |
+| A PIRLS step (stage 1) | $O(np^2 + mp^2 + p^3)$, the provider block eliminated | one pass; the driver forms the Schur complement from $m$ summaries of $p + 2$ values |
+| An evaluation of $D$ and its gradient (stage 2) | $O(n)$, with each provider's Newton steps on its own rows | one pass; the inner steps stay inside the blocks |
+| $k$-node quadrature | $k$ evaluations of each provider's likelihood per node set | not used for this model |
+
+Every evaluation reads the records once; nothing $m \times m$ is formed. The number of evaluations is set by the outer search, which is why pprof_spark supplies the analytic gradient instead of searching without one.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="pirls" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Skewed integrands.** Small providers with extreme outcomes are where the Laplace approximation errs most (Figure 1); R users can raise `nAGQ`, while pprof_py and pprof_spark fit with the Laplace deviance or nAGQ = 0 only.
+- **$\hat\sigma$ at zero.** When the providers differ no more than chance allows, the fit lands on the boundary: predicted effects of 0, conditional variances of 0 and a warning. On one probe without a provider effect, pprof_py and `glmer` both returned an interior $\hat\sigma = 0.0312$ instead.
+- **Separation by the risk factors.** If the risk factors predict the outcome perfectly, $\hat\beta$ diverges; pprof_spark stops at its evaluation cap with a warning naming separation. A provider whose outcomes are all 0 or all 1 is not a problem: the penalty keeps its mode finite.
+- **Different searches, different stopping points.** BOBYQA and Nelder–Mead stop where their tolerances let them, and so does `glmer`; pprof_spark's gradient-based search reaches the optimum to the precision of its gradient. Estimates agree to the searches' tolerances, not to the last digit.
+- **pprof_spark is still in progress.** Its checks pass in its own test environment, and its continuous integration has yet to report.
+
+<Section id="validation" n={7}>Validation</Section>
+
+The site's catalog lists pprof_py's model as verified against lme4. pprof_spark's is compared with fixtures from pprof_py and from lme4's `glmer` with nAGQ 1 and 0: its estimates against pprof_py's under T-est, against `glmer`'s under T-opt, with an optimality check where $\hat\sigma < 0.1$, and its coefficients at fixed parameters under T-coef.
+
+<ParityBudget slug="pirls" />
+
+<Note kind="review">The Laplace and Gauss–Hermite errors quoted on this page were computed for this page against direct numerical integration of each provider's integrand, with numpy's Gauss–Hermite rules; the figure repeats the computation in the browser.</Note>

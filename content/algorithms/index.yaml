@@ -72,7 +72,17 @@ algorithms:
     packages: [r, python, spark]
     entry: { r: 'fit_cox(pd), through survival::coxph', python: CoxPH.fit, spark: CoxPH.fit }
     page: true
-  - { slug: pirls, group: fitting, name: PIRLS with Laplace or Gauss–Hermite, summary: 'Random intercepts by penalized reweighting and quadrature.', usedBy: Random-effect models, packages: [python], partial: [spark] }
+  - slug: pirls
+    group: fitting
+    name: PIRLS with Laplace or Gauss–Hermite
+    title: 'PIRLS with Laplace or Gauss–Hermite: integrating out the provider effects'
+    summary: 'Random intercepts by penalized reweighting and quadrature.'
+    lede: "A random-effects model integrates every provider's effect out of the likelihood, and with binary outcomes no integral has a closed form. Penalized reweighting finds each provider's most likely effect; the Laplace approximation, or Gauss–Hermite quadrature around it, turns that into the marginal likelihood the fit maximizes."
+    usedBy: Random-effect models
+    model: logistic-re
+    packages: [r, python, spark]
+    entry: { r: 'fit_logistic_re(pd)', python: 'LogisticRandomEffectModel', spark: 'LogisticRE.fit(df, spec)' }
+    page: true
   - { slug: frailty-em, group: fitting, name: EM for shared gamma frailty, summary: 'Alternates frailties and coefficients until both settle.', usedBy: Shared frailty Cox, packages: [python] }
   - { slug: coordinate-descent, group: fitting, name: Coordinate descent, summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.', usedBy: Penalized models, packages: [r, python] }
   - slug: poisson-binomial

@@ -256,3 +256,22 @@
 .op .op-cursor { stroke: var(--hl); stroke-width: 3; }
 .op .op-dot { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
 @media (max-width: 760px) { .ws-controls { grid-template-columns: minmax(0, 1fr); } }
+/* PIRLS, Laplace and Gauss–Hermite */
+.lp-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px 20px; align-items: center; margin-bottom: 6px; }
+.lp-controls .toolbar { margin: 0; }
+.lp-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.lp-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.2px solid var(--ink); }
+.lp-legend .sw.g { border-top: 1.8px dashed var(--ink-2); }
+.lp-legend .sw.p { border-top: 2px dotted var(--ink-3); }
+.lp-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--ink); }
+.lp .lp-axis { stroke: var(--ink-3); stroke-width: 1; }
+.lp .lp-f { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.lp .lp-gauss { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.lp .lp-prior { fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.lp .lp-node { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+.lp-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.lp-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 4.5em; }
+@media (max-width: 760px) { .lp-controls { grid-template-columns: minmax(0, 1fr); } }
+/* A long entry point wraps rather than widening the page on a phone */
+.statusbar > div { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+.statusbar code { overflow-wrap: anywhere; }

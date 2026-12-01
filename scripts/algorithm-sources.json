@@ -967,5 +967,130 @@
     ],
     "tables": [],
     "datasets": []
+  },
+  "pirls": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_mixed.R",
+        "from": [
+          "fit_logistic_re <- function"
+        ],
+        "piece": "fit_logistic_re: a wrapper of lme4's glmer"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_mixed.R",
+        "from": [
+          "lme4::glmer(f, data = d_fit, family = stats::binomial(), ...)"
+        ],
+        "piece": "the glmer call, nAGQ passed through"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/models/logistic/random_effect.py",
+        "from": [
+          "    def fit("
+        ],
+        "piece": "LogisticRandomEffectModel.fit: stage 1 (nAGQ = 0), then stage 2 (Laplace)"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/models/logistic/random_effect.py",
+        "from": [
+          "    def _pirls("
+        ],
+        "to": "    def _laplace_deviance(",
+        "piece": "_pirls: penalized iteratively reweighted least squares"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/models/logistic/random_effect.py",
+        "from": [
+          "    def _laplace_deviance("
+        ],
+        "piece": "_laplace_deviance: PWRSS + log det H"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/logistic/random_effect.py",
+        "from": [
+          "_POSTERIOR_NODES = 32"
+        ],
+        "piece": "32 Gauss–Hermite nodes for the exact tests"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala",
+        "from": [
+          "  private def mode("
+        ],
+        "to": "  def laplace(",
+        "piece": "LogisticRE.mode: a provider's conditional mode by bracketed Newton"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala",
+        "from": [
+          "  def laplace("
+        ],
+        "to": "  def combineLaplace(",
+        "piece": "LogisticRE.laplace: a block's share of D and its gradient"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala",
+        "from": [
+          "  def stage1("
+        ],
+        "to": "  def modes(",
+        "piece": "LogisticRE.stage1: the sums of a nAGQ = 0 Newton step"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala",
+        "from": [
+          "  def fit("
+        ],
+        "to": "  def fitAt(",
+        "piece": "LogisticRE.fit: the two stages"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/GaussHermite.scala",
+        "from": [
+          "  def rule("
+        ],
+        "piece": "GaussHermite.rule, for the three-stage model"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/ThreeStageKernel.scala",
+        "from": [
+          "object ThreeStageKernel"
+        ],
+        "piece": "ThreeStageKernel: adaptive Gauss–Hermite at each cluster's mode"
+      }
+    ],
+    "parity": [
+      {
+        "match": "Logistic random effects: estimation",
+        "label": "Logistic random effects: estimation"
+      }
+    ],
+    "tables": [],
+    "datasets": []
   }
 }

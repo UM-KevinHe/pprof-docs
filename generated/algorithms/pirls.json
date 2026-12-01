@@ -1,0 +1,140 @@
+{
+  "slug": "pirls",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "fit_logistic_re: a wrapper of lme4's glmer",
+      "repo": "pprof",
+      "file": "R/model_mixed.R",
+      "start": 68,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_mixed.R#L68",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "the glmer call, nAGQ passed through",
+      "repo": "pprof",
+      "file": "R/model_mixed.R",
+      "start": 135,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_mixed.R#L135",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "LogisticRandomEffectModel.fit: stage 1 (nAGQ = 0), then stage 2 (Laplace)",
+      "repo": "pprof_py",
+      "file": "pprof_py/models/logistic/random_effect.py",
+      "start": 197,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/random_effect.py#L197",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "_pirls: penalized iteratively reweighted least squares",
+      "repo": "pprof_py",
+      "file": "pprof_py/models/logistic/random_effect.py",
+      "start": 768,
+      "end": 863,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/random_effect.py#L768-L863",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "_laplace_deviance: PWRSS + log det H",
+      "repo": "pprof_py",
+      "file": "pprof_py/models/logistic/random_effect.py",
+      "start": 864,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/random_effect.py#L864",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "32 Gauss–Hermite nodes for the exact tests",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/logistic/random_effect.py",
+      "start": 25,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/logistic/random_effect.py#L25",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "LogisticRE.mode: a provider's conditional mode by bracketed Newton",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala",
+      "start": 57,
+      "end": 99,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala#L57-L99",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "LogisticRE.laplace: a block's share of D and its gradient",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala",
+      "start": 100,
+      "end": 165,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala#L100-L165",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "LogisticRE.stage1: the sums of a nAGQ = 0 Newton step",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala",
+      "start": 189,
+      "end": 253,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticRE.scala#L189-L253",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "LogisticRE.fit: the two stages",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala",
+      "start": 238,
+      "end": 278,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala#L238-L278",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "GaussHermite.rule, for the three-stage model",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/GaussHermite.scala",
+      "start": 16,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/GaussHermite.scala#L16",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "ThreeStageKernel: adaptive Gauss–Hermite at each cluster's mode",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/ThreeStageKernel.scala",
+      "start": 12,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/ThreeStageKernel.scala#L12",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "Logistic random effects: estimation",
+      "label": "Logistic random effects: estimation",
+      "status": "in progress",
+      "experimental": false,
+      "ratios": []
+    }
+  ],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}
