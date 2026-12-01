@@ -1,0 +1,110 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The Cox partial likelihood compares each event with everyone still at risk at that moment. Its log, its score and its information all need, at every event time, totals over the whole risk set. Summing each risk set afresh costs, for every event, a pass over the patients at risk: with $K$ event times in a stratum of $n$ rows, about $nK$ additions per evaluation, quadratic in the stratum's size, and every Newton iteration evaluates again.
+
+<Figure n={1} caption="Ten patients of one stratum, one of them entering late. The yellow line sweeps from the latest exit time to the earliest; a patient joins the running sum when the sweep reaches their exit and leaves it when the sweep passes their entry. Each event reads its denominator from the running sum. Below, the same comparison for a stratum of any size.">
+  <RiskSetSweep />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+With case weights $w_l$, linear predictors $\eta_l = Z_l^{\top}\beta$ plus any offset, and each row at risk on its interval $(a_l, b_l]$, the risk set at time $t$ and its sums are
+
+<Equation n={1}>
+
+$$
+R(t) = \{\, l : a_l < t \le b_l \,\}, \qquad
+S_0(t) = \sum_{l \in R(t)} w_l e^{\eta_l}, \quad
+S_1(t) = \sum_{l \in R(t)} w_l e^{\eta_l} Z_l, \quad
+S_2(t) = \sum_{l \in R(t)} w_l e^{\eta_l} Z_l Z_l^{\top}.
+$$
+
+</Equation>
+
+With Breslow's handling of ties, $D(t)$ the events at $t$ and $d_w(t)$ their total weight, everything Newton's method needs is built from these sums:
+
+<Equation n={2}>
+
+$$
+\ell = \sum_{t} \Big[\sum_{k \in D(t)} w_k \eta_k - d_w \log S_0\Big], \quad
+U = \sum_{t} \Big[\sum_{k \in D(t)} w_k Z_k - d_w \frac{S_1}{S_0}\Big], \quad
+I = \sum_{t} d_w \Big[\frac{S_2}{S_0} - \frac{S_1}{S_0}\frac{S_1^{\top}}{S_0}\Big].
+$$
+
+</Equation>
+
+The key identity is that a risk set is a difference of two cumulative sums: everyone who exits at or after $t$, less everyone who entered at or after $t$. Sorting by time turns every risk set into a running total:
+
+<Equation n={3}>
+
+$$
+S_0(t) = \sum_{l\,:\,b_l \ge t} w_l e^{\eta_l} \;-\; \sum_{l\,:\,a_l \ge t} w_l e^{\eta_l},
+$$
+
+</Equation>
+
+and the same for $S_1$ and $S_2$. Without late entries the second sum is empty.
+
+Efron's handling of $d$ tied events removes, at each of the $d$ steps, the average share of the tied rows' risk. With $D_0, D_1, D_2$ the tied events' own sums and $m = d_w/d$:
+
+<Equation n={4}>
+
+$$
+A_k = (S_0 - D_0) + \tfrac{k}{d}\,D_0, \qquad
+\ell \mathrel{+}= \sum_{i \in D(t)} w_i \eta_i - m \sum_{k=1}^{d} \log A_k ,
+$$
+
+</Equation>
+
+with $B_k$ and $C_k$ formed the same way from $S_1, D_1$ and $S_2, D_2$ for the score and information. With one event, Efron equals Breslow.
+
+<Note kind="theory">The same running sums give the baseline hazard after the fit: Breslow's estimator adds $d_w(t)/S_0(t)$ at each event time, which is how the national baseline of the SMR is computed.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The sweep as pprof_spark's kernel runs it for one stratum; pprof_py's numba kernels follow the same plan.
+
+1. **Order the rows once per fit:** exit time descending, events before censored rows at the same time, then row identifier; and, separately, the same rows by entry time descending.
+2. **Start** with $S_0$, $S_1$ and $S_2$ at zero, and a removal pointer at the first row of the entry order.
+3. **For each distinct exit time** $t$, from the latest to the earliest, add every row exiting at $t$ to the sums, events and censored rows alike, and collect the events' own sums.
+4. **Remove** every row whose entry time is at or after $t$, moving the pointer forward; a row entering exactly at $t$ is not at risk at $t$.
+5. **Add the contributions** at $t$ to $\ell$, $U$ and $I$ with Breslow's formulas, or Efron's loop over the tied events.
+6. **Add the stratum's totals** to the block's once, after its last time, and pass the block's $p \times p$ totals to the driver for the Newton step.
+
+Every row joins once and leaves at most once, and the removal pointer only moves forward because $t$ only decreases. Rows with zero weight are skipped on both sides, so they are exactly absent.
+
+<Note kind="impl">pprof_spark keeps the running sums with compensated arithmetic, because heavy left truncation adds and later subtracts large terms; it centres the covariates, and uses StrictMath for exponentials and logarithms so that every JVM gives the same bits.</Note>
+
+<Section id="cost" n={4}>Cost</Section>
+
+| | Re-summing each risk set | The sweep |
+| --- | --- | --- |
+| One evaluation of $\ell$, $U$ and $I$ | $O(nKp^2)$ for a stratum with $K$ event times | $O(np^2)$; the $S_2$ update dominates |
+| Sorting | none | $O(n \log n)$, once per fit |
+| Memory | the rows | the rows, plus $O(p^2)$ running sums |
+
+In Spark each stratum is kept whole inside one block, so the sweep needs no communication: the rows cross the network once, at the start, and each Newton iteration moves only $p \times p$ totals per block. A stratum too large for one block is reduced instead to per-time totals on the grid of its exit and entry times, combined across blocks in a fixed order, and swept on the driver.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="risk-set-sweep" />
+
+R pprof fits the Cox model through survival::coxph, whose compiled routines carry out their own sweep.
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Tied event times** use Breslow's or Efron's approximation; the exact partial likelihood is not implemented. Breslow's denominators are too large when ties are heavy relative to the risk sets, which biases coefficients toward zero.
+- **An infinite coefficient,** from a risk factor that separates events from non-events, makes the likelihood monotone. pprof_spark does not yet detect it.
+- **Overflow of** $e^{\eta}$ makes $\ell$ non-finite, which step halving treats as a decrease. Centring the covariates keeps $\eta$ moderate, but the kernel does not shift $\eta$ by its maximum.
+- **Heavy left truncation** subtracts large terms from the running sums; compensated summation recovers the lost low-order digits.
+- **A stratum with no events** contributes nothing; one larger than a block can hold is summed per time instead, within a driver memory limit.
+
+<Section id="validation" n={7}>Validation</Section>
+
+The sweep is checked through the fits it produces. pprof_py's results are compared with R's survival::coxph across right-censored, left-truncated, stratified, weighted and offset data, and pprof_spark's with both, including a test that an entry column of zeros reproduces the right-censored fit bit for bit. The digits are on [the Cox model page](/models/cox/#evidence).
+
+<ParityBudget slug="risk-set-sweep" />
+
+<Note kind="review">The two largest ratios come from tiny-ties, an eight-row case with heavy ties, and are a registered difference in where pprof_py stops iterating; against R, the same coefficients use $1.2 \times 10^{-7}$ of the tolerance.</Note>

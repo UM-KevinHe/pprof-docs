@@ -13,7 +13,8 @@ export function ParityBudget({ slug }: { slug: string }) {
     <div className="wide">
       {d.parity.map((p) => (
         <div className="budget-block" key={p.id}>
-          <h3>{p.label} <span className="small">({p.id}): {p.status}{p.experimental ? ', experimental' : ''}</span></h3>
+          <h3>{p.label} <span className="small">{p.status}{p.experimental ? ', experimental' : ''}</span></h3>
+          {p.ratios.length === 0 && <p className="small">The parity matrix records this row&rsquo;s status without worst ratios.</p>}
           <ul className="budget-list">
             {p.ratios.map((r) => (
               <li key={r.cls + r.ratio}>

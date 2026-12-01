@@ -89,3 +89,29 @@
 .pbx-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .pbx-say { font-family: var(--f-serif); font-size: 17.5px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; }
 @media (max-width: 760px) { .pbx-controls { grid-template-columns: minmax(0, 1fr); } }
+/* Risk-set sweep */
+.sweep-grid { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 22px; align-items: start; }
+.sweep .chart text { font-size: 12px; }
+.sweep .pid { fill: var(--ink-2); font-size: 12px; }
+.sweep .life { stroke-width: 3; transition: opacity .2s, stroke .2s; }
+.sweep .srow.atrisk .life { stroke: var(--petrol); }
+.sweep .srow.waiting .life { stroke: var(--steel); stroke-dasharray: 3 4; stroke-width: 2; opacity: .7; }
+.sweep .srow.left .life { stroke: var(--steel); stroke-width: 2; opacity: .35; }
+.sweep .entry { stroke: var(--ink-3); stroke-width: 1.5; }
+.sweep .ev { fill: var(--ink); }
+.sweep .ev.now { fill: var(--hl); stroke: var(--ink); stroke-width: 2; }
+.sweep .cens { stroke: var(--ink-2); stroke-width: 2; }
+.sweep .rbar { fill: var(--steel); opacity: .45; }
+.sweep .srow.atrisk .rbar { fill: var(--petrol); opacity: .9; }
+.sweep .sweepline { stroke: var(--hl); stroke-width: 3; }
+.sweep-panel { display: grid; gap: 12px; }
+.sweep-panel .vs { font-size: 13px; color: var(--ink-3); font-weight: 400; }
+.sweep-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.sweep-nav .btn { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.sweep-nav .btn:disabled { opacity: .45; cursor: default; }
+.sweep-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; min-height: 3em; max-width: 72ch; }
+.sweep-scale { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--plate-line); }
+.sweep-scale .slider { max-width: 520px; }
+.sweep-scale p { font-size: 14.5px; color: var(--ink-2); margin: 6px 0 0; }
+@media (max-width: 760px) { .sweep-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .sweep .chart text, .sweep .pid { font-size: 19px; } .sweep .life { stroke-width: 4; } }

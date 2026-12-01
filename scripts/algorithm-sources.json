@@ -182,5 +182,88 @@
         "header": "| Observed count (500 rows"
       }
     ]
+  },
+  "risk-set-sweep": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_cox.R",
+        "from": [
+          "fit_cox <- function"
+        ],
+        "piece": "fit_cox(), which fits through survival::coxph"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/risk_sets.py",
+        "from": [
+          "def _compute_risk_set_summaries_numba("
+        ],
+        "to": "def compute_risk_set_summaries(",
+        "piece": "The risk-set sums, compiled with numba"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/ties.py",
+        "from": [
+          "def _breslow_accumulate_numba("
+        ],
+        "piece": "Breslow contributions"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/survival/ties.py",
+        "from": [
+          "def _efron_accumulate_numba("
+        ],
+        "piece": "Efron contributions"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/CoxRows.scala",
+        "from": [
+          "trait CoxRowsView"
+        ],
+        "piece": "A block's rows in canonical order, with each stratum's entry order"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/CoxStratum.scala",
+        "from": [
+          "object CoxStratum"
+        ],
+        "piece": "CoxStratum.add: the sweep, with Breslow and Efron"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/CoxAggregates.scala",
+        "from": [
+          "final class CoxTimeTotals"
+        ],
+        "piece": "Per-time totals, for strata too large for one block"
+      }
+    ],
+    "parity": [
+      {
+        "match": "Cox PH, first slice",
+        "label": "Right-censored data, strata, Breslow ties"
+      },
+      {
+        "match": "Cox PH: Efron ties",
+        "label": "Efron ties, case weights and offsets"
+      },
+      {
+        "match": "Cox PH: (start, stop]",
+        "label": "(start, stop] data and left truncation"
+      }
+    ],
+    "tables": []
   }
 }

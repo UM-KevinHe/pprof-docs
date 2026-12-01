@@ -21,7 +21,17 @@ algorithms:
   - { slug: firth, group: fitting, name: Firth-penalized fit, summary: 'Finite effects for providers whose outcomes are all the same.', usedBy: Logistic fixed effects, packages: [r] }
   - { slug: within, group: fitting, name: Within estimator, summary: 'Linear fixed effects from within-provider deviations, with no m × m block.', usedBy: Linear fixed effects, packages: [r, python, spark] }
   - { slug: newton-halving, group: fitting, name: Newton–Raphson with step halving, summary: 'Maximizes the partial likelihood; halves any step that lowers it.', usedBy: Cox proportional hazards, packages: [r, python, spark], see: /models/cox/#computation }
-  - { slug: risk-set-sweep, group: fitting, name: Risk-set sweep, summary: 'The risk-set sums in one backward pass per stratum.', usedBy: Cox proportional hazards, packages: [python, spark], see: /models/cox/#computation }
+  - slug: risk-set-sweep
+    group: fitting
+    name: Risk-set sweep
+    title: 'The risk-set sweep: every risk set in one pass'
+    summary: 'The risk-set sums in one backward pass per stratum.'
+    lede: "Every event in a Cox model is compared with everyone still at risk at that moment. Summing each risk set afresh costs time in proportion to the square of a stratum's size; sweeping the stratum once, from the latest time to the earliest, gives every risk set's totals in a single pass."
+    usedBy: Cox proportional hazards
+    model: cox
+    packages: [r, python, spark]
+    entry: { r: 'fit_cox(pd), through survival::coxph', python: CoxPH.fit, spark: CoxPH.fit }
+    page: true
   - { slug: pirls, group: fitting, name: PIRLS with Laplace or Gauss–Hermite, summary: 'Random intercepts by penalized reweighting and quadrature.', usedBy: Random-effect models, packages: [python], partial: [spark] }
   - { slug: frailty-em, group: fitting, name: EM for shared gamma frailty, summary: 'Alternates frailties and coefficients until both settle.', usedBy: Shared frailty Cox, packages: [python] }
   - { slug: coordinate-descent, group: fitting, name: Coordinate descent, summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.', usedBy: Penalized models, packages: [r, python] }

@@ -1,0 +1,165 @@
+{
+  "slug": "risk-set-sweep",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "fit_cox(), which fits through survival::coxph",
+      "repo": "pprof",
+      "file": "R/model_cox.R",
+      "start": 78,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_cox.R#L78",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "The risk-set sums, compiled with numba",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/risk_sets.py",
+      "start": 60,
+      "end": 118,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/risk_sets.py#L60-L118",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "Breslow contributions",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/ties.py",
+      "start": 88,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/ties.py#L88",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "Efron contributions",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/survival/ties.py",
+      "start": 325,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/survival/ties.py#L325",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "A block's rows in canonical order, with each stratum's entry order",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/CoxRows.scala",
+      "start": 8,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/CoxRows.scala#L8",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "CoxStratum.add: the sweep, with Breslow and Efron",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/CoxStratum.scala",
+      "start": 41,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/CoxStratum.scala#L41",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "Per-time totals, for strata too large for one block",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/CoxAggregates.scala",
+      "start": 12,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/CoxAggregates.scala#L12",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "Cox PH, first slice",
+      "label": "Right-censored data, strata, Breslow ties",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-coef",
+          "ratio": 0.995,
+          "case": "tiny-ties vs pprof_py, X-010"
+        },
+        {
+          "cls": "T-fn",
+          "ratio": 0.011,
+          "case": null
+        },
+        {
+          "cls": "T-iter",
+          "ratio": 0.00021,
+          "case": null
+        },
+        {
+          "cls": "T-var",
+          "ratio": 0.00029,
+          "case": null
+        },
+        {
+          "cls": "T-test",
+          "ratio": 1.3e-7,
+          "case": null
+        },
+        {
+          "cls": "T-part",
+          "ratio": 1.6e-7,
+          "case": null
+        }
+      ]
+    },
+    {
+      "id": "Cox PH: Efron ties",
+      "label": "Efron ties, case weights and offsets",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-coef",
+          "ratio": 0.596,
+          "case": null
+        },
+        {
+          "cls": "T-fn",
+          "ratio": 0.02,
+          "case": null
+        },
+        {
+          "cls": "T-iter",
+          "ratio": 0.00023,
+          "case": null
+        },
+        {
+          "cls": "T-var",
+          "ratio": 0.0015,
+          "case": null
+        },
+        {
+          "cls": "T-test",
+          "ratio": 1.6e-7,
+          "case": null
+        },
+        {
+          "cls": "T-part",
+          "ratio": 0,
+          "case": null
+        }
+      ]
+    },
+    {
+      "id": "Cox PH: (start, stop]",
+      "label": "(start, stop] data and left truncation",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": []
+    }
+  ],
+  "tables": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

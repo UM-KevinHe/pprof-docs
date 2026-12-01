@@ -24,14 +24,14 @@ for (const [slug, cfg] of Object.entries(config)) {
     return { package: s.package, piece: s.piece, repo: s.repo, file: s.file, start, end: end ?? null, url, commit: commit(s.repo) };
   });
   const parity = cfg.parity.map((p) => {
-    const row = matrix.find((l) => l.startsWith('|') && l.split('|')[1]?.includes(`(${p.id})`));
-    if (!row) throw new Error(`${slug}: parity row (${p.id}) not found in docs/parity/matrix.md`);
+    const row = matrix.find((l) => l.startsWith('|') && (p.match ? l.split('|')[1]?.trim().startsWith(p.match) : l.split('|')[1]?.includes(`(${p.id})`)));
+    if (!row) throw new Error(`${slug}: parity row ${p.match ?? `(${p.id})`} not found in docs/parity/matrix.md`);
     const cells = row.split('|').slice(1, -1).map((c) => c.trim());
     const status = cells[cells.length - 1];
     const ratios = [...status.matchAll(/T-([a-z]+) ([0-9.]+(?:e-?\d+)?)(?: \(([^)]*)\))?/g)]
       .map((m) => ({ cls: `T-${m[1]}`, ratio: Number(m[2]), case: m[3] ?? null }));
     return {
-      id: p.id, label: p.label,
+      id: p.id ?? p.match, label: p.label,
       status: status.includes('parity-verified') ? 'parity-verified' : status.includes('in progress') ? 'in progress' : 'other',
       experimental: status.includes('Experimental'),
       ratios,

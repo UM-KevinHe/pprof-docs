@@ -56,7 +56,7 @@ events. Summing over a provider's rows gives its expected count $E_i$, and the s
 
 The partial likelihood is not a sum of independent row terms: every event needs the totals of its whole risk set. Two facts make it fast anyway.
 
-**One sweep per stratum.** Sorted by time, a single backward pass accumulates the risk-set sums
+**One sweep per stratum.** Sorted by time, a single backward pass, [the risk-set sweep](/algorithms/risk-set-sweep/), accumulates the risk-set sums
 
 <Equation n={4}>
 

@@ -21,6 +21,7 @@ import { Note } from '@/components/Note';
 import { ParityDigits } from '@/components/ParityDigits';
 import { PrecisionFromFixtures } from '@/components/PrecisionFromFixtures';
 import { RiskSets } from '@/components/RiskSets';
+import { RiskSetSweep } from '@/components/RiskSetSweep';
 
 function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />;
@@ -29,6 +30,6 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components, a: A, ArrowheadCost, BacktrackLadder, BlockElimination, CodeTabs, ParityBudget, PoissonBinomialExplorer, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
-    ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, Section, SizeSpread,
+    ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
   };
 }

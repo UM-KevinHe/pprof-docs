@@ -18,6 +18,7 @@ The visual design is the Arrowhead system from the documentation prototype: the 
 | Standardized ratios and the funnel plot | `/learn/standardized-ratios-and-funnel/` | `content/lessons/standardized-ratios-and-funnel.mdx` |
 | Search | `/search/` | a Pagefind index built with the site |
 | Algorithms | `/algorithms/` | `content/algorithms/index.yaml` |
+| The risk-set sweep, in seven parts | `/algorithms/risk-set-sweep/` | `content/algorithms/risk-set-sweep.mdx` |
 | Exact Poisson-binomial tails, in seven parts | `/algorithms/poisson-binomial/` | `content/algorithms/poisson-binomial.mdx`, with its accuracy table read from pprof_spark's specification |
 | SerBIN, in seven parts | `/algorithms/serbin/` | `content/algorithms/serbin.mdx`, with source locations and parity ratios generated from the repositories |
 
@@ -55,7 +56,7 @@ npm run preview     # serve out/ at http://localhost:3000
 - **An algorithm page:** write `content/algorithms/<slug>.mdx` in the seven parts (problem, derivation, algorithm, cost, source, failure modes, validation), set `page: true` on its entry in `content/algorithms/index.yaml`, and add its source anchors and parity rows to `scripts/algorithm-sources.json`.
 - **A lesson:** write `content/lessons/<slug>.mdx` with numbered `<Section>` headings, and add it to `content/lessons/index.yaml`, whose section ids feed the rail.
 
-The MDX components are `Depth` and `Section`, `Equation`, `Note`, `Figure`, `CodeTabs`, `Quiz`, `ParityDigits` and `PrecisionFromFixtures`, `BlockElimination`, `BacktrackLadder`, `PoissonBinomialExplorer`, `SourceLinks`, `SourceTable`, `ParityBudget`, and the instruments `RiskSets`, `LogisticLab`, `ProviderMultiples`, `ArrowheadCost`, `ObservedExpected` and `SizeSpread` (`src/mdx-components.tsx`). `CodeTabs` takes `langs="r,python,spark"` when a PySpark block belongs under the Spark tab. Write equations as `$...$` and `$$...$$`; they render to MathML.
+The MDX components are `Depth` and `Section`, `Equation`, `Note`, `Figure`, `CodeTabs`, `Quiz`, `ParityDigits` and `PrecisionFromFixtures`, `BlockElimination`, `BacktrackLadder`, `PoissonBinomialExplorer`, `RiskSetSweep`, `SourceLinks`, `SourceTable`, `ParityBudget`, and the instruments `RiskSets`, `LogisticLab`, `ProviderMultiples`, `ArrowheadCost`, `ObservedExpected` and `SizeSpread` (`src/mdx-components.tsx`). `CodeTabs` takes `langs="r,python,spark"` when a PySpark block belongs under the Spark tab. Write equations as `$...$` and `$$...$$`; they render to MathML.
 
 ## Deploying
 
