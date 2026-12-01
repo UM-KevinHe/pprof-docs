@@ -88,7 +88,7 @@ $$
 
 </Equation>
 
-This is the exact Newton step, not an approximation. It is SerBIN, serial blockwise inversion Newton, and pprof_spark computes the same sums in one pass over the data per iteration, across a cluster.
+This is the exact Newton step, not an approximation. It is SerBIN, serial blockwise inversion Newton, and pprof_spark computes the same sums in one pass over the data per iteration, across a cluster. [SerBIN in full](/algorithms/serbin/) has the line search, the bound, the cost and the source.
 
 <Note kind="theory">$S$ is the Schur complement of $H$: the within-facility covariance of the risk factors. A risk factor that is constant within every facility makes $S$ singular, because $\beta$ is identified by within-facility variation only.</Note>
 

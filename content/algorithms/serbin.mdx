@@ -1,0 +1,135 @@
+<Section id="problem" n={1}>Problem</Section>
+
+A provider model has one effect per provider and one coefficient per risk factor: $m + p$ parameters, with $m$ in the thousands for dialysis facilities and far more in other settings. Newton's method maximizes the log-likelihood by solving, at every step, a linear system whose matrix is the $(m + p) \times (m + p)$ information. Formed and solved whole, that matrix outgrows any machine long before $m$ reaches a million.
+
+<Figure n={1} caption="The information matrix of the logistic provider model, and what SerBIN keeps instead. Memory is for double-precision numbers; work counts the multiplications of one Newton step, with p = 8 risk factors and 150 records per provider.">
+  <ArrowheadCost m={1000000} id="m-serbin" />
+</Figure>
+
+Most of that matrix is zero. A record belongs to one provider, so no provider's effect interacts with another's, and the provider block is diagonal. SerBIN uses that structure to take the exact Newton step at the price of a $p \times p$ solve.
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+For record $j$ of provider $i$, with outcome $y_{ij}$, risk factors $Z_{ij}$ and fitted probability $\pi_{ij}$, the log-likelihood is
+
+<Equation n={1}>
+
+$$
+\ell(\gamma, \beta) = \sum_{i}\sum_{j} \Big[ y_{ij}\,\eta_{ij} - \log\big(1 + e^{\eta_{ij}}\big) \Big], \qquad \eta_{ij} = \gamma_i + Z_{ij}^{\top}\beta .
+$$
+
+</Equation>
+
+With weights $q_{ij} = \pi_{ij}(1 - \pi_{ij})$, its scores and information are sums over records:
+
+<Equation n={2}>
+
+$$
+g_i = \sum_j (y_{ij} - \pi_{ij}), \quad g_\beta = \sum_{i,j} (y_{ij} - \pi_{ij})\,Z_{ij}, \quad h_i = \sum_j q_{ij}, \quad b_i = \sum_j q_{ij} Z_{ij}, \quad C = \sum_{i,j} q_{ij}\, Z_{ij} Z_{ij}^{\top}
+$$
+
+</Equation>
+
+For grouped records of $n_{ij}$ trials, $y - \pi$ becomes $y - n\pi$ and $q = n\pi(1 - \pi)$. A Newton step solves information times step equals score. With $H = \operatorname{diag}(h_1, \dots, h_m)$ and $B$ the $m \times p$ matrix whose rows are $b_i^{\top}$:
+
+<Equation n={3}>
+
+$$
+\begin{pmatrix} H & B \\ B^{\top} & C \end{pmatrix}
+\begin{pmatrix} \Delta\gamma \\ \Delta\beta \end{pmatrix}
+=
+\begin{pmatrix} g \\ g_\beta \end{pmatrix}
+$$
+
+</Equation>
+
+The first block row says $h_i\,\Delta\gamma_i + b_i^{\top}\Delta\beta = g_i$ for each provider. Solve it for $\Delta\gamma_i$, substitute into the second block row, and a $p \times p$ system for the shared coefficients remains:
+
+<Equation n={4}>
+
+$$
+S\,\Delta\beta = r, \qquad S = C - \sum_i \frac{b_i b_i^{\top}}{h_i}, \qquad r = g_\beta - \sum_i \frac{b_i\, g_i}{h_i}, \qquad \Delta\gamma_i = \frac{g_i}{h_i} - \bar Z_i^{\top}\Delta\beta
+$$
+
+</Equation>
+
+where $\bar Z_i = b_i / h_i$ is provider $i$'s weighted mean of the risk factors. $S$ is the Schur complement of $H$, and the step is the exact Newton step.
+
+<Figure n={2} caption="Step through the elimination. Each step shows which blocks of the information matrix it uses, and its equation.">
+  <BlockElimination />
+</Figure>
+
+<Note kind="impl">pprof_spark forms $S$ and $r$ in a centred form, $S = \sum_{i,j} q_{ij}(Z_{ij} - \bar Z_i)(Z_{ij} - \bar Z_i)^{\top}$: the same matrix, without subtracting large and nearly equal terms when risk factors sit far from zero.</Note>
+
+<Note kind="theory">$S$ is the within-provider weighted covariance of the risk factors. That is why $\beta$ is identified by variation within providers only.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The steps as pprof_spark's driver and executors take them; pprof_py and R pprof follow the same sequence in one process.
+
+1. **Start** every provider at $\gamma_i = \operatorname{logit}(\bar y)$, the overall event rate, and $\beta$ at 0.
+2. **Pass A.** For each provider, one walk over its records gives $g_i$, $h_i$ and $\bar Z_i$; a second gives its centred contributions to $S$ and $r$, with $\sum_i g_i^2 / h_i$ and $\ell$.
+3. **Solve** $S\,\Delta\beta = r$ by Cholesky on the driver, failing with the names of any aliased risk factors, and compute the predicted gain $\lambda$ of equation 5.
+4. **Pass B.** Each provider computes its own $\Delta\gamma_i$ and its share of $\ell$ at eight step lengths, $v = 0.6^0, \dots, 0.6^7$.
+5. **Accept** the first step length that satisfies Armijo's rule, equation 6, or whose predicted gain is below the rounding of $\ell$.
+6. **Bound** every $\gamma_i$ to within 10 of the median provider effect.
+7. **Stop** when the accepted step changes no coefficient of $\beta$ by $10^{-8}$ or more, or at the iteration limit, which the fit reports.
+
+<Equation n={5}>
+
+$$
+\lambda = \sum_i \frac{g_i^2}{h_i} + r^{\top}\Delta\beta \;\ge\; 0
+$$
+
+</Equation>
+
+<Equation n={6}>
+
+$$
+\ell(\gamma + v\Delta\gamma,\ \beta + v\Delta\beta) - \ell(\gamma, \beta) \;\ge\; 0.01\, v\, \lambda
+$$
+
+</Equation>
+
+Each trial step length costs a pass over the data. A sequential search would launch a Spark job per length; pprof_spark evaluates eight in one pass and lets the driver scan them in order with the same rule, so it accepts exactly the length the sequential search would, to the bit. If none passes, the next pass tries $0.6^8$ to $0.6^{15}$.
+
+<Figure n={3} caption="Armijo backtracking, sequentially and as pprof_spark runs it. The full step is usually accepted, so the seven extra log-likelihood sums are often unused; the trade is a Spark job for every rejected length.">
+  <BacktrackLadder />
+</Figure>
+
+<Section id="cost" n={4}>Cost</Section>
+
+Per Newton step, with $n$ records, $m$ providers and $p$ risk factors:
+
+| | Solved whole | SerBIN |
+| --- | --- | --- |
+| Work | $O((m + p)^3)$ for the solve, after forming the matrix | $O(np^2)$ for the sums, $O(p^3)$ for the solve, $O(mp)$ for the provider steps |
+| Memory | $(m + p)^2$ numbers | $m(1 + p) + p^2$ in pprof_py and R; in pprof_spark, the $m$ provider effects on the driver and small per-block sums |
+| At $m = 10^6$, $p = 8$ | 8.0 TB, about $3 \times 10^{17}$ multiplications | 72 MB, about $10^{10}$ multiplications |
+
+In pprof_spark each step is two passes over the data, A and B. Pass B recomputes each provider's sums rather than receiving them from pass A: a second walk over the rows that keeps the passes stateless, with the same values to the bit. A step moves about $16m$ bytes of provider effects and small per-block partial sums, and $\gamma$ stays on the driver, which a size limit guards.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from. A renamed or moved function fails the build instead of leaving a stale link.
+
+<SourceLinks slug="serbin" />
+
+R pprof can also fit the same model by block ascent Newton (`algorithm = "BAN"`), or with Firth's penalty (`penalty = "firth"`), which keeps the effects of providers with no or all events finite.
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **A provider with no events, or only events,** has no finite effect: its log-likelihood keeps rising as $\gamma_i$ moves toward $\pm\infty$. The bound holds it within 10 of the median, it stays in the fit, and the provider table flags it. The score test can still assess it; R's Firth penalty is the alternative.
+- **A risk factor constant within every provider** makes $S$ singular, since $\beta$ rests on within-provider variation. The Cholesky factorization fails when a pivot is not above $2^{-39}$ times the largest diagonal entry of $S$, and pprof_spark names the risk factor. Collinear risk factors fail the same way.
+- **$\gamma$ is not in the stopping rule.** Provider effects can still move after $\beta$ has settled; a degenerate provider usually stops at the bound first.
+- **A shortened last step can look like convergence,** when the line search cut a step whose Newton direction was still large. The fit carries a warning.
+- **Probabilities that reach 0 or 1** in double precision would make $h_i$ zero. Every weight is floored at $10^{-20}$ during the iteration.
+- **The iteration limit** ends the loop with the fit flagged as not converged, and the number of steps reported.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_py's `SerbinAlgorithm` is compared live with R pprof. pprof_spark is compared with pprof_py and with R on shared test cases that include degenerate providers, covariates shifted far from zero, binomial records, many providers and clustered patients. The comparisons start at the level of the algorithm itself: the log-likelihood, scores and information at fixed parameters, and the first five iterates in lockstep with pprof_py.
+
+<ParityBudget slug="serbin" />
+
+<Note kind="review">R pprof has no rule for gains below the rounding of $\ell$, so it can stop up to one step earlier than pprof_py and pprof_spark; the parity matrix records this as a known difference.</Note>

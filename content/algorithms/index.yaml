@@ -1,0 +1,35 @@
+# The algorithms index. An entry with page: true has content/algorithms/<slug>.mdx in seven parts;
+# one with see: links to where the method is explained today. packages lists where it is implemented;
+# partial lists packages where it is in progress.
+groups:
+  - { id: fitting, title: Fitting }
+  - { id: inference, title: Inference }
+  - { id: scale, title: Scale and reproducibility }
+algorithms:
+  - slug: serbin
+    group: fitting
+    name: SerBIN
+    title: 'SerBIN: exact Newton steps for a million providers'
+    summary: Exact Newton steps by block elimination.
+    lede: Serial blockwise inversion Newton (Wu, Yang, Kang and He, 2022) fits the logistic provider model without ever forming its information matrix. It is why pprof can profile every dialysis facility in one model, and why pprof_spark can profile a million providers.
+    usedBy: Logistic fixed effects
+    model: logistic-fe
+    packages: [r, python, spark]
+    entry: { r: 'fit_logistic_fe(algorithm = "SerBIN")', python: 'LogisticFixedEffectModel(algorithm="Serbin")', spark: LogisticFE.fit }
+    page: true
+  - { slug: ban, group: fitting, name: Block ascent Newton, summary: 'An alternative for the provider model, one block of parameters at a time.', usedBy: Logistic fixed effects, packages: [r, python] }
+  - { slug: firth, group: fitting, name: Firth-penalized fit, summary: 'Finite effects for providers whose outcomes are all the same.', usedBy: Logistic fixed effects, packages: [r] }
+  - { slug: within, group: fitting, name: Within estimator, summary: 'Linear fixed effects from within-provider deviations, with no m × m block.', usedBy: Linear fixed effects, packages: [r, python, spark] }
+  - { slug: newton-halving, group: fitting, name: Newton–Raphson with step halving, summary: 'Maximizes the partial likelihood; halves any step that lowers it.', usedBy: Cox proportional hazards, packages: [r, python, spark], see: /models/cox/#computation }
+  - { slug: risk-set-sweep, group: fitting, name: Risk-set sweep, summary: 'The risk-set sums in one backward pass per stratum.', usedBy: Cox proportional hazards, packages: [python, spark], see: /models/cox/#computation }
+  - { slug: pirls, group: fitting, name: PIRLS with Laplace or Gauss–Hermite, summary: 'Random intercepts by penalized reweighting and quadrature.', usedBy: Random-effect models, packages: [python], partial: [spark] }
+  - { slug: frailty-em, group: fitting, name: EM for shared gamma frailty, summary: 'Alternates frailties and coefficients until both settle.', usedBy: Shared frailty Cox, packages: [python] }
+  - { slug: coordinate-descent, group: fitting, name: Coordinate descent, summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.', usedBy: Penalized models, packages: [r, python] }
+  - { slug: poisson-binomial, group: inference, name: Exact Poisson-binomial tails, summary: "The finite-sample distribution of a provider's event count.", usedBy: Provider tests, packages: [r, python, spark] }
+  - { slug: exact-midp, group: inference, name: Exact Poisson and mid-p tests, summary: 'Observed against expected events for time-to-event measures.', usedBy: Provider tests, packages: [r, python, spark] }
+  - { slug: score-tests, group: inference, name: Score tests at the reference, summary: "Defined even when a provider's estimate does not exist.", usedBy: Provider tests, packages: [r, python, spark] }
+  - { slug: robust-variance, group: inference, name: Robust and clustered variances, summary: 'Sandwich estimates with patients as clusters.', usedBy: Tests and intervals, packages: [r, python, spark] }
+  - { slug: empirical-null, group: inference, name: Empirical null, summary: 'A reference distribution fitted within groups of providers of similar size.', usedBy: Reference distributions, packages: [r, python] }
+  - { slug: strata-blocks, group: scale, name: Strata packed into blocks, summary: 'Row data crosses the network once; iterations move only summaries.', usedBy: Every pprof_spark model, packages: [spark], see: /models/cox/#computation }
+  - { slug: ladder, group: scale, name: Backtracking in one pass, summary: 'Eight step lengths evaluated together instead of one job each.', usedBy: SerBIN, packages: [spark], see: /algorithms/serbin/#algorithm }
+  - { slug: compensated-sums, group: scale, name: Compensated summation in a fixed order, summary: 'The same bits on any cluster, layout or JDK.', usedBy: Every pprof_spark model, packages: [spark], see: /validation/ }

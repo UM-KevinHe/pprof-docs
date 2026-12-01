@@ -1,0 +1,17 @@
+{
+  "serbin": {
+    "sources": [
+      { "package": "r", "repo": "pprof", "file": "R/model_logistic_fe.R", "from": ["fit_logistic_fe <- function"], "piece": "fit_logistic_fe(), the entry point" },
+      { "package": "r", "repo": "pprof", "file": "src/fixed_effect.cpp", "from": ["List logis_BIN_fe_prov("], "to": "List logis_fe_var(", "piece": "logis_BIN_fe_prov, the iteration in C++" },
+      { "package": "python", "repo": "pprof_py", "file": "pprof_py/algorithms/logistic/fixed_effect.py", "from": ["class SerbinAlgorithm"], "to": "class BanAlgorithm", "piece": "SerbinAlgorithm" },
+      { "package": "spark", "repo": "pprof_spark", "file": "numerics/src/main/scala/pprof/spark/numerics/Serbin.scala", "from": ["object Serbin"], "piece": "Serbin.fit, the iteration on the driver" },
+      { "package": "spark", "repo": "pprof_spark", "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala", "from": ["def schur("], "piece": "Pass A kernel: per-provider sums and the centred S and r" },
+      { "package": "spark", "repo": "pprof_spark", "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala", "from": ["def trial("], "piece": "Pass B kernel: provider steps and eight trial log-likelihoods" },
+      { "package": "spark", "repo": "pprof_spark", "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticFE.scala", "from": ["class SparkPasses", "object SparkPasses", "SparkPasses"], "piece": "The two passes in Spark" }
+    ],
+    "parity": [
+      { "id": "2a", "label": "Estimation" },
+      { "id": "2b", "label": "Covariate tests and variances" }
+    ]
+  }
+}

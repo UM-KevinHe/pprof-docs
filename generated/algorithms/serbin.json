@@ -1,0 +1,147 @@
+{
+  "slug": "serbin",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "fit_logistic_fe(), the entry point",
+      "repo": "pprof",
+      "file": "R/model_logistic_fe.R",
+      "start": 92,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_logistic_fe.R#L92",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "logis_BIN_fe_prov, the iteration in C++",
+      "repo": "pprof",
+      "file": "src/fixed_effect.cpp",
+      "start": 212,
+      "end": 310,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/src/fixed_effect.cpp#L212-L310",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "SerbinAlgorithm",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/logistic/fixed_effect.py",
+      "start": 221,
+      "end": 410,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/logistic/fixed_effect.py#L221-L410",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "Serbin.fit, the iteration on the driver",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Serbin.scala",
+      "start": 62,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Serbin.scala#L62",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "Pass A kernel: per-provider sums and the centred S and r",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+      "start": 149,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala#L149",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "Pass B kernel: provider steps and eight trial log-likelihoods",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+      "start": 286,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala#L286",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "The two passes in Spark",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticFE.scala",
+      "start": 968,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/logistic/LogisticFE.scala#L968",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "2a",
+      "label": "Estimation",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-coef",
+          "ratio": 0.431,
+          "case": "lfe-clustered"
+        },
+        {
+          "cls": "T-var",
+          "ratio": 0.0253,
+          "case": "lfe-many"
+        },
+        {
+          "cls": "T-iter",
+          "ratio": 0.0176,
+          "case": "lfe-shifted"
+        },
+        {
+          "cls": "T-fn",
+          "ratio": 0.0032,
+          "case": null
+        },
+        {
+          "cls": "T-test",
+          "ratio": 0.0012,
+          "case": null
+        },
+        {
+          "cls": "T-part",
+          "ratio": 0.0000015,
+          "case": null
+        }
+      ]
+    },
+    {
+      "id": "2b",
+      "label": "Covariate tests and variances",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-test",
+          "ratio": 0.00049,
+          "case": "lfe-shifted"
+        },
+        {
+          "cls": "T-coef",
+          "ratio": 0.0000014,
+          "case": null
+        },
+        {
+          "cls": "T-meas",
+          "ratio": 5.2e-7,
+          "case": null
+        },
+        {
+          "cls": "T-var",
+          "ratio": 1.3e-7,
+          "case": null
+        }
+      ]
+    }
+  ],
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

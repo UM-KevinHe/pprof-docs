@@ -72,7 +72,7 @@ from which the score and the information follow, so a Newton iteration costs $O(
 
 <Note kind="impl">Sums are compensated and combined in a fixed order, so results do not depend on partitioning or cluster size: fits are bitwise identical on JDK 17 and 21 and under Spark Connect.</Note>
 
-Newton–Raphson starts from $\beta = 0$ and halves any step that would lower the partial likelihood. The defaults match `survival::coxph.control`: at most 20 iterations and a tolerance of $10^{-9}$.
+Newton–Raphson starts from $\beta = 0$ and halves any step that would lower the partial likelihood, much as [SerBIN](/algorithms/serbin/) backtracks for the logistic model. The defaults match `survival::coxph.control`: at most 20 iterations and a tolerance of $10^{-9}$.
 
 <Depth id="code" n={4}>Fit it</Depth>
 

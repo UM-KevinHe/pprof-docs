@@ -52,3 +52,12 @@ export type Lessons = { tracks: { id: string; title: string; next?: string }[]; 
 export function lessons(): Lessons {
   return yaml.load(fs.readFileSync(path.join(root, 'content/lessons/index.yaml'), 'utf8')) as Lessons;
 }
+
+export type Algorithm = {
+  slug: string; group: string; name: string; summary: string; usedBy: string; packages: Lang[]; partial?: Lang[];
+  title?: string; lede?: string; model?: string; entry?: Partial<Record<Lang, string>>; page?: boolean; see?: string;
+};
+export type Algorithms = { groups: { id: string; title: string }[]; algorithms: Algorithm[] };
+export function algorithms(): Algorithms {
+  return yaml.load(fs.readFileSync(path.join(root, 'content/algorithms/index.yaml'), 'utf8')) as Algorithms;
+}

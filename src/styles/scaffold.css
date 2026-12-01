@@ -44,3 +44,35 @@
 .lesson-list li.planned { color: var(--ink-3); }
 .lesson-list li.planned .n, .lesson-list li.planned .t { color: var(--ink-3); }
 .flow > form.quiz { grid-column: 1; }
+/* Algorithm pages */
+.elim { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: 26px; align-items: start; }
+.elim svg { width: 100%; height: auto; display: block; }
+.elim .ground { fill: var(--paper); stroke: var(--plate-line); }
+.elim rect.H, .elim rect.B, .elim rect.C { transition: opacity .25s; }
+.elim .H { fill: var(--petrol); }
+.elim .B, .elim .C { fill: var(--ink); }
+.elim .is-off { opacity: .14; }
+.elim .zero { fill: var(--steel); font-family: var(--f-sans); font-size: 15px; }
+.elim .lbl { fill: var(--paper); font-family: var(--f-math); font-style: italic; font-size: 17px; text-anchor: middle; }
+.elim .hlbl { fill: var(--ink); font-family: var(--f-math); font-style: italic; font-size: 17px; }
+.elim-count { margin: 0; font-size: 13px; color: var(--ink-3); }
+.elim-text h4 { font-family: var(--f-serif); font-size: 21px; font-weight: 600; margin: 2px 0 6px; }
+.elim-text p { font-size: 15px; line-height: 1.55; margin: 0 0 10px; color: var(--ink-2); max-width: 52ch; }
+.elim-eq { background: var(--paper); border-radius: var(--r-m); padding: 10px 14px; overflow-x: auto; margin-bottom: 12px; }
+.elim-nav { display: flex; gap: 8px; }
+.elim-nav .btn { height: 36px; font-size: 14px; }
+.elim-nav .btn:disabled { opacity: .45; cursor: default; }
+.budget-block h3 { font-size: 19px; margin: 18px 0 8px; }
+.budget-list { list-style: none; margin: 0; padding: 0; }
+.budget-list li { display: grid; grid-template-columns: 200px minmax(0, 1fr) 170px; gap: 14px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.budget-list .cls { display: flex; flex-direction: column; }
+.budget-list .case { font-size: 12.5px; color: var(--ink-3); }
+.budget-list .bar { height: 8px; background: var(--paper-2); border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }
+.budget-list .bar i { display: block; height: 100%; background: var(--petrol); border-radius: 4px; }
+.budget-list .val { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.flow > .ladder-demo, .flow > ol { grid-column: 1; }
+.flow > ol { padding-left: 24px; }
+.algo-list li > div { display: grid; grid-template-columns: minmax(170px, 1.05fr) minmax(0, 1.6fr) minmax(130px, 0.9fr) 150px; gap: 4px 20px; align-items: baseline; padding: 12px 8px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.algo-list .planned { font-size: 12px; color: var(--ink-3); }
+@media (max-width: 1060px) { .algo-list li > div { grid-template-columns: minmax(0, 1fr) auto; } .algo-list li > div .ds, .algo-list li > div .use { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .elim { grid-template-columns: minmax(0, 1fr); } .elim svg { max-width: 260px; } .budget-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
