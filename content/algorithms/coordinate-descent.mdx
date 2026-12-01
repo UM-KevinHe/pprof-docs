@@ -1,0 +1,99 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The penalized models select risk factors. They minimize the deviance plus a penalty on the coefficients, never on the provider effects:
+
+<Equation n={1}>
+
+$$
+-\frac{1}{n}\,\ell(\gamma, \beta) + \lambda \sum_k m_k\, |\beta_k| \quad \text{(lasso)}, \qquad
+-\frac{1}{n}\,\ell(\gamma, \beta) + \lambda \sum_g m_g\, \lVert \beta_g \rVert_2 \quad \text{(group lasso)},
+$$
+
+</Equation>
+
+with multipliers $m_k$ or $m_g$ for each risk factor or group, and an elastic net in pprof_py that mixes the lasso with a ridge penalty. Every provider keeps its own effect while the risk factors compete. The penalty has a corner at zero, which is what sets coefficients to exactly zero, and also why Newton's method does not apply. The fit has to be repeated along a path of about a hundred values of $\lambda$, so each solve must be cheap.
+
+<Figure n={1} caption="Two standardized risk factors with the chosen correlation, after the provider effects are profiled out. Left, the contours of the squared-error term, the least-squares point, and coordinate descent's steps from zero to the lasso solution at the chosen λ. Right, both coefficients along the path, as λ falls from the smallest penalty at which both are zero. Exact computations; no data are simulated.">
+  <CoordinatePath />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+In the linear model the provider effects can be profiled out exactly, as in the [within estimator](/algorithms/within/): with $\tilde Z$ and $\tilde Y$ centred within providers and the risk factors standardized, the problem in $\beta$ involves only $G = \tilde Z^{\top}\tilde Z / n$ and $c = \tilde Z^{\top}\tilde Y / n$. Held to one coordinate, with the others fixed, it is a one-dimensional problem with a closed-form answer:
+
+<Equation n={2}>
+
+$$
+\beta_k \leftarrow \frac{S\big(c_k - \sum_{l \ne k} G_{kl}\beta_l,\ \lambda m_k\big)}{G_{kk}}, \qquad S(z, t) = \operatorname{sign}(z)\,\max\{|z| - t,\ 0\}.
+$$
+
+</Equation>
+
+The soft-threshold $S$ is where the zeros come from: a coefficient whose partial correlation with the residual is below $\lambda m_k$ is set to exactly zero. For a group, the same idea gives a proximal step, exact when the group's columns are orthonormal:
+
+<Equation n={3}>
+
+$$
+\beta_g \leftarrow \Big(1 - \frac{\lambda m_g}{L_g \lVert z_g \rVert_2}\Big)_{+} z_g, \qquad z_g = \beta_g + \frac{c_g - G_{g\cdot}\beta}{L_g},
+$$
+
+</Equation>
+
+with $L_g$ the largest eigenvalue of $G_{gg}$. A solution is optimal when no coordinate wants to move, the Karush–Kuhn–Tucker conditions:
+
+<Equation n={4}>
+
+$$
+\big|c_k - G_{k\cdot}\beta\big| \le \lambda m_k \ \text{ where } \beta_k = 0, \qquad c_k - G_{k\cdot}\beta = \lambda m_k \operatorname{sign}(\beta_k) \ \text{ elsewhere}.
+$$
+
+</Equation>
+
+At $\beta = 0$ these hold for every $\lambda$ at least $\lambda_{\max} = \max_k |c_k|/m_k$, which starts the path. Logistic and survival models have no Gram matrix: their deviance is replaced by its quadratic (Newton) approximation at the current point, coordinate descent solves the penalized quadratic, and the approximation is renewed.
+
+<Note kind="theory">The objective is convex and its non-smooth part separates by coordinate or group, so cyclic minimization converges to the minimum (Tseng, 2001); Friedman, Hastie and Tibshirani (2010) made it the method of glmnet. The price is correlation: when two risk factors move together, each step undoes part of the last, and the steps zig-zag (Figure 1).</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+R pprof, for the linear model (`linear_lasso_path`):
+
+1. **Standardize** each risk factor, centred and scaled by its standard deviation over records, and fit the model with the unpenalized terms alone for the start.
+2. **Profile out the providers.** Centre within providers and form $G$ and $c$ once: from then on an update costs $O(p)$, whatever the number of records.
+3. **The penalties:** by default 100 values of $\lambda$, log-spaced from $\lambda_{\max}$, nudged up by a factor $1 + 10^{-9}$ so that the first is all zeros despite rounding, down to $10^{-4}\lambda_{\max}$.
+4. **For each $\lambda$, from the previous solution:** sweeps over the unpenalized columns (exact steps) and the active groups (equation 3), until no coefficient changes by more than `tol` ($10^{-4}$). Then the inactive groups are checked against equation 4 at zero; any that would move join the active set, and the sweeps resume.
+5. **Back to the original scale**, dividing by the standard deviations.
+
+For the logistic model R pprof's `lasso_path` and `group_lasso_path` port grplasso 1.0: cyclic coordinate descent on standardized, and per group orthonormalized, risk factors, with one Newton step on the provider effects per cycle, binomial trials, a deterministic update order, and the provider effects kept within the median $\pm$ `bound`. The Cox and discrete-time models have paths of their own.
+
+pprof_py uses one solver for every family: a proximal Newton outer loop, in which the family supplies the log-likelihood, score and information that define the quadratic, and cyclic coordinate descent inside it, element-wise for the elastic net and blockwise for the group lasso, with active-set masking and a KKT residual reported for every fit. Its scaling, standardization and penalty-factor conventions follow glmnet 4.1-8.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Step | Work |
+| --- | --- |
+| $G$ and $c$ (linear) | $O(np^2)$ once |
+| One coordinate update | $O(p)$ with $G$ maintained; $O(n)$ without it |
+| One sweep | $O(p)$ per active coordinate |
+| Each $\lambda$ | a few sweeps from the previous solution |
+| A quadratic approximation (logistic, Cox) | $O(np)$ for the weights and working residuals, renewed in an outer loop |
+
+Warm starts do most of the work. On the example under Validation, R pprof's linear path needed a median of 3 sweeps per $\lambda$ and at most 7, over 100 values. pprof_spark has no penalized models.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="coordinate-descent" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Correlated risk factors.** The steps zig-zag (Figure 1), and the lasso tends to keep one of a correlated pair and drop the other. In the example under Validation, a risk factor with no effect but correlated 0.7 with a real one entered only at the 55th penalty of 100. pprof_py's elastic net spreads the weight between correlated factors; R pprof offers the lasso and group lasso only.
+- **The tolerance sets the path's accuracy.** R pprof's default stops when no coefficient changes by more than $10^{-4}$. In the example the KKT conditions held to within $5 \times 10^{-5}$ in the standardized score: negligible at large $\lambda$, but a quarter of $\lambda$ itself at the path's smallest penalty.
+- **Standardization decides what is penalized.** The penalty applies to standardized coefficients, so a risk factor measured on a wide scale is not penalized more for it; switching standardization off changes which risk factors survive.
+- **Providers with no or all events.** In the logistic path their effects are held at the median $\pm$ `bound`, as in the maximum likelihood fit ([Firth's penalty](/algorithms/firth/) explains why they have no finite estimate).
+
+<Section id="validation" n={7}>Validation</Section>
+
+The site's catalog lists pprof_py's penalized models as verified against glmnet. pprof_py's tests compare its provider group-lasso paths with golden paths from R's grplasso, and its penalized Cox model with an R reference. pprof_spark has no penalized models, so there is no parity row.
+
+<Note kind="review">For this page R pprof 2.0.12's linear path was run on simulated data: 40 providers and eight risk factors, three with real effects. Along the default path of 100 penalties, the KKT conditions of equation 4, recomputed from the returned coefficients with the providers profiled out, hold to within $5 \times 10^{-5}$ in the standardized score, and to $4 \times 10^{-11}$ relative to $\lambda$ at $\lambda = 0.43$. The three real risk factors entered first, at the 2nd, 9th and 12th penalties.</Note>

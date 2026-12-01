@@ -6,6 +6,7 @@ import { ArrowheadCost } from '@/components/ArrowheadCost';
 import { BacktrackLadder } from '@/components/BacktrackLadder';
 import { BlockAscentPath } from '@/components/BlockAscentPath';
 import { BlockElimination } from '@/components/BlockElimination';
+import { CoordinatePath } from '@/components/CoordinatePath';
 import { ClusteredFlagRates } from '@/components/ClusteredFlagRates';
 import { NewtonHalving } from '@/components/NewtonHalving';
 import { EmpiricalNullBands } from '@/components/EmpiricalNullBands';
@@ -41,7 +42,7 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
+    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
   };
 }

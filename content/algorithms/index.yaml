@@ -94,7 +94,16 @@ algorithms:
     packages: [python]
     entry: { python: 'FrailtyCoxPH().fit(X, ...)' }
     page: true
-  - { slug: coordinate-descent, group: fitting, name: Coordinate descent, summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.', usedBy: Penalized models, packages: [r, python] }
+  - slug: coordinate-descent
+    group: fitting
+    name: Coordinate descent
+    title: 'Coordinate descent: penalized paths with the provider effects left free'
+    summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.'
+    lede: "The penalized models select risk factors by shrinking some coefficients to exactly zero. Coordinate descent solves them one coefficient at a time: every update is a closed-form soft-threshold, the provider effects are refitted without penalty, and a whole path of penalties is traced from warm starts."
+    usedBy: Penalized models
+    packages: [r, python]
+    entry: { r: 'var_select(pd, penalty = "lasso")', python: 'PenalizedLinear().fit(X, ...)' }
+    page: true
   - slug: poisson-binomial
     group: inference
     name: Exact Poisson-binomial tails

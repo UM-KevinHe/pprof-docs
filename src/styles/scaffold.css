@@ -295,3 +295,23 @@
 .fr2-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .fr2-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 3em; }
 @media (max-width: 760px) { .fr2-controls { grid-template-columns: minmax(0, 1fr); } }
+/* Coordinate descent */
+.cdp-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin-bottom: 8px; }
+.cdp-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.cdp .cdp-level { fill: none; stroke: var(--plate-line); stroke-width: 1.2; }
+.cdp .cdp-axis { stroke: var(--ink-3); stroke-width: 1; }
+.cdp .cdp-steps { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.cdp .cdp-ols { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.8; }
+.cdp .cdp-sol { fill: var(--ink); }
+.cdp .cdp-b1 { fill: none; stroke: var(--ink); stroke-width: 2; }
+.cdp .cdp-b2 { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 4; }
+.cdp .cdp-cursor { stroke: var(--hl); stroke-width: 3; }
+.cdp-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 8px 0 2px; }
+.cdp-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2px solid var(--ink); }
+.cdp-legend .sw.b2 { border-top: 2px dashed var(--ink-3); }
+.cdp-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+.cdp-legend .dot.sol { background: var(--ink); }
+.cdp-legend .dot.ols { border: 1.8px solid var(--ink-2); }
+.cdp-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.cdp-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 4.5em; }
+@media (max-width: 760px) { .cdp-controls, .cdp-panels { grid-template-columns: minmax(0, 1fr); } }

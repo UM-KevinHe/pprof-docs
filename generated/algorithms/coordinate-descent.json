@@ -1,0 +1,122 @@
+{
+  "slug": "coordinate-descent",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "var_select(): the lasso and group-lasso paths",
+      "repo": "pprof",
+      "file": "R/select_lasso.R",
+      "start": 130,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/select_lasso.R#L130",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "fit_lasso_path: standardizing, the start and the first λ",
+      "repo": "pprof",
+      "file": "R/select_lasso.R",
+      "start": 163,
+      "end": 220,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/select_lasso.R#L163-L220",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "lambda_sequence: 100 log-spaced penalties",
+      "repo": "pprof",
+      "file": "R/select_lasso.R",
+      "start": 362,
+      "end": 369,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/select_lasso.R#L362-L369",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "linear_lasso_path: covariance updates and the active set",
+      "repo": "pprof",
+      "file": "src/linear_penalized.cpp",
+      "start": 31,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/src/linear_penalized.cpp#L31",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "lasso_path: the logistic path, ported from grplasso",
+      "repo": "pprof",
+      "file": "src/penalized.cpp",
+      "start": 102,
+      "end": 179,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/src/penalized.cpp#L102-L179",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "group_lasso_path: the logistic group path",
+      "repo": "pprof",
+      "file": "src/penalized.cpp",
+      "start": 180,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/src/penalized.cpp#L180",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "the elastic net coordinate update (pure Python form)",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/coordinate_descent.py",
+      "start": 125,
+      "end": 159,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/coordinate_descent.py#L125-L159",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "fit_single_lambda: the proximal Newton outer loop",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/coordinate_descent.py",
+      "start": 314,
+      "end": 513,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/coordinate_descent.py#L314-L513",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "compute_lambda_max",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/coordinate_descent.py",
+      "start": 514,
+      "end": 540,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/coordinate_descent.py#L514-L540",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "fit_regularization_path: warm starts along λ",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/coordinate_descent.py",
+      "start": 574,
+      "end": 638,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/coordinate_descent.py#L574-L638",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "fit_single_lambda_group: the group lasso",
+      "repo": "pprof_py",
+      "file": "pprof_py/algorithms/coordinate_descent.py",
+      "start": 1222,
+      "end": 1413,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/algorithms/coordinate_descent.py#L1222-L1413",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    }
+  ],
+  "parity": [],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

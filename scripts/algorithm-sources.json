@@ -1148,5 +1148,119 @@
     "parity": [],
     "tables": [],
     "datasets": []
+  },
+  "coordinate-descent": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/select_lasso.R",
+        "from": [
+          "var_select <- function"
+        ],
+        "piece": "var_select(): the lasso and group-lasso paths"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/select_lasso.R",
+        "from": [
+          "fit_lasso_path <- function"
+        ],
+        "to": "fit_group_lasso_path <- function",
+        "piece": "fit_lasso_path: standardizing, the start and the first λ"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/select_lasso.R",
+        "from": [
+          "lambda_sequence <- function"
+        ],
+        "to": "# Orthonormalize each penalized group",
+        "piece": "lambda_sequence: 100 log-spaced penalties"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "src/linear_penalized.cpp",
+        "from": [
+          "List linear_lasso_path("
+        ],
+        "piece": "linear_lasso_path: covariance updates and the active set"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "src/penalized.cpp",
+        "from": [
+          "List lasso_path("
+        ],
+        "to": "List group_lasso_path(",
+        "piece": "lasso_path: the logistic path, ported from grplasso"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "src/penalized.cpp",
+        "from": [
+          "List group_lasso_path("
+        ],
+        "piece": "group_lasso_path: the logistic group path"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/coordinate_descent.py",
+        "from": [
+          "def _coordinate_descent_python("
+        ],
+        "to": "def _coordinate_descent_active_numba(",
+        "piece": "the elastic net coordinate update (pure Python form)"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/coordinate_descent.py",
+        "from": [
+          "def fit_single_lambda("
+        ],
+        "to": "def compute_lambda_max(",
+        "piece": "fit_single_lambda: the proximal Newton outer loop"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/coordinate_descent.py",
+        "from": [
+          "def compute_lambda_max("
+        ],
+        "to": "def build_lambda_sequence(",
+        "piece": "compute_lambda_max"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/coordinate_descent.py",
+        "from": [
+          "def fit_regularization_path("
+        ],
+        "to": "def _sparse_group_coordinate_descent_numba(",
+        "piece": "fit_regularization_path: warm starts along λ"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/coordinate_descent.py",
+        "from": [
+          "def fit_single_lambda_group("
+        ],
+        "to": "def add_unpenalized_block(",
+        "piece": "fit_single_lambda_group: the group lasso"
+      }
+    ],
+    "parity": [],
+    "tables": [],
+    "datasets": []
   }
 }
