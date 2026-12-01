@@ -551,5 +551,157 @@
     ],
     "tables": [],
     "datasets": []
+  },
+  "exact-midp": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_cox.R",
+        "from": [
+          "test.cox <- function"
+        ],
+        "piece": "test(), the Cox provider tests, mid-p by default"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_cox.R",
+        "from": [
+          "midp_z <- function"
+        ],
+        "to": "midp_limits <- function",
+        "piece": "midp_z: the mid-p statistic"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_cox.R",
+        "from": [
+          "midp_limits <- function"
+        ],
+        "to": "exact_poisson <- function",
+        "piece": "midp_limits and midp_root: limits by inverting the test"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_cox.R",
+        "from": [
+          "exact_poisson <- function"
+        ],
+        "to": "deviance_dispersion <- function",
+        "piece": "exact_poisson: the exact test, with χ² or Byar limits"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/survival/provider_tests.py",
+        "from": [
+          "    def test("
+        ],
+        "to": "    def funnel_limits(",
+        "piece": "CoxPH.test, mid-p by default"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/survival/empirical_null.py",
+        "from": [
+          "def poisson_midp_zscore("
+        ],
+        "to": "def log_ratio_zscore(",
+        "piece": "poisson_midp_zscore: the mid-p statistic"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/survival/provider_tests.py",
+        "from": [
+          "def _midp_limits("
+        ],
+        "to": "class CoxPHInferenceMixin",
+        "piece": "_midp_limits: limits by inverting the calibrated test"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/survival/inference.py",
+        "from": [
+          "def poisson_exact_test("
+        ],
+        "piece": "poisson_exact_test: the exact test, with χ² or Byar limits"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+        "from": [
+          "  def regularized("
+        ],
+        "to": "/** The Poisson distribution and",
+        "piece": "Gamma.regularized: both tails, the small one computed directly"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+        "from": [
+          "  def midpZ("
+        ],
+        "to": "  /** The two-sided exact Poisson p-value",
+        "piece": "PoissonTests.midpZ: the mid-p statistic"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+        "from": [
+          "  def exactP("
+        ],
+        "to": "  /** Limits for the Poisson mean",
+        "piece": "exactP and exactLimits: the exact test, with χ² or Byar limits"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+        "from": [
+          "  def midpLimits("
+        ],
+        "to": "  /** The test of one provider",
+        "piece": "midpLimits: Brent's method on the Poisson mean"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+        "from": [
+          "  def test("
+        ],
+        "piece": "PoissonTests.test: z, p-value and flag"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxProviderTests.scala",
+        "from": [
+          "object CoxProviderTests"
+        ],
+        "piece": "CoxProviderTests.test, row by row over the provider table"
+      }
+    ],
+    "parity": [
+      {
+        "match": "Provider workflows: provider tests",
+        "label": "Cox provider tests: mid-p and exact"
+      },
+      {
+        "match": "Provider workflows: standardized measures",
+        "label": "Observed and expected counts"
+      }
+    ],
+    "tables": [],
+    "datasets": []
   }
 }

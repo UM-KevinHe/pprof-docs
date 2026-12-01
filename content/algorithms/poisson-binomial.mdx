@@ -52,7 +52,7 @@ $$
 
 </Equation>
 
-The smaller tail becomes a z-statistic, $z = \bar\Phi^{-1}(\text{upper})$ when upper $\le$ lower and $z = -\bar\Phi^{-1}(\text{lower})$ otherwise. The p-value is $2\bar\Phi(|z|)$, and the provider is flagged above or below the reference when $|z|$ exceeds $\Phi^{-1}(1 - \alpha/2)$, 1.96 at the 95% level.
+The smaller tail becomes a z-statistic, $z = \bar\Phi^{-1}(\text{upper})$ when upper $\le$ lower and $z = -\bar\Phi^{-1}(\text{lower})$ otherwise. The p-value is $2\bar\Phi(|z|)$, and the provider is flagged above or below the reference when $|z|$ exceeds $\Phi^{-1}(1 - \alpha/2)$, 1.96 at the 95% level. The Cox model's survival measures share the same mid-p tails on a Poisson count: see [exact Poisson and mid-p tests](/algorithms/exact-midp/).
 
 <Note kind="impl">Probabilities are clipped to $[10^{-10},\, 1 - 10^{-10}]$, and grouped records are expanded into their trials, up to 20,000 per provider.</Note>
 

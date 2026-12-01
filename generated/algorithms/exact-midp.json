@@ -1,0 +1,167 @@
+{
+  "slug": "exact-midp",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "test(), the Cox provider tests, mid-p by default",
+      "repo": "pprof",
+      "file": "R/test_cox.R",
+      "start": 74,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_cox.R#L74",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "midp_z: the mid-p statistic",
+      "repo": "pprof",
+      "file": "R/test_cox.R",
+      "start": 137,
+      "end": 148,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_cox.R#L137-L148",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "midp_limits and midp_root: limits by inverting the test",
+      "repo": "pprof",
+      "file": "R/test_cox.R",
+      "start": 149,
+      "end": 182,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_cox.R#L149-L182",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "exact_poisson: the exact test, with χ² or Byar limits",
+      "repo": "pprof",
+      "file": "R/test_cox.R",
+      "start": 183,
+      "end": 227,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_cox.R#L183-L227",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "CoxPH.test, mid-p by default",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/survival/provider_tests.py",
+      "start": 60,
+      "end": 141,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/survival/provider_tests.py#L60-L141",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "poisson_midp_zscore: the mid-p statistic",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/survival/empirical_null.py",
+      "start": 188,
+      "end": 209,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/survival/empirical_null.py#L188-L209",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "_midp_limits: limits by inverting the calibrated test",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/survival/provider_tests.py",
+      "start": 29,
+      "end": 56,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/survival/provider_tests.py#L29-L56",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "poisson_exact_test: the exact test, with χ² or Byar limits",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/survival/inference.py",
+      "start": 61,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/survival/inference.py#L61",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "Gamma.regularized: both tails, the small one computed directly",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+      "start": 101,
+      "end": 145,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Poisson.scala#L101-L145",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "PoissonTests.midpZ: the mid-p statistic",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+      "start": 190,
+      "end": 198,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Poisson.scala#L190-L198",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "exactP and exactLimits: the exact test, with χ² or Byar limits",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+      "start": 200,
+      "end": 225,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Poisson.scala#L200-L225",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "midpLimits: Brent's method on the Poisson mean",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+      "start": 229,
+      "end": 252,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Poisson.scala#L229-L252",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "PoissonTests.test: z, p-value and flag",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/Poisson.scala",
+      "start": 254,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/Poisson.scala#L254",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "CoxProviderTests.test, row by row over the provider table",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxProviderTests.scala",
+      "start": 24,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/cox/CoxProviderTests.scala#L24",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "Provider workflows: provider tests",
+      "label": "Cox provider tests: mid-p and exact",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": []
+    },
+    {
+      "id": "Provider workflows: standardized measures",
+      "label": "Observed and expected counts",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": []
+    }
+  ],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

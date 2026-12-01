@@ -66,7 +66,16 @@ algorithms:
     packages: [r, python, spark]
     entry: { r: 'test(fit, statistic = "exact")', python: 'model.test(test_method="poibin_exact")', spark: LogisticProviderTests.test }
     page: true
-  - { slug: exact-midp, group: inference, name: Exact Poisson and mid-p tests, summary: 'Observed against expected events for time-to-event measures.', usedBy: Provider tests, packages: [r, python, spark] }
+  - slug: exact-midp
+    group: inference
+    name: Exact Poisson and mid-p tests
+    title: 'Exact Poisson and mid-p tests: observed against expected events'
+    summary: 'Observed against expected events for time-to-event measures.'
+    lede: "The survival measures compare each provider's events with the number its patients would be expected to have at the national rate. pprof tests every ratio by treating the observed count as Poisson with that expected mean, either exactly or with the mid-p correction it uses by default, which shares the observed count's own probability between the two tails."
+    usedBy: Provider tests
+    packages: [r, python, spark]
+    entry: { r: 'test(fit, statistic = "midp")', python: 'model.test(X, ..., test_method="midp")', spark: 'CoxProviderTests.test(df, fit, provider)' }
+    page: true
   - slug: score-tests
     group: inference
     name: Score tests at the reference

@@ -1,0 +1,145 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The survival measures compare each provider's observed events with the number its own patients would be expected to have at the national rate. For provider $i$, with record $j$ at risk on $(s_j, t_j]$ and fitted linear predictor $\hat\eta_j$,
+
+<Equation n={1}>
+
+$$
+E_i = \sum_{j \in i} e^{\hat\eta_j}\big[\hat\Lambda_0(t_j) - \hat\Lambda_0(s_j)\big], \qquad \text{ratio}_i = \frac{O_i}{E_i},
+$$
+
+</Equation>
+
+where $O_i$ counts the provider's events and $\hat\Lambda_0$ is the national Breslow baseline; the [Cox model page](/models/cox/#model) has the two stages that produce them. The ratio is the SMR when the event is death, the SHR for hospitalizations and the STrR for transplants.
+
+A test asks whether a ratio differs from 1 by more than chance. pprof treats $O_i$ as a Poisson count with mean $E_i$ and reads the answer from that distribution's tails. A provider expecting 3 deaths that has 7 has a ratio of 2.33, but at counts this small the distribution is lumpy, and how the observed count's own probability is shared between the tails decides the flag.
+
+<Figure n={1} caption="A hypothetical provider expecting 3 events. The bars are the Poisson distribution of its count if it is at the national rate, and the shaded bars the tail beyond the observed count, whose probability doubled is the p-value. The exact test counts the observed count's bar in full, the mid-p test half of it. Drag across the bars or use the sliders. The probabilities are exact, not simulated.">
+  <PoissonMidP />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Hold $\hat\beta$ and the national baseline fixed and multiply provider $i$'s hazard by a factor $\theta$. As a function of $\theta$ alone, the log-likelihood of the provider's records is
+
+<Equation n={2}>
+
+$$
+\ell_i(\theta) = O_i \log\theta - \theta E_i + \text{terms free of } \theta,
+$$
+
+</Equation>
+
+the log-likelihood of a Poisson count $O_i$ with mean $\theta E_i$. It is largest at $\hat\theta = O_i / E_i$, the standardized ratio, and a provider at the national rate has $\theta = 1$: its count is Poisson with mean $E_i$. The Poisson form of the likelihood is exact. As a distribution for $O_i$ it is an approximation, a close one when each patient's chance of the event is small.
+
+Both tails at the observed count $o$ are values of the regularized incomplete gamma function $P(a, x) = \gamma(a, x)/\Gamma(a)$ and its complement $Q = 1 - P$:
+
+<Equation n={3}>
+
+$$
+P(X \le o) = \sum_{k=0}^{o} \frac{e^{-E} E^{k}}{k!} = Q(o + 1, E), \qquad P(X \ge o) = P(o, E).
+$$
+
+</Equation>
+
+The exact test doubles the tail on the side where the count lies, and pprof caps the result at 0.999:
+
+<Equation n={4}>
+
+$$
+p^{\text{exact}} = \begin{cases} \min\{0.999,\ 2P(X \ge o)\}, & o > E,\\[2pt] \min\{0.999,\ 2P(X \le o)\}, & o \le E. \end{cases}
+$$
+
+</Equation>
+
+Each tail includes $P(X = o)$ in full, so the two add up to more than 1, and for a lumpy distribution the test is conservative. The mid-p test (Lancaster, 1961) gives half of $P(X = o)$ to each tail, so that the two add up to exactly 1:
+
+<Equation n={5}>
+
+$$
+\text{lower} = P(X < o) + \tfrac12 P(X = o), \qquad \text{upper} = P(X > o) + \tfrac12 P(X = o).
+$$
+
+</Equation>
+
+The smaller tail, floored at $10^{-6}$, becomes a z-statistic, positive when the upper tail is the smaller:
+
+<Equation n={6}>
+
+$$
+z = \pm\,\bar\Phi^{-1}\big(\max\{10^{-6},\ \min(\text{lower},\ \text{upper})\}\big).
+$$
+
+</Equation>
+
+Its p-value is $2\bar\Phi(|z|)$, and the provider is flagged above or below the reference when $|z|$ exceeds $\Phi^{-1}(1 - \alpha/2)$, 1.96 at the 95% level. For 7 events against 3 expected the exact p-value is 0.067 and the mid-p value 0.045: the mid-p test flags the provider and the exact test does not.
+
+<Note kind="theory">For a provider at the national rate the mid-p value averages exactly ½, as the p-value of a continuous statistic does. The one-sided exact value $P(X \ge O)$ averages $\tfrac12\big(1 + \sum_k P(X = k)^2\big)$, 0.583 for 3 expected events. That excess is the exact test's conservatism; the mid-p removes it on average, though not at every expected count.</Note>
+
+<Figure n={2} caption="The chance that each test flags a provider whose count really is Poisson with mean E, at the 95% level, for expected counts from 0.5 to 100 on a log scale. Computed exactly from the Poisson distribution; nothing is simulated. Drag the yellow marker to read off the rates and the counts each test flags.">
+  <FlagRateByExpected />
+</Figure>
+
+Every jump in Figure 2 is a count entering a test's flagged set. Between 1 and 50 expected events the exact test flags between 0.5% and just under 5% of providers at the national rate, 3.7% on average over that range; the mid-p test flags between 1.0% and 8.4%, 4.8% on average, and more than 5% over 40% of the range. Its worst case is just above 3.0 expected events, where it starts to flag providers with no events at all below the reference. R pprof documents the mid-p test as the convention of the SMR, the exact test as that of the SWR, and a Wald test of the log ratio as that of the SHR.
+
+Both tests give limits for the ratio by inverting themselves. Below 100 expected events the exact test's are Garwood's (1936) χ² limits,
+
+<Equation n={7}>
+
+$$
+\Big[\ \tfrac12\,\chi^2_{\alpha/2,\ 2o}\,,\ \ \tfrac12\,\chi^2_{1-\alpha/2,\ 2(o+1)}\ \Big] \Big/ E,
+$$
+
+</Equation>
+
+with a lower limit of 0 when $o = 0$; above 100 they are Byar's cube-root approximation to them. The mid-p limits are the Poisson means at which $z$ equals $\pm 1.96$, found by root finding and divided by $E$. Either way an interval excludes 1 exactly when the provider is flagged, Byar's limits apart. For 7 events against 3 expected the exact interval runs from 0.94 to 4.81 and the mid-p interval from 1.02 to 4.62.
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+The steps as pprof_spark takes them, once the model is fitted:
+
+1. **Observed and expected counts.** The national Breslow baseline, with $\hat\eta$ as an offset, then $O_i$ and $E_i$ summed by provider: one shuffle of partial sums by time and one keyed reduction by provider.
+2. **The tails.** Each is one evaluation of the regularized incomplete gamma function, by its series when $E < a + 1$ and its continued fraction otherwise. The series gives $P$ and the continued fraction $Q$, whichever of the two can be tiny on that side; the other is one minus it, so a small tail is never found by subtraction.
+3. **The mid-p statistic.** $P(X = o)$ as $\exp\big(o\log E - E - \log\Gamma(o + 1)\big)$, the two tails of equation 5, the floor, and $z$ by Newton's method on the normal tail.
+4. **The exact p-value**, doubled on the side of the count and capped at 0.999, with $z = \operatorname{sign}(o - E)\,\bar\Phi^{-1}(p/2)$.
+5. **Limits.** For the exact test, χ² quantiles by Brent's method on the incomplete gamma function, or Byar's formula. For the mid-p test, Brent's method on the Poisson mean, bracketed between $10^{-10}\max(E, 1)$ and $10(O + E + 10)$, the upper end widened tenfold as needed up to $10^{12}$.
+6. **The decision.** The p-value $2\bar\Phi(|z|)$, and a flag of $+1$ or $-1$ when it is below $1 - \text{level}$.
+
+Steps 2 to 6 run row by row over the provider table on the executors, with no shuffle. R pprof and pprof_py use the same formulas with their own distribution functions: base R's `ppois`, `dpois`, `qchisq` and `uniroot`, and scipy's `poisson`, `chi2` and `brentq`. R pprof's exact test reads the upper tail as one minus a cumulative probability; the failure modes say what that costs.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Step | Work | In pprof_spark |
+| --- | --- | --- |
+| Observed and expected counts | one pass over the records, after the fit | one shuffle of partial sums by time, one keyed reduction by provider |
+| Tails, statistic, p-value and flag | a few incomplete gamma evaluations per provider, whatever its size | row by row on the executors |
+| Exact limits | two χ² quantiles, each by root finding | the same |
+| Mid-p limits | 18 to 52 evaluations of the statistic per provider | the brackets and tolerances of pprof_py |
+
+A provider's test never reads its records: once $O_i$ and $E_i$ are known, its cost does not depend on how many patients it has. In a recomputation for this page, pprof_spark's series and continued fraction needed at most 37 terms at 10 expected events and 268 at 1,000, for counts within six standard deviations of the expectation, and pprof_py's root finding needed 18 to 52 evaluations of the mid-p statistic for a provider's two limits, at expected counts from 0.5 to 1,000. All of it is small beside the expected counts, which need every record and the national baseline.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="exact-midp" />
+
+pprof_py and pprof_spark follow equations 9 to 14 of He and Schaubel's tutorial for standardized measures of survival outcomes; R pprof cites He and Schaubel (2015) and Breslow and Day (1987).
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Few expected events.** The exact test flags too rarely, as rarely as 0.5% of providers at the national rate between 1 and 50 expected events, and the mid-p test sometimes too often, as often as 8.4% just above 3.0 (Figure 2). Below the reference neither can flag anyone at all with fewer than 3.0 expected events, nor the exact test with fewer than 3.7: not even zero events is unusual enough. R pprof's `min_expected` drops such providers before testing; its survival measures use 3.
+- **More variation than Poisson.** Recurrent events such as hospitalizations cluster within patients, and providers differ in ways the model does not capture; both tests then flag too often. R pprof and pprof_py calibrate the mid-p statistic with an empirical null, grouped by person-time, and R also offers a Wald test of the log ratio with a deviance dispersion. pprof_spark has only the theoretical null so far.
+- **The mid-p floor.** Tails below $10^{-6}$ are raised to it, so $|z|$ is at most 4.75 and the p-value at least $2 \times 10^{-6}$: the most extreme providers tie. The exact test has no floor.
+- **Small exact p-values in R.** R pprof reads the exact test's upper tail as one minus a cumulative probability. For 20 events against 2 expected its p-value is off by 0.07%; for 25 it is 0 and $z$ is infinite, where the true p-value is $6.3 \times 10^{-19}$. pprof_py and pprof_spark compute the tail directly. Flags are unaffected.
+- **Byar's limits above 100 expected events.** The flag comes from the exact p-value and the limits from an approximation, so in a sliver of cases they disagree: 121 events against 100.40 expected give $p = 0.04999$, a flag, and a lower limit of 0.99999.
+- **Case weights.** R pprof weights the observed and expected counts; pprof_py and pprof_spark count each row once. A weighted count need not be a whole number, and R's Poisson functions then round it down (`ppois`) or give it no probability at all (`dpois`), so its mid-p statistic loses the half that defines it.
+- **$E_i$ is treated as known.** Its uncertainty, from $\hat\beta$ and the national baseline, is not part of the test. With a national model it is small beside one provider's.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_spark's Poisson functions are checked against mpmath at 50 digits, its χ² quantiles against scipy, and its tests against pprof_py 0.7.0's: the mid-p statistic and the exact p-values and limits within $10^{-12}$ relative, and the mid-p limits, which come from root finding, within $10^{-9}$. The distributed tests are compared with pprof_py's `CoxPH.test`, at pprof_py's estimates, on eight test cases with Breslow and with Efron ties. Flags must agree exactly, statistics and p-values within T-test, the smallest p-values on the log scale, and limits within T-base. pprof_py checks its own tests against scipy, and its exact limits against the tutorial's: 81.36 to 121.63 events for 100 observed.
+
+<ParityBudget slug="exact-midp" />
+
+<Note kind="review">R pprof's `midp_z` and `exact_poisson`, run on pprof_spark's seven reference cases for this page, agree with them to within $5 \times 10^{-14}$ relative.</Note>

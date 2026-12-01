@@ -8,8 +8,10 @@ import { BlockAscentPath } from '@/components/BlockAscentPath';
 import { BlockElimination } from '@/components/BlockElimination';
 import { ClusteredFlagRates } from '@/components/ClusteredFlagRates';
 import { NewtonHalving } from '@/components/NewtonHalving';
+import { FlagRateByExpected } from '@/components/FlagRateByExpected';
 import { ParityBudget } from '@/components/ParityBudget';
 import { PoissonBinomialExplorer } from '@/components/PoissonBinomialExplorer';
+import { PoissonMidP } from '@/components/PoissonMidP';
 import { ProviderTestTrinity } from '@/components/ProviderTestTrinity';
 import { SourceTable } from '@/components/SourceTable';
 import { SourceLinks } from '@/components/SourceLinks';
@@ -33,7 +35,7 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
+    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
   };
 }
