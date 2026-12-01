@@ -1,0 +1,103 @@
+<Section id="problem" n={1}>Problem</Section>
+
+Every variance in a fitted model rests on an assumption about how its records vary. The model-based variance, the inverse of the information, assumes each record is an independent outcome with exactly the variance the model gives it. Provider profiling breaks that routinely: a patient admitted four times contributes four records, and a frail patient's readmissions move together. The records of one patient are correlated, the information overstates how much the data know, and every variance built on it is too small.
+
+Too small a variance means test statistics that are too large: providers flagged that are no different from the reference, and intervals that are too narrow.
+
+<Figure n={1} caption="One thousand simulated providers, none truly different from the reference. Each patient has their own readmission risk, drawn so that records average 20% and two records of one patient correlate as chosen. The shaded tails are where a test at the 95% level flags a provider; the dashed curve is where the statistics should fall.">
+  <ClusteredFlagRates />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+An estimate solves the score equations, so its variance follows from the score's. With $A$ the information, the bread, and $B$ the variance of the score, the meat:
+
+<Equation n={1}>
+
+$$
+\operatorname{Var}(\hat\theta) \approx A^{-1} B\, A^{-1}.
+$$
+
+</Equation>
+
+The model-based variance assumes $B = A$, and the sandwich collapses to $A^{-1}$. The robust variance estimates $B$ from the data instead: sum each cluster's score contributions, then add up their outer products, with clusters $c$ that are independent of each other even if their records are not:
+
+<Equation n={2}>
+
+$$
+\hat B = \sum_{c} s_c\, s_c^{\top}, \qquad s_c = \sum_{j \in c} u_j .
+$$
+
+</Equation>
+
+How wrong the model-based variance is depends on the clusters. For $r$ records per patient with outcome variance $\sigma^2$ and correlation $\rho$ between two records of one patient, a patient's total varies $1 + (r - 1)\rho$ times more than independent records would, the design effect:
+
+<Equation n={3}>
+
+$$
+\operatorname{Var}\Big(\sum_{j \in c} y_j\Big) = r\sigma^2\big[1 + (r - 1)\rho\big].
+$$
+
+</Equation>
+
+For a provider test, the score's contribution from patient $k$ is the sum of that patient's residuals at the reference, $R_k = \sum_{j \in k} (y_j - \pi^0_j)$, so the robust variance of a provider's score is $V_i = \sum_{k \in i} R_k^2$ in place of $\sum_j \pi^0_j(1 - \pi^0_j)$; the [score test](/algorithms/score-tests/) page has the statistic. For the logistic model's coefficients, pprof_spark sums each patient's contributions after the provider effect has been profiled out, centring the covariates at their provider mean $\bar Z_i$:
+
+<Equation n={4}>
+
+$$
+\operatorname{Var}_{\mathrm{rob}}(\hat\beta) = S^{-1} M\, S^{-1}, \qquad M = \sum_k \tilde u_k \tilde u_k^{\top}, \qquad \tilde u_k = \sum_{j \in k} \big(Z_j - \bar Z_i\big)\big(y_j - \hat\pi_j\big),
+$$
+
+</Equation>
+
+with $S$ the Schur complement of [SerBIN's derivation](/algorithms/serbin/#derivation). For the Cox model the contributions are each record's score residual, weighted, and the sandwich is Lin and Wei's.
+
+<Note kind="theory">The sandwich needs no model for the correlation: it only needs the clusters to be independent of each other. That is its strength and its limit, since it can only be as good as the number of clusters behind each sum.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+For the logistic model as pprof_spark computes it, when the specification names a cluster column:
+
+1. **Clusters within providers.** A cluster is a patient's records at one provider; a patient seen by two providers counts as two clusters, as in pprof_py.
+2. **Residuals at the estimates,** $y_j - n_j\hat\pi_j$, with $\hat\pi_j$ clipped away from 0 and 1.
+3. **Cluster sums,** in one pass: each patient's residual total $R_k$ and centred score contribution $\tilde u_k$, visited in key order so that the result does not depend on the data's layout.
+4. **The meat and the sandwich.** $M$ is summed over all patients, and $\operatorname{Var}_{\mathrm{rob}}(\hat\beta) = S^{-1}MS^{-1}$ is formed on the driver.
+5. **The provider effects' sandwich,** in a second pass, given $M$, $S^{-1}$ and each provider's $\bar Z_i$.
+
+No small-sample correction is applied. For the Cox model the score residuals come from one more pass over the fit, and the robust covariance then replaces the model-based one in every standard error, test and interval, which is kept alongside.
+
+<Note kind="impl">R pprof and pprof_py also offer a stabilized variance for provider tests, which replaces each provider's own sum of squared residuals with one built from a correlation of residuals pooled over all patients by record position, steadier for providers with few patients. pprof_spark offers only the naive and robust forms.</Note>
+
+<Section id="cost" n={4}>Cost</Section>
+
+| | Model-based | Robust |
+| --- | --- | --- |
+| Passes over the data | none beyond the fit | one or two |
+| Extra memory | none | one $p$-vector per patient during the pass, $p \times p$ in total |
+| Refitting | none | none: the estimates are unchanged |
+
+Because clusters are patients within providers, each provider's records already hold its patients whole, and the cluster sums need no data to move. The fit itself is bitwise identical with or without a cluster column.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="robust-variance" />
+
+R pprof passes the patient column to survival::coxph as its cluster, so the Cox model's robust covariance there is survival's.
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Few clusters.** The sandwich is biased downward when it rests on few patients. On an eight-record test case, the Cox robust standard error is 0.36 against a model-based 0.66, which says more about eight records than about the data. Set the figure's patients to 5 and the clustered test drifts above 5%.
+- **Providers with few patients.** A provider's robust variance is a sum over its own patients; with a handful it is noisy. The stabilized variance pools the correlation across all providers.
+- **Very few events.** A patient-clustered statistic is bounded by the square root of the number of events, so intervals by inversion can stay infinite on one side for a provider with very few.
+- **A patient at two providers** counts as two clusters; correlation between their records at different providers is not captured.
+- **Truncated data without a cluster column.** With entry times present, each record of the Cox model counts as its own cluster; pprof_spark warns, R refuses, and pprof_py allows it.
+
+<Section id="validation" n={7}>Validation</Section>
+
+For the logistic model, pprof_spark's robust variance of the coefficients agrees with R's `vcovCL` to $3.6 \times 10^{-15}$ on the clustered test case. For the Cox model it builds the meat from score residuals as R does: on the eight-record test case the robust variance is 0.12987984542437717 against R's 0.12987984542437725.
+
+<ParityBudget slug="robust-variance" />
+
+<Note kind="review">On (start, stop] data with Breslow ties, pprof_py's Cox robust variance differs from R's by up to 11%, because it builds the meat differently; pprof_spark follows R. The difference is registered in pprof_spark's parity matrix.</Note>

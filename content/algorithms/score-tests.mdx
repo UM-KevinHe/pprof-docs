@@ -56,7 +56,7 @@ All three agree for large providers, where $\ell_i$ is close to a parabola. They
 
 <Note kind="theory">The score statistic is the observed count standardized by its mean and variance under the hypothesis: exactly the normal approximation to [the exact Poisson-binomial test](/algorithms/poisson-binomial/). Solved for the ratio, it gives the funnel's familiar shape, $O_i/E_i$ within $1 \pm c\sqrt{V_i}/E_i$.</Note>
 
-When a patient contributes several records, the records' outcomes are correlated and $V_i$ understates the count's variance. R pprof and pprof_py offer a robust score statistic that sums residuals within each patient $k$ first:
+When a patient contributes several records, the records' outcomes are correlated and $V_i$ understates the count's variance. R pprof and pprof_py offer a [robust](/algorithms/robust-variance/) score statistic that sums residuals within each patient $k$ first:
 
 <Equation n={5}>
 

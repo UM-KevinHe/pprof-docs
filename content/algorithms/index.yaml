@@ -78,7 +78,16 @@ algorithms:
     packages: [r, python, spark]
     entry: { r: 'test(fit, statistic = "score")', python: 'model.test(test_method="score")', spark: 'LogisticProviderTests.test(df, fit, method = "score")' }
     page: true
-  - { slug: robust-variance, group: inference, name: Robust and clustered variances, summary: 'Sandwich estimates with patients as clusters.', usedBy: Tests and intervals, packages: [r, python, spark] }
+  - slug: robust-variance
+    group: inference
+    name: Robust and clustered variances
+    title: 'Robust and clustered variances'
+    summary: 'Sandwich estimates with patients as clusters.'
+    lede: "A patient admitted four times is not four independent patients. Model-based variances count every record as independent, so when a patient's outcomes move together they are too small, and tests flag too often. The sandwich estimator measures the variance from the data instead, with each patient's records summed first."
+    usedBy: Tests and intervals
+    packages: [r, python, spark]
+    entry: { r: 'test(fit, variance = "robust"); fit_cox() with a patient column', python: 'model.test(test_method="robust_score")', spark: 'a cluster column in LogisticSpec or CoxSpec' }
+    page: true
   - { slug: empirical-null, group: inference, name: Empirical null, summary: 'A reference distribution fitted within groups of providers of similar size.', usedBy: Reference distributions, packages: [r, python] }
   - { slug: strata-blocks, group: scale, name: Strata packed into blocks, summary: 'Row data crosses the network once; iterations move only summaries.', usedBy: Every pprof_spark model, packages: [spark], see: /models/cox/#computation }
   - { slug: ladder, group: scale, name: Backtracking in one pass, summary: 'Eight step lengths evaluated together instead of one job each.', usedBy: SerBIN, packages: [spark], see: /algorithms/serbin/#algorithm }

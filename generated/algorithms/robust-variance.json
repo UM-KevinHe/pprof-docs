@@ -1,0 +1,138 @@
+{
+  "slug": "robust-variance",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "test(variance = \"robust\" or \"stabilized\") for provider tests",
+      "repo": "pprof",
+      "file": "R/test_logistic_fe.R",
+      "start": 104,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/test_logistic_fe.R#L104",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "fit_cox(): a patient column becomes survival::coxph's cluster",
+      "repo": "pprof",
+      "file": "R/model_cox.R",
+      "start": 116,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_cox.R#L116",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "Cluster-robust variances of the coefficients",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/logistic/fixed_effect/covariates.py",
+      "start": 113,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/logistic/fixed_effect/covariates.py#L113",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "Patients as clusters within providers, for the provider tests",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+      "start": 32,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/logistic/fixed_effect/provider_tests.py#L32",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "The Cox sandwich",
+      "repo": "pprof_py",
+      "file": "pprof_py/inference/survival/robust.py",
+      "start": 380,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/survival/robust.py#L380",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "spark",
+      "piece": "robustMeat: cluster sums within each provider",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+      "start": 463,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala#L463",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "robustProviders: the provider effects' sandwich",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+      "start": 505,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala#L505",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "sandwich: bread, meat, bread",
+      "repo": "pprof_spark",
+      "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+      "start": 610,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala#L610",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    },
+    {
+      "package": "spark",
+      "piece": "The Cox meat, from score residuals",
+      "repo": "pprof_spark",
+      "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala",
+      "start": 529,
+      "end": null,
+      "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala#L529",
+      "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+    }
+  ],
+  "parity": [
+    {
+      "id": "2b",
+      "label": "Logistic covariate tests and robust variances",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": [
+        {
+          "cls": "T-test",
+          "ratio": 0.00049,
+          "case": "lfe-shifted"
+        },
+        {
+          "cls": "T-coef",
+          "ratio": 0.0000014,
+          "case": null
+        },
+        {
+          "cls": "T-meas",
+          "ratio": 5.2e-7,
+          "case": null
+        },
+        {
+          "cls": "T-var",
+          "ratio": 1.3e-7,
+          "case": null
+        }
+      ]
+    },
+    {
+      "id": "Cox PH: residuals and robust variance",
+      "label": "Cox residuals and robust variance",
+      "status": "parity-verified",
+      "experimental": true,
+      "ratios": []
+    }
+  ],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

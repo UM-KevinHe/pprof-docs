@@ -454,5 +454,102 @@
     ],
     "tables": [],
     "datasets": []
+  },
+  "robust-variance": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/test_logistic_fe.R",
+        "from": [
+          "test.logistic_fe <- function"
+        ],
+        "piece": "test(variance = \"robust\" or \"stabilized\") for provider tests"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_cox.R",
+        "from": [
+          "if (!is.null(v$patient)) dd$.cluster <- d[[v$patient]]"
+        ],
+        "piece": "fit_cox(): a patient column becomes survival::coxph's cluster"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/logistic/fixed_effect/covariates.py",
+        "from": [
+          "    def _compute_robust_variances("
+        ],
+        "piece": "Cluster-robust variances of the coefficients"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/logistic/fixed_effect/provider_tests.py",
+        "from": [
+          "def _patient_clusters("
+        ],
+        "piece": "Patients as clusters within providers, for the provider tests"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/inference/survival/robust.py",
+        "from": [
+          "def robust_covariance("
+        ],
+        "piece": "The Cox sandwich"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+        "from": [
+          "  def robustMeat("
+        ],
+        "piece": "robustMeat: cluster sums within each provider"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+        "from": [
+          "  def robustProviders("
+        ],
+        "piece": "robustProviders: the provider effects' sandwich"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LogisticFE.scala",
+        "from": [
+          "  def sandwich("
+        ],
+        "piece": "sandwich: bread, meat, bread"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala",
+        "from": [
+          "  private def robustMeat("
+        ],
+        "piece": "The Cox meat, from score residuals"
+      }
+    ],
+    "parity": [
+      {
+        "id": "2b",
+        "label": "Logistic covariate tests and robust variances"
+      },
+      {
+        "match": "Cox PH: residuals and robust variance",
+        "label": "Cox residuals and robust variance"
+      }
+    ],
+    "tables": [],
+    "datasets": []
   }
 }
