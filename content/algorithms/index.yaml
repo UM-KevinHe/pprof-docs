@@ -39,7 +39,17 @@ algorithms:
     packages: [r]
     entry: { r: 'fit_logistic_fe(pd, penalty = "firth")' }
     page: true
-  - { slug: within, group: fitting, name: Within estimator, summary: 'Linear fixed effects from within-provider deviations, with no m × m block.', usedBy: Linear fixed effects, packages: [r, python, spark] }
+  - slug: within
+    group: fitting
+    name: Within estimator
+    title: 'The within estimator: linear fixed effects without the provider block'
+    summary: 'Linear fixed effects from within-provider deviations, with no m × m block.'
+    lede: "In the linear model each provider's intercept can be solved for and removed. Subtract every provider's means, and the coefficients come from one small least-squares problem on the deviations, whatever the number of providers; the provider effects then follow from the means."
+    usedBy: Linear fixed effects
+    model: linear-fe
+    packages: [r, python, spark]
+    entry: { r: 'fit_linear_fe(pd)', python: 'LinearFixedEffectModel().fit(X, y, ...)', spark: 'LinearFE.fit(df, spec)' }
+    page: true
   - slug: newton-halving
     group: fitting
     name: Newton–Raphson with step halving

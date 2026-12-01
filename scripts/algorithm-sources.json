@@ -851,5 +851,121 @@
     "parity": [],
     "tables": [],
     "datasets": []
+  },
+  "within": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_linear_fe.R",
+        "from": [
+          "fit_linear_fe <- function"
+        ],
+        "piece": "fit_linear_fe: means, demeaned columns and one Cholesky solve"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/model_linear_fe.R",
+        "from": [
+          "gamma_variance.linear_fe <- function"
+        ],
+        "piece": "gamma_variance: \"case_mix\" by default, or \"full\""
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/utils.R",
+        "from": [
+          "provider_means <- function"
+        ],
+        "piece": "provider_means: means by provider"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/linear/fixed_effect.py",
+        "from": [
+          "class GroupDemeaner"
+        ],
+        "to": "def preprocess_groups(",
+        "piece": "GroupDemeaner: the within transformation by provider index"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/algorithms/linear/fixed_effect.py",
+        "from": [
+          "def perform_weighted_least_squares("
+        ],
+        "piece": "perform_weighted_least_squares: β from the demeaned data"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/models/linear/fixed_effect.py",
+        "from": [
+          "    def fit("
+        ],
+        "piece": "LinearFixedEffectModel.fit"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LinearFE.scala",
+        "from": [
+          "  def within("
+        ],
+        "to": "  /** One provider:",
+        "piece": "LinearFE.within: pass 1, each provider's centred co-moments"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/Moments.scala",
+        "from": [
+          "  def centred("
+        ],
+        "to": "  def centredRows(",
+        "piece": "Moments.centred: two passes with compensated sums"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LinearFE.scala",
+        "from": [
+          "  def providers("
+        ],
+        "to": "  /** A block's residual sum of squares",
+        "piece": "LinearFE.providers: γ̂ and q for each provider"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "numerics/src/main/scala/pprof/spark/numerics/kernels/LinearFE.scala",
+        "from": [
+          "  def sums("
+        ],
+        "piece": "LinearFE.sums: residual and total sums of squares"
+      },
+      {
+        "package": "spark",
+        "repo": "pprof_spark",
+        "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearFE.scala",
+        "from": [
+          "  def fit("
+        ],
+        "to": "  def summary(",
+        "piece": "LinearFE.fit: the two passes and the Cholesky solve"
+      }
+    ],
+    "parity": [
+      {
+        "match": "Linear fixed effects: estimation and covariate inference",
+        "label": "Linear fixed effects: estimation and covariate inference"
+      }
+    ],
+    "tables": [],
+    "datasets": []
   }
 }

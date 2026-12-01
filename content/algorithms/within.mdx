@@ -1,0 +1,105 @@
+<Section id="problem" n={1}>Problem</Section>
+
+The linear fixed-effects model gives each provider its own intercept. For record $j$ of provider $i$,
+
+<Equation n={1}>
+
+$$
+Y_{ij} = \gamma_i + Z_{ij}^{\top}\beta + \varepsilon_{ij}, \qquad \varepsilon_{ij} \sim N(0, \sigma^2) \text{ independent}.
+$$
+
+</Equation>
+
+Fitting it as one regression, with an indicator column for every provider, means $m + p$ unknowns and a design matrix with thousands of columns for national data, nearly all of them zeros. Leaving the providers out is worse: when providers' effects line up with their patients' risk factors, a pooled slope mixes the association within providers with the one between them. In a simulated example with 35 providers whose effects rise with their patients' average risk factor, the pooled slope was 1.08 and the within estimator's 0.53, against a true 0.5.
+
+<Figure n={1} caption="Six simulated providers of 18 patients each. The true slope is 0.5, and each provider's effect follows its patients' mean z with the chosen correlation. The pooled line ignores the providers; the within slope is fitted to deviations from each provider's means. Switch to Deviations to watch the demeaning.">
+  <WithinSlope />
+</Figure>
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+For a given $\beta$, the $\gamma_i$ that minimizes the sum of squares is the provider's mean residual, $\bar Y_i - \bar Z_i^{\top}\beta$. Putting it back leaves only deviations from each provider's means, the Frisch–Waugh–Lovell result:
+
+<Equation n={2}>
+
+$$
+\sum_i \sum_j \big(\tilde Y_{ij} - \tilde Z_{ij}^{\top}\beta\big)^2, \qquad \tilde Z_{ij} = Z_{ij} - \bar Z_i, \quad \tilde Y_{ij} = Y_{ij} - \bar Y_i ,
+$$
+
+</Equation>
+
+a least-squares problem in $\beta$ alone, whatever the number of providers:
+
+<Equation n={3}>
+
+$$
+\hat\beta = \Big(\sum_{i,j} \tilde Z_{ij}\tilde Z_{ij}^{\top}\Big)^{-1} \sum_{i,j} \tilde Z_{ij}\tilde Y_{ij}, \qquad \hat\gamma_i = \bar Y_i - \bar Z_i^{\top}\hat\beta .
+$$
+
+</Equation>
+
+This is [SerBIN](/algorithms/serbin/#derivation)'s block elimination with nothing left to iterate. The information has provider blocks $I_{ii} = n_i$ and cross blocks $I_{\beta i} = n_i \bar Z_i$, and its Schur complement, $\sum Z Z^{\top} - \sum_i n_i \bar Z_i \bar Z_i^{\top}$, is exactly the within cross-product $\sum \tilde Z \tilde Z^{\top}$. In the linear model the information does not depend on the parameters, so one step is the answer.
+
+The variances follow from the same pieces, with $V = \big(\sum \tilde Z \tilde Z^{\top}\big)^{-1}$:
+
+<Equation n={4}>
+
+$$
+\hat\sigma^2 = \frac{\text{RSS}}{n - m - p}, \qquad \operatorname{Var}(\hat\beta) = \hat\sigma^2 V, \qquad \operatorname{Var}(\hat\gamma_i) = \hat\sigma^2\Big(\frac{1}{n_i} + \bar Z_i^{\top} V \bar Z_i\Big).
+$$
+
+</Equation>
+
+The second term carries $\hat\beta$'s uncertainty into $\hat\gamma_i$, and it grows with the distance of the provider's mean risk factors from zero, where $\gamma_i$ is the intercept. pprof_py and pprof_spark call this the complete variance and $\hat\sigma^2/n_i$ the simplified one; R pprof's `gamma_variance` calls them `"full"` and `"case_mix"`.
+
+<Note kind="theory">Each provider's mean costs a degree of freedom, so $\hat\sigma^2$ divides by $n - m - p$. A provider with one record has nothing but its mean: its deviations are zero, it adds nothing to $\hat\beta$, and its effect is just $Y - Z^{\top}\hat\beta$, with a residual of zero.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+R pprof and pprof_py hold the data in memory: the means by provider, the demeaned columns, their cross-product and one solve, by Cholesky in R and by pprof_py's guarded solve. pprof_spark, as its specification lays out:
+
+1. **Blocks.** The rows are checked once, then placed in blocks that each hold whole providers, in a canonical order.
+2. **Pass 1, per block.** For each provider, $n_i$, $\bar Z_i$, $\bar Y_i$ and the centred co-moments $\sum_j (Z_{ij} - \bar Z_i)(Z_{ij} - \bar Z_i)^{\top}$ and $\sum_j (Z_{ij} - \bar Z_i)(Y_{ij} - \bar Y_i)$, by two passes over its rows with compensated sums. Each block adds them over its providers, and the driver adds the blocks in block order.
+3. **The solve, on the driver.** A Cholesky factor of the $p \times p$ within cross-product, with R's rule for aliasing: a pivot below $\varepsilon^{0.75}$ times the largest diagonal entry fails the fit and names the feature. $\hat\beta$ and $V$ come from the factor.
+4. **Pass 2, per block,** with $\hat\beta$ broadcast: $\hat\gamma_i$ and $q_i = 1/n_i + \bar Z_i^{\top} V \bar Z_i$ for each provider, and the residual and total sums of squares, from the residuals themselves. RSS gives $\hat\sigma$, the log-likelihood, AIC and BIC.
+5. **Results.** The fit summary on the driver, and the provider table, one row per provider, distributed.
+
+Two choices guard the digits. The co-moments are centred before they are summed: the one-pass formula $\sum ZZ^{\top} - n_i \bar Z_i \bar Z_i^{\top}$, algebraically the same, subtracts two large numbers when the risk factors sit far from zero. And RSS comes from the residuals in pass 2, not from $\tilde Y^{\top}\tilde Y - \hat\beta^{\top}\sum \tilde Z \tilde Y$, which cancels when the fit is close.
+
+<Figure n={2} caption="One provider's within sum of squares for 100 values with a spread of 1, placed further and further from zero, computed in this browser's double-precision arithmetic: by the one-pass formula, by two passes, and with compensated sums as the reference. Drag the slider.">
+  <OnePassDigits />
+</Figure>
+
+Computed in R on another 100 values, the one-pass formula's relative error was $4 \times 10^{-10}$ near $10^4$ and $1 \times 10^{-4}$ near $10^6$, and near $10^8$ it returned 0. pprof_spark's fixture lin-shifted puts its features near $10^4$ for this reason.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Step | Work | In pprof_spark |
+| --- | --- | --- |
+| Pass 1: means and centred co-moments | $O(np^2)$ | per block, once each provider's rows are gathered in one block |
+| The solve | $O(p^3)$ | on the driver |
+| Pass 2: effects, residuals and sums of squares | $O(np)$ | per block |
+
+No $m \times m$ or $(m + p) \times (m + p)$ system is ever formed, and nothing iterates. The driver holds $O(p^2)$ numbers and the provider table $m$ rows, whatever $m$ is, and each pass reads every record once.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="within" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+- **Risk factors constant within providers.** A risk factor that never varies within a provider, a provider-level characteristic for instance, has no within variation and is aliased with the provider effects. R pprof stops with a message, pprof_spark fails and names the feature (X-032), and pprof_py returned an arbitrary coefficient, 0.0081, without a warning when pprof_spark's team probed it.
+- **Small providers.** Each provider's mean uses a degree of freedom, and a provider with one record contributes nothing to $\hat\beta$. R pprof's `pp_data` sets aside providers with fewer than 10 records by default, while pprof_py and pprof_spark fit every provider, so the same data give different fits unless the cutoff matches.
+- **The provider variance by default.** R pprof's `gamma_variance` returns $\hat\sigma^2/n_i$ unless asked for `"full"`; pprof_py and pprof_spark default to the complete variance. The two differ by $\hat\sigma^2 \bar Z_i^{\top} V \bar Z_i$, most for providers whose case mix sits far from zero.
+- **Cancellation.** Sums of squares formed in one pass lose digits as the risk factors move away from zero (Figure 2); all three packages centre first.
+- **Tiny p-values in pprof_py's summary.** Coefficient p-values below about $10^{-16}$ come out as 0 (X-031); pprof_spark evaluates the t distribution's tail directly.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_spark's fit is compared with fixtures from pprof_py at the pin and from R's `lm` with a provider factor: lin-base (40 providers of 1 to 119 records, three features), lin-singletons (many providers of one or two records), lin-shifted (features near $10^4$ of unequal scales), lin-text (string provider keys), lin-many (about 2,000 providers) and lin-extreme. pprof_py agrees with R's `lm` within the tolerance classes on every case. Metamorphic tests check that the results are bitwise invariant to row order and partitioning, that adding $c$ to every outcome moves every $\hat\gamma_i$ by $c$, that scaling a feature by $s$ divides its coefficient by $s$, and that duplicating every record leaves $\hat\beta$ and $\hat\gamma$ unchanged.
+
+<ParityBudget slug="within" />
+
+<Note kind="review">R pprof's `fit_linear_fe`, run for this page on 2,032 simulated records of 35 providers, matches R's `lm` with a provider factor: $\hat\beta$ within $4 \times 10^{-15}$, $\hat\gamma$ within $6 \times 10^{-15}$, $\hat\sigma$ exactly, and the full variances of $\hat\gamma$ within $7 \times 10^{-16}$ relative.</Note>
