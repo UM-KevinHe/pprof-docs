@@ -1,0 +1,115 @@
+<Section id="count" n={1}>A count of yes-or-no outcomes</Section>
+
+[The funnel lesson](/learn/standardized-ratios-and-funnel/) judged a facility by its readmissions $O_i$ against the number expected, $E_i$, and the two lessons after it dealt with how facilities differ beyond chance. This one sharpens the yardstick itself. If a facility is typical, each of its patients is readmitted or not with their own probability $p_{ij}$, the one a typical facility would give them, independently of the others. The count is a sum of yes-or-no outcomes with different probabilities:
+
+<Equation n={1}>
+
+$$
+O_i = \sum_{j} Y_{ij}, \qquad Y_{ij} \sim \operatorname{Bernoulli}(p_{ij}).
+$$
+
+</Equation>
+
+Its distribution has a name, the Poisson-binomial, and no simple formula. With equal probabilities it would be binomial, and with many patients it would look normal; a small facility with a mix of patients is neither. The score test of the earlier lessons replaces the distribution by a normal curve with the same mean and variance. The exact test uses the distribution itself.
+
+<Section id="build" n={2}>Building chance one patient at a time</Section>
+
+Start with no patients: zero readmissions is certain. Add a patient with risk $p$. With probability $1 - p$ the count stays where it was, and with probability $p$ it goes up by one. Every further patient does the same to the whole distribution:
+
+<Equation n={2}>
+
+$$
+P_j(k) = (1 - p_j)\,P_{j-1}(k) + p_j\,P_{j-1}(k - 1), \qquad P_0(0) = 1.
+$$
+
+</Equation>
+
+After the last patient, $P_n$ is the exact distribution of the facility's count when the facility is typical.
+
+<Figure n={1} caption="One small facility, eight patients to start. Drag a patient's handle to change their risk, or add and remove patients; the slider counts them in one at a time. The dashed outline is the distribution before the last patient counted. Exact computations; nothing is simulated.">
+  <PatientByPatient />
+</Figure>
+
+<Note kind="impl">pprof_spark runs this recursion, stopping at the observed count. R pprof and pprof_py compute the whole distribution, through the poibin and fast-poibin packages; [exact Poisson-binomial tails](/algorithms/poisson-binomial/) compares the methods and their accuracy.</Note>
+
+<Section id="case-mix" n={3}>Same expected count, different chances</Section>
+
+The three presets in Figure 1 each expect 1.6 readmissions among eight patients, but their counts spread differently. The count's variance is
+
+<Equation n={3}>
+
+$$
+V_i = \sum_{j} p_{ij}\,(1 - p_{ij}) = n_i\,\bar p_i(1 - \bar p_i) - \sum_{j} \big(p_{ij} - \bar p_i\big)^2,
+$$
+
+</Equation>
+
+smaller than a binomial's whenever the patients' risks differ. With every patient at 20%, four or more readmissions happen 5.6% of the time; at the mixed facility, 4.3%; with one very sick patient among seven at 10%, only 2.3%, because that patient is all but certain to be one of the four and the other seven rarely add three more. How unusual a count is depends on who the patients are, not only on how many readmissions they are expected to have.
+
+<Section id="normal" n={4}>Where the normal curve misleads</Section>
+
+A normal curve is symmetric. A small facility's count is not: it cannot fall below zero, and it has a long tail to the right. Take 25 patients at 20%, with 5 expected readmissions, and suppose 9 happen. The score test computes $z = (9 - 5)/2 = 2.0$, beyond 1.96, and flags the facility. But the exact chance of 9 or more is 4.7%, twice the normal curve's 2.3%: nine is less unusual than the normal curve claims.
+
+<Figure n={2} caption="Typical facilities whose patients all have a 20% risk, by size. Top, how often each test flags them above, or below, the reference at the 95% level; the nominal rate for each side is 2.5%. Bottom, the exact distribution at the chosen size, colored where pprof's test flags. Exact computations; nothing is simulated.">
+  <TestsBySize />
+</Figure>
+
+Over facilities of 5 to 50 patients, 1 to 10 expected readmissions, the score test flags a typical facility above the reference 3.2% of the time on average, and up to 5.8%, but below it only 1.3%: its mistakes lean toward calling small facilities worse than they are. pprof's exact test flags them above 2.3% of the time and below 1.9%. By 30 expected readmissions the tests nearly agree.
+
+<Section id="half" n={5}>Half the observed count</Section>
+
+The classical exact test flags a count $o$ above the reference when $P(O_i \ge o)$ is below 2.5%. It counts the probability of $o$ itself in full, and for a discrete count that makes it cautious: over the same small facilities it flags typical ones above the reference only 1.5% of the time, and below 1.0%. The mid-p test (Lancaster, 1961) gives half of $P(O_i = o)$ to each tail instead:
+
+<Equation n={4}>
+
+$$
+\text{upper}_i = P(O_i > o) + \tfrac12 P(O_i = o), \qquad \text{lower}_i = P(O_i < o) + \tfrac12 P(O_i = o).
+$$
+
+</Equation>
+
+The two tails add up to exactly 1, as they would for a continuous statistic, and the test's mistakes come out close to the nominal rate on average. pprof's two-sided exact test is the mid-p test in R, Python and Spark: the smaller tail becomes $z = \pm\,\bar\Phi^{-1}(\text{tail})$, positive when the upper tail is the smaller, and a facility is flagged when $|z|$ exceeds 1.96. For the facility with 9 readmissions among 25 patients, the upper mid-p tail is 3.2%: not flagged.
+
+Back to the facilities of Figure 1. Four readmissions against 1.6 expected has an upper mid-p tail of 3.3% where every patient is at 20%, 2.46% at the mixed facility and 1.3% with one very sick patient, so pprof's exact test flags the last two. The score test, with $z$ between 2.1 and 2.8, flags all three.
+
+<Section id="code" n={6}>In code</Section>
+
+The exact test is the default provider test for logistic fixed effects in all three packages.
+
+<CodeTabs langs="r,python,spark">
+
+```r
+fit <- fit_logistic_fe(pd)
+tst <- test(fit)                        # statistic = "exact": Poisson-binomial, mid-p
+tst[, c("provider", "observed", "expected", "p", "flag")]
+```
+
+```python
+tst = model.test()                      # test_method="poibin_exact": Poisson-binomial, mid-p
+tst[["p_value", "flag"]]
+```
+
+```python
+tests = fit.provider_tests(df, method="poibin_exact")   # the truncated recursion, mid-p
+```
+
+</CodeTabs>
+
+On `sim_kecc(n_providers = 200, seed = 1)`, R and Python flag the same 73 facilities with the exact test, with p-values that agree to within $3 \times 10^{-13}$. The score test flags 75, and the two tests disagree on 4 facilities.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="Facility T has 25 patients, each with a 20% risk at a typical facility, and 9 were readmitted. Its score statistic is z = 2.0. Does pprof's exact test flag it above the reference at the 95% level?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Yes: z = 2.0 is beyond 1.96.' },
+    { value: 'b', label: 'No: nine or more happen 4.7% of the time, and its mid-p tail, 3.2%, is above 2.5%.' },
+    { value: 'c', label: 'It cannot say: 25 patients are too few for a test.' },
+  ]}
+  feedback={{
+    a: 'Not quite. The score test leans on a normal curve, which puts too little probability on high counts at this size. Try another answer.',
+    b: 'Right. The exact chance of nine or more is 4.7%, twice what the normal curve gives, and the mid-p tail is 3.2%. Nine readmissions where five were expected is within chance for a facility this small.',
+    c: 'Not quite. The exact test works at any size, because it uses the count’s own distribution rather than an approximation. Try another answer.',
+  }}
+/>

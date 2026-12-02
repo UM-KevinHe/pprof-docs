@@ -386,3 +386,51 @@
 @media (max-width: 760px) { .hv-controls.two, .nf-controls, .cm-controls { grid-template-columns: minmax(0, 1fr); } }
 .hv-bars { margin-top: 8px; }
 .hv .hv-val, .hv .hv-note, .sh .sh-note { paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
+/* Lesson: exact tests and the Poisson-binomial */
+.pbp-controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 8px; }
+.pbp-controls .toolbar, .tbs-controls .toolbar { margin: 0; }
+.pbp-controls .slider { flex: 1 1 260px; max-width: 420px; }
+.pbp-size { display: flex; align-items: center; gap: 8px; font-family: var(--f-sans); font-size: 13.5px; color: var(--ink-2); }
+.pbp-size .btn { height: 30px; min-width: 30px; padding: 0 9px; font-size: 16px; line-height: 1; }
+.pbp-panels.wide { display: grid; grid-template-columns: 46fr 54fr; gap: 24px; }
+.pbp svg, .tbs svg { user-select: none; -webkit-user-select: none; }
+.pbp .pbp-title, .tbs .tbs-note { fill: var(--ink-2); font-size: 12px; }
+.pbp .pbp-title { font-weight: 600; }
+.pbp .pbp-patient rect { fill: var(--steel); }
+.pbp .pbp-patient.now rect { fill: var(--ink-2); stroke: var(--ink); stroke-width: 1.2; }
+.pbp .pbp-patient.out rect { fill: var(--steel); opacity: .3; }
+.pbp .pbp-risk { fill: var(--ink-2); font-size: 11px; }
+.pbp .pbp-handle { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; cursor: ns-resize; }
+.pbp .pbp-handle:focus-visible { outline: none; stroke-width: 3; }
+.pbp svg[role="group"] { touch-action: none; cursor: ns-resize; }
+.pbp .pbp-bar { fill: var(--steel); }
+.pbp .pbp-bar.tail { fill: var(--ink-2); }
+.pbp .pbp-prev { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.pbp .pbp-val { fill: var(--ink); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--plate); stroke-width: 3px; stroke-linejoin: round; }
+.pbp-legend, .tbs-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 6px 0 2px; }
+.pbp-legend .sw { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; background: var(--steel); box-sizing: border-box; }
+.pbp-legend .sw.prev { background: none; border: 1.3px dashed var(--ink); }
+.pbp-legend .sw.tail { background: var(--ink-2); }
+.pbp-readouts, .tbs-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.pbp-say, .tbs-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 4.5em; }
+.tbs-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 22px; align-items: center; margin-bottom: 6px; }
+.tbs-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.4px solid var(--ink); }
+.tbs-legend .sw.score { border-top: 2px dashed var(--ink-2); }
+.tbs-legend .sw.exact { border-top: 2px dotted var(--ink-3); }
+.tbs .tbs-line { fill: none; stroke-linejoin: round; }
+.tbs .tbs-line.midp, .tbs .tbs-edge.midp { stroke: var(--ink); stroke-width: 2.2; }
+.tbs .tbs-line.score, .tbs .tbs-edge.score { stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.tbs .tbs-line.exact, .tbs .tbs-edge.exact { stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.tbs .tbs-cursor { stroke: var(--hl); stroke-width: 3; }
+.tbs .tbs-dot { stroke: var(--paper); stroke-width: 1.5; }
+.tbs .tbs-dot.midp { fill: var(--ink); }
+.tbs .tbs-dot.score { fill: var(--ink-2); }
+.tbs .tbs-dot.exact { fill: var(--ink-3); }
+.tbs-dist { margin-top: 10px; }
+.tbs .tbs-bar.none { fill: var(--steel); opacity: .6; }
+.tbs .tbs-bar.above { fill: var(--copper); }
+.tbs .tbs-bar.below { fill: var(--petrol); }
+.tbs .tbs-axis { stroke: var(--ink-3); stroke-width: 1; }
+.tbs .tbs-note { paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
+@media (max-width: 760px) { .tbs-controls { grid-template-columns: minmax(0, 1fr); } }
+.pbp-panels:not(.wide) svg + svg { margin-top: 14px; }

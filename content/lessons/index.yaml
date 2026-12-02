@@ -3,7 +3,6 @@
 tracks:
   - id: binary
     title: Binary outcomes
-    next: Exact tests and the Poisson-binomial
 lessons:
   - slug: probability-to-provider-effect
     track: binary
@@ -63,5 +62,20 @@ lessons:
       - { id: trade, label: What borrowing buys and costs }
       - { id: case-mix, label: When effects follow case mix }
       - { id: choose, label: Choosing between them }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: exact-tests-poisson-binomial
+    track: binary
+    order: 5
+    title: Exact tests and the Poisson-binomial
+    lede: A small facility's readmissions are a handful of yes-or-no outcomes, each patient with a risk of their own. You will build the exact distribution of that count one patient at a time, see where the normal curve misleads, and find out why pprof splits the observed count's probability in half.
+    minutes: 20
+    uses: [test(), LogisticFixedEffectModel.test(), provider_tests()]
+    sections:
+      - { id: count, label: A count of yes-or-no outcomes }
+      - { id: build, label: Building chance patient by patient }
+      - { id: case-mix, label: Same expected count, different chances }
+      - { id: normal, label: Where the normal curve misleads }
+      - { id: half, label: Half the observed count }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }

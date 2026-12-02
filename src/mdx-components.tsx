@@ -32,6 +32,8 @@ import { CaseMixSlopes } from '@/components/CaseMixSlopes';
 import { HiddenVariationFunnel } from '@/components/HiddenVariationFunnel';
 import { RobustNullFit } from '@/components/RobustNullFit';
 import { ShrinkagePlot } from '@/components/ShrinkagePlot';
+import { PatientByPatient } from '@/components/PatientByPatient';
+import { TestsBySize } from '@/components/TestsBySize';
 import { Equation } from '@/components/Equation';
 import { Figure } from '@/components/Figure';
 import { Note } from '@/components/Note';
@@ -46,7 +48,7 @@ function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected, CaseMixSlopes, HiddenVariationFunnel, RobustNullFit, ShrinkagePlot,
+    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected, CaseMixSlopes, HiddenVariationFunnel, RobustNullFit, ShrinkagePlot, PatientByPatient, TestsBySize,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
   };
 }
