@@ -434,3 +434,96 @@
 .tbs .tbs-note { paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
 @media (max-width: 760px) { .tbs-controls { grid-template-columns: minmax(0, 1fr); } }
 .pbp-panels:not(.wide) svg + svg { margin-top: 14px; }
+/* Lessons: from follow-up time to a hazard ratio */
+.fu-controls { margin-bottom: 4px; max-width: 560px; }
+.fu-legend, .hc-legend, .hrl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.fu-legend i, .hc-legend i, .hrl-legend i { display: inline-block; margin-right: 7px; box-sizing: border-box; vertical-align: middle; }
+.fu-legend .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.fu-legend .tick { width: 2px; height: 11px; background: var(--ink); }
+.fu-legend .lost { width: 8px; height: 8px; border-radius: 50%; border: 1.4px solid var(--steel); }
+.fu-legend .ghost { width: 20px; height: 0; border-top: 1.6px dashed var(--steel); }
+.fu .fu-line { stroke: var(--ink-2); stroke-width: 2.5; }
+.fu .fu-ghost { stroke: var(--steel); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .8; }
+.fu .fu-death { fill: var(--ink); }
+.fu .fu-leave { stroke: var(--ink); stroke-width: 1.6; }
+.fu .fu-lost { fill: var(--plate); stroke: var(--steel); stroke-width: 1.3; }
+.fu-readouts, .hc-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.fu-say, .hc-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 3em; }
+.hc-controls { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-bottom: 6px; }
+.hc-controls .slider { flex: 1 1 300px; max-width: 520px; }
+.hc-reset { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.hc-legend .sw { width: 24px; height: 0; }
+.hc-legend .sw.base { border-top: 2px dashed var(--ink-3); }
+.hc-legend .sw.risk { border-top: 2.6px solid var(--ink); }
+.hc .hc-base { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 4; }
+.hc .hc-risk { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+.hc .hc-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.hc .hc-end { fill: var(--ink-2); font-size: 12px; }
+.hc .hc-cursor { stroke: var(--ink); stroke-width: 1.2; }
+.hc .hc-dot.base { fill: var(--plate); stroke: var(--ink-3); stroke-width: 1.8; }
+.hc .hc-dot.risk { fill: var(--ink); }
+.hc .hc-handle { fill: var(--hl); stroke: var(--ink); stroke-width: 2; cursor: ew-resize; }
+.hc-table { width: 100%; max-width: 640px; border-collapse: collapse; font-family: var(--f-sans); font-size: 13.5px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.hc-table th, .hc-table td { text-align: right; padding: 5px 0 5px 12px; border-bottom: 1px solid var(--plate-line); font-weight: 400; }
+.hc-table th:first-child { text-align: left; padding-left: 0; }
+.hc-table thead th { color: var(--ink-2); font-weight: 500; font-size: 12.5px; vertical-align: bottom; }
+.hc-table tr.ratio th, .hc-table tr.ratio td { font-weight: 600; border-bottom: none; }
+.hrl-legend .old, .hrl-legend .young, .hrl-legend .died { width: 14px; height: 11px; }
+.hrl-legend .old { background: color-mix(in srgb, var(--ink-3) 50%, transparent); }
+.hrl-legend .young { background: color-mix(in srgb, var(--steel) 22%, transparent); }
+.hrl-legend .died { border: 1.6px solid var(--ink); }
+.hrl .hrl-month { fill: var(--ink); font-size: 12.5px; }
+.hrl .hrl-n, .hrl .hrl-head { fill: var(--ink-2); font-size: 12px; }
+.hrl .hrl-val { fill: var(--ink); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.hrl .hrl-seg { stroke: var(--plate); stroke-width: 1; }
+.hrl .hrl-seg.old { fill: var(--ink-3); fill-opacity: .5; }
+.hrl .hrl-seg.young { fill: var(--steel); fill-opacity: .22; }
+.hrl .hrl-seg.died { stroke: var(--ink); stroke-width: 1.6; fill-opacity: .9; }
+.hrl .hrl-seg.died.young { fill-opacity: .6; }
+.hrl .hrl-curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.hrl .hrl-cursor { stroke: var(--hl); stroke-width: 3; }
+.hrl .hrl-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
+.hrl .hrl-best { stroke: var(--ink); stroke-width: 2; }
+.hrl .controls .slider label { min-width: 0; }
+/* Lessons: expected deaths and the SMR */
+.sd-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.sd-nav .btn { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.sd-nav .btn:disabled { opacity: .45; cursor: default; }
+.sd .sd-fac { fill: var(--ink-2); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
+.sd .sd-head, .sd .sd-panel { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
+.sd .sd-id { fill: var(--ink-2); font-size: 11.5px; }
+.sd .sd-num { fill: var(--ink); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.sd .sd-life { stroke: var(--steel); stroke-width: 2; stroke-dasharray: 3 4; opacity: .75; }
+.sd .sd-life.on { stroke: var(--ink); stroke-dasharray: none; stroke-width: 2.6; opacity: 1; }
+.sd .sd-ev { fill: var(--ink); }
+.sd .sd-ev.now { fill: var(--ink); stroke: var(--hl); stroke-width: 3; }
+.sd .sd-cens { stroke: var(--ink-2); stroke-width: 2; }
+.sd .sd-ebar { fill: var(--steel); opacity: .55; }
+.sd .sd-inc { fill: var(--ink); }
+.sd .sd-axis { stroke: var(--ink-3); stroke-width: 1; }
+.sd .sd-step { fill: none; stroke: var(--ink); stroke-width: 2; }
+.sd .sd-step.ghost { stroke: var(--steel); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .7; }
+.sd .sd-jump { fill: var(--ink); }
+.sd .sd-jump.now { fill: var(--ink); stroke: var(--hl); stroke-width: 3; }
+.sd .sd-cursor { stroke: var(--ink); stroke-width: 1.2; }
+.sd .sd-handle { fill: var(--hl); stroke: var(--ink); stroke-width: 2; cursor: ew-resize; }
+.sd-table { width: 100%; max-width: 640px; border-collapse: collapse; font-family: var(--f-sans); font-size: 13.5px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.sd-table th, .sd-table td { text-align: right; padding: 5px 0 5px 12px; border-bottom: 1px solid var(--plate-line); font-weight: 400; }
+.sd-table th:first-child { text-align: left; padding-left: 0; }
+.sd-table thead th { color: var(--ink-2); font-weight: 500; font-size: 12.5px; }
+.sd-table tr.all th, .sd-table tr.all td { font-weight: 600; border-bottom: none; }
+.sd-say, .sf-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 3em; }
+.sf-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.sf-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.sf-legend .above { background: var(--copper); }
+.sf-legend .below { background: var(--petrol); }
+.sf-legend .none { background: var(--steel); opacity: .6; }
+.sf-legend .sw-band { width: 16px; border-radius: 2px; background: var(--corridor); box-shadow: inset 0 0 0 1px var(--plate-line); }
+.sf .sf-band { fill: var(--corridor); stroke: var(--petrol); stroke-opacity: .35; stroke-width: 1; }
+.sf .sf-pt.none { fill: var(--steel); opacity: .55; }
+.sf .sf-pt.above { fill: var(--copper); }
+.sf .sf-pt.below { fill: var(--petrol); }
+.sf .sf-axis { fill: var(--ink-2); font-size: 12.5px; }
+.sf .sf-cursor { stroke: var(--hl); stroke-width: 3; }
+.sf .sf-handle { fill: var(--hl); stroke: var(--ink); stroke-width: 2; cursor: ew-resize; }
+.sf-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }

@@ -1,0 +1,124 @@
+<Section id="expected" n={1}>Deaths to expect from each patient</Section>
+
+[The last lesson](/learn/follow-up-to-hazard-ratio/) estimated how risk factors multiply the hazard, comparing deaths only within each facility, and left each facility's own effect inside its baseline. To measure a facility, pprof asks the question of [the funnel lesson](/learn/standardized-ratios-and-funnel/) in survival form: how many deaths would this facility's own patients have had at the nation's death rates?
+
+A patient followed from time $s$ to time $t$, whose risk factors give a relative risk $e^{\eta}$ with $\eta = Z^{\top}\hat\beta$, is expected to have
+
+<Equation n={1}>
+
+$$
+E_{ij} = e^{\eta_{ij}}\,\big[\Lambda_0(t_{ij}) - \Lambda_0(s_{ij})\big]
+$$
+
+</Equation>
+
+deaths, where $\Lambda_0$ is the national cumulative baseline hazard: the national hazard, summed over the patient's own follow-up, at the patient's own relative risk. A patient followed for longer, or at higher risk, is expected to have more. What remains to find is the national baseline.
+
+<Section id="baseline" n={2}>The nation's deaths, shared out</Section>
+
+pprof estimates $\Lambda_0$ by Breslow's method (1972). At each death it rises by one death over the total relative risk of everyone at risk at that moment, at every facility; with $d_k$ deaths at the same time $t_k$, by $d_k$ over that total:
+
+<Equation n={2}>
+
+$$
+\Lambda_0(t) = \sum_{k \,:\, t_k \le t} \frac{d_k}{\sum_{l \in R(t_k)} e^{\eta_l}}.
+$$
+
+</Equation>
+
+Put the two equations together and each death is shared out among the patients at risk when it happened, each receiving their relative risk over the total: the share the partial likelihood of the last lesson gave them. A patient's expected deaths are their shares of all the deaths that happened while they were followed.
+
+<Figure n={1} caption="Eighteen simulated patients at three facilities over two years. Each patient's relative risk comes from their risk factors; facility C's care, which the model does not see, multiplies its patients' hazards by 1.8, and facility A's by 0.55. Step from death to death: each one is shared out among everyone at risk at all three facilities, each patient's newest share set off at the end of their bar, and the national baseline below rises by one death over their total relative risk.">
+  <SharedDeaths />
+</Figure>
+
+The first death, at month 2, is patient B3's. Twelve patients are at risk across the three facilities, with relative risks adding up to 14.11, so the national baseline rises by 1 ÷ 14.11 = 0.071, and B3 receives 2.01 × 0.071 = 0.142 of the death. Step to the end: over the two years, 9 deaths are shared out, and the expected deaths add up to exactly 9. A patient followed for long at high risk collects many shares. C6, with twice the typical relative risk, was followed for 21 months and is expected to have had 1.27 deaths. Expected deaths are not a chance of dying; only their totals, over many patients, are compared with deaths.
+
+<Section id="smr" n={3}>Observed over expected</Section>
+
+A facility's expected deaths are its patients' expected deaths added up, and its standardized mortality ratio, the SMR, compares them with the deaths that happened:
+
+<Equation n={3}>
+
+$$
+E_i = \sum_j E_{ij}, \qquad \mathrm{SMR}_i = \frac{O_i}{E_i}.
+$$
+
+</Equation>
+
+In Figure 1, facility C had 4 deaths where 2.60 were expected, an SMR of 1.54; facility A had 2 against 3.27, 0.61; facility B had 3 against 3.13, 0.96. By their risk factors, C's patients were only a little sicker than A's. They died sooner, and so they were also followed for less time: early deaths raise a facility's observed count and trim its expected one.
+
+Two properties follow from sharing out every death.
+
+- **Expected deaths add up to observed deaths** over all facilities together, because each death is shared out in full. The national SMR is exactly 1, and an SMR above 1 means more deaths than the nation's rates predict for that facility's patients.
+- **Each SMR compares a facility with the nation, on its own patients.** Two facilities' SMRs answer that question for different patients; reading one facility as better than another assumes its effect would be the same for the other's patients. This is indirect standardization, as in [the funnel lesson](/learn/standardized-ratios-and-funnel/#indirect-direct).
+
+<Note kind="impl">All three packages also compute the direct ratio: the deaths every patient in the nation would have had at the facility's own baseline, over the deaths they had.</Note>
+
+<Section id="two-stages" n={4}>Why two stages</Section>
+
+The coefficients and the baseline come from different fits. The first stage is the last lesson's model, stratified by facility, so $\hat\beta$ comes from comparisons within facilities and cannot absorb differences between them. The second stage holds each patient's $\eta = Z^{\top}\hat\beta$ fixed as an offset and estimates the national baseline from every patient (He and Schaubel, 2015).
+
+A single pooled fit would let facility differences leak into the coefficients. If sicker patients went to facilities with higher death rates, the risk factors would seem to matter more than they do; the sicker patients' expected deaths would rise, and so would the expected deaths of exactly the facilities whose death rates are high, pulling their SMRs toward 1. Even differences unrelated to case mix bias a pooled fit's hazard ratios toward 1, as [the last lesson](/learn/follow-up-to-hazard-ratio/#strata) showed.
+
+The second stage can also estimate risk factors of its own, with the first stage's linear predictor as the offset: R pprof's `fit_cox()` takes them as `x2`, for calendar-year indicators, say.
+
+<Section id="chance" n={5}>How far chance moves an SMR</Section>
+
+A facility expecting 5 deaths that has 8 has an SMR of 1.6, and so does a facility expecting 30 that has 48. The first is well within what chance produces; the second is not. When a facility is at the national rate, its deaths are close to a Poisson count with mean $E_i$, as [the derivation of the exact and mid-p tests](/algorithms/exact-midp/#derivation) shows, and the range that chance gives its SMR narrows as $E_i$ grows.
+
+<Figure n={2} caption="The SMRs of the 200 simulated facilities fitted in the last lesson's code, against their expected deaths. A facility inside the shaded band is not flagged by the mid-p test at the 95% level; outside it, the facility is flagged above or below the reference. Drag the yellow marker along the expected deaths to read the band.">
+  <SmrFunnel />
+</Figure>
+
+The mid-p test, the SMR's convention, flags 29 of these facilities above the reference and 35 below. The band is wide where few deaths are expected: at 5 expected deaths, a facility needs 10 or more to be flagged above, an SMR of at least 2.00, and 1 or none to be flagged below. At 30 expected, 42 deaths suffice, an SMR of 1.40, and 19 or fewer flag a facility below. The simulation gives its facilities large real differences, which is why so many fall outside the band.
+
+The next lesson takes the test itself apart: why the deaths are close to Poisson, what the mid-p does with the probability of the observed count, and what becomes of facilities with very few expected deaths.
+
+<Section id="code" n={6}>In code</Section>
+
+Each package standardizes the fitted model and tests every facility's ratio, with the mid-p test by default. The data and the fits are [the last lesson's](/learn/follow-up-to-hazard-ratio/#code).
+
+<CodeTabs langs="r,python,spark">
+
+```r
+fit <- fit_cox(pd)          # the two stages, stratified by provider
+sm  <- standardize(fit)     # observed, expected, ratio and person-time
+tst <- test(fit)            # mid-p: 1 above, -1 below, 0 not different
+tst[tst$flag != 0, c("provider", "observed", "expected", "estimate")]
+```
+
+```python
+X = df[["x1", "x2", "x3"]]
+sm = model.calculate_standardized_measures(
+    X, start=df["start"], stop=df["stop"], event=df["event"],
+    provider_id=df["provider"])["indirect"]      # observed, expected, ratio
+tst = model.test(X, start=df["start"], stop=df["stop"], event=df["event"],
+                 provider_id=df["provider"])      # mid-p by default
+```
+
+```python
+sm    = fit.standardized_measures(df, "provider")["indirect"]   # DataFrames
+flags = fit.provider_tests(df, "provider", method="midp")
+```
+
+</CodeTabs>
+
+On these simulated data, R and Python agree: the expected deaths add up to the 3,310 observed, every facility's expected count matches to within $2 \times 10^{-14}$ relative, and the mid-p test flags the same 64 facilities in both.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="Facility X had 6 deaths where 4.0 were expected; facility Y had 36 where 24.0 were expected. Both have an SMR of 1.5. Which does the mid-p test flag above the reference?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Both: they have the same SMR.' },
+    { value: 'b', label: 'Only Y: 12 deaths too many on 24 expected is beyond chance; 2 too many on 4 is not.' },
+    { value: 'c', label: 'Only X: a small facility’s SMR is the more extreme.' },
+  ]}
+  feedback={{
+    a: 'Not quite. The SMR is the same, but the chance range around it is not: it is far wider at 4 expected deaths than at 24. Try another answer.',
+    b: 'Right. For X the mid-p test gives p = 0.33, well within chance. For Y it gives p = 0.021, below 0.05, so Y is flagged above the reference.',
+    c: 'Not quite. The two SMRs are equal, and a small facility needs a more extreme SMR, not a less extreme one, to be flagged. Try another answer.',
+  }}
+/>

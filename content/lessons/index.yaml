@@ -3,6 +3,9 @@
 tracks:
   - id: binary
     title: Binary outcomes
+  - id: survival
+    title: Survival outcomes
+    next: Testing an SMR, exact and mid-p
 lessons:
   - slug: probability-to-provider-effect
     track: binary
@@ -77,5 +80,34 @@ lessons:
       - { id: case-mix, label: Same expected count, different chances }
       - { id: normal, label: Where the normal curve misleads }
       - { id: half, label: Half the observed count }
+  - slug: follow-up-to-hazard-ratio
+    track: survival
+    order: 1
+    title: From follow-up time to a hazard ratio
+    lede: Deaths are counted over time, and every patient is followed for a different length of it. You will see why the share who died misleads, meet the hazard, and fit a hazard ratio by comparing each death with everyone still at risk.
+    minutes: 25
+    needs: the first lesson on binary outcomes
+    uses: [fit_cox(), CoxPH]
+    sections:
+      - { id: follow-up, label: Followed for different lengths of time }
+      - { id: hazard, label: The hazard }
+      - { id: ratio, label: Risk factors multiply the hazard }
+      - { id: partial, label: Comparing each death with those at risk }
+      - { id: strata, label: One baseline per facility }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: expected-deaths-and-smr
+    track: survival
+    order: 2
+    title: Expected deaths and the SMR
+    lede: How many deaths would a facility's own patients have had at the nation's death rates? You will share out the nation's deaths one at a time, watch each patient's expected deaths build up, and see how far chance alone moves an SMR.
+    minutes: 25
+    uses: [standardize(), calculate_standardized_measures(), standardized_measures()]
+    sections:
+      - { id: expected, label: Deaths to expect from each patient }
+      - { id: baseline, label: "The nation's deaths, shared out" }
+      - { id: smr, label: Observed over expected }
+      - { id: two-stages, label: Why two stages }
+      - { id: chance, label: How far chance moves an SMR }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }

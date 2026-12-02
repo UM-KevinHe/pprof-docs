@@ -1,0 +1,159 @@
+<Section id="follow-up" n={1}>Followed for different lengths of time</Section>
+
+A readmission has a fixed window: thirty days after discharge, the question is settled for every patient. Death has none. Patients start dialysis on different days, some receive a transplant or move to another facility, and the reporting period ends while most are still alive. Each patient is *followed* for a different length of time, and the longer a patient is followed, the more chance there is to see them die.
+
+So the share of patients who died says as much about how long they were followed as about their care. Divide the deaths by the total time the patients were followed instead, counted in *patient-years*, and you have a death rate: deaths per year of follow-up.
+
+<Figure n={1} caption="Forty simulated patients of one facility over a three-year reporting period. Every patient dies at a rate of 0.2 a year, whatever else happens; sixteen start dialysis during the period. A patient who leaves alive, by transplant or transfer, is no longer followed. Move the slider to change how often patients leave.">
+  <FollowUpTime />
+</Figure>
+
+When no patient leaves alive, 15 of the 40 die while followed, 37.5%, over 73.2 patient-years: 0.20 deaths per patient-year. Let patients leave alive at 40% a year and only 9 die while followed, 22.5%, though nothing about their care has changed. They were followed for 46.0 patient-years, and the rate is still 0.20. A facility whose patients often receive transplants would look better on the share who died, for reasons that have nothing to do with its care; on the rate, it does not. With this few deaths the rate wobbles as you move the slider, but it does not drift; the share falls steadily.
+
+A patient who stops being followed alive is *censored*: we know only that they lived at least that long. The rate uses what every censored patient contributes, the time they were followed, without guessing what came after.
+
+<Note kind="theory">When every patient has the same constant death rate, deaths over patient-years is its maximum-likelihood estimate, however long each patient was followed and however the follow-up ended, as long as leaving says nothing about a patient's risk of dying. That condition, independent censoring, underlies everything in this lesson.</Note>
+
+<Section id="hazard" n={2}>The hazard</Section>
+
+A death rate that stays the same over time is a simplification. Among dialysis patients, deaths are most frequent in the first months of treatment (Robinson et al., 2014). The *hazard* is the death rate at each moment, among the patients still alive and followed: over a short time $\Delta$ from time $t$,
+
+<Equation n={1}>
+
+$$
+\lambda(t) \approx \frac{P(\text{death in } [t, t + \Delta) \mid \text{alive at } t)}{\Delta}.
+$$
+
+</Equation>
+
+Add the hazard up over time and you have the *cumulative hazard* $\Lambda(t)$, which gives the chance of still being alive:
+
+<Equation n={2}>
+
+$$
+\Lambda(t) = \int_0^t \lambda(u)\, du, \qquad S(t) = e^{-\Lambda(t)}.
+$$
+
+</Equation>
+
+A rate is not a probability. A constant hazard of 0.2 a year gives $\Lambda(1) = 0.2$ and $S(1) = e^{-0.2} = 0.819$: an 18.1% chance of dying within the year, not 20%, because a patient who dies early is no longer at risk later in the year.
+
+The cumulative hazard has one more reading, which the next lesson builds on. Add up the hazard over the time a patient was actually followed and you have the deaths the model expects from that patient's follow-up. One patient dies or does not, but over many patients the deaths and these expected amounts agree on average; added up over a facility's patients, they give the number of deaths to expect from the facility.
+
+<Note kind="theory">For any group of patients, the deaths observed minus the cumulative hazards over each one's follow-up average zero, whatever the censoring, when the hazard is right. Each patient's term is their martingale residual.</Note>
+
+<Section id="ratio" n={3}>Risk factors multiply the hazard</Section>
+
+The Cox model lets each patient's risk factors multiply a baseline hazard $\lambda_0(t)$ that every patient shares:
+
+<Equation n={3}>
+
+$$
+\lambda_j(t) = \lambda_0(t)\, e^{Z_j^{\top}\beta}.
+$$
+
+</Equation>
+
+Two patients' hazards then keep the same ratio at every moment, $e^{(Z_1 - Z_2)^{\top}\beta}$: their *hazard ratio*. For a risk factor that is present or absent, $e^{\beta}$ is the hazard ratio between patients with and without it, and $\beta$, the log hazard ratio, is what the packages report as its coefficient. The baseline is left unspecified: it may take any shape over time.
+
+<Figure n={2} caption="An illustrative baseline hazard, highest in the first months of dialysis, and the same hazard multiplied by the hazard ratio. Top, the two hazards on a log scale, where a constant ratio is a constant gap; bottom, the share of patients still alive. Drag the yellow marker along the years, or move the hazard ratio.">
+  <HazardCurves />
+</Figure>
+
+On the log scale the two hazards run parallel: that is what proportional hazards means. The survival curves do not keep a constant ratio. With a hazard ratio of 2, by one year 35% of patients with the risk factor have died against 20% of typical patients, a ratio of 1.80: the cumulative hazard doubles, so the chance of being alive is squared, $S_1(t) = S_0(t)^2$.
+
+<Section id="partial" n={4}>Comparing each death with those at risk</Section>
+
+How can $\beta$ be estimated when $\lambda_0$ is unknown? Cox's answer (1972) looks only at the moments when someone dies. At such a moment, the patients still followed form the *risk set* $R(t)$, and the model gives the chance that the death happened to this patient $k$ rather than to another in the risk set:
+
+<Equation n={4}>
+
+$$
+\frac{\lambda_0(t)\, e^{Z_k^{\top}\beta}}{\sum_{l \in R(t)} \lambda_0(t)\, e^{Z_l^{\top}\beta}} = \frac{e^{Z_k^{\top}\beta}}{\sum_{l \in R(t)} e^{Z_l^{\top}\beta}}.
+$$
+
+</Equation>
+
+The baseline hazard cancels: each death is judged by the patient's *relative risk* $e^{Z_k^{\top}\beta}$ against the total of everyone at risk with them. Multiply these shares over all the deaths and you have the *partial likelihood*. Its log, $\ell(\beta)$, plays the part the log-likelihood played in [the first lesson on binary outcomes](/learn/probability-to-provider-effect/).
+
+<Figure n={3} caption="Sixteen simulated patients followed for up to three years: eight aged 75 or over, simulated with 2.5 times the hazard of the eight younger. Each bar is one death's risk set, each patient's piece as wide as their relative risk; the outlined piece at the left is the patient who died, and its width is the share the model gives the death. Move the hazard ratio, then press Fit.">
+  <HazardRatioLab />
+</Figure>
+
+At a hazard ratio of 1 every patient at risk has the same share: the first death, at month 1, gets 1 in 16, 0.0625. Raise the hazard ratio and the deaths of older patients get larger shares, the deaths of younger ones smaller. The log partial likelihood is largest where the two balance, at a hazard ratio of 2.64, close to the 2.5 the patients were simulated with. Press Fit: from a hazard ratio of 1, Newton's method finds it, to three decimals, in three steps.
+
+<Note kind="theory">The partial likelihood is not a full likelihood, but it behaves like one: its maximum is consistent and approximately normal in large samples, and the inverse of its curvature there estimates the variance (Cox, 1975).</Note>
+
+<Section id="strata" n={5}>One baseline per facility</Section>
+
+Facilities differ, and not only through their patients' risk factors. pprof gives each facility its own baseline hazard: the model is *stratified* by facility,
+
+<Equation n={5}>
+
+$$
+\lambda_{ij}(t) = \lambda_{0i}(t)\, e^{Z_{ij}^{\top}\beta},
+$$
+
+</Equation>
+
+and each death is compared only with the patients still at risk at its own facility. Whatever a facility does to its patients' hazards, at any time and in any pattern, goes into its baseline, and $\beta$ comes from comparisons within facilities. It is the one intercept per provider of [the first lesson](/learn/probability-to-provider-effect/#providers), grown into one baseline hazard per provider. [The Cox model page](/models/cox/) lets you switch a small example's risk sets between pooled and stratified.
+
+Ignoring facility differences biases a Cox model's hazard ratios toward 1, even differences that have nothing to do with the risk factors. Patients with a risk factor die sooner, and those at facilities with high death rates go first. As time passes, the survivors with the risk factor come from facilities with lower death rates than the survivors without it, and the risk factor's apparent effect fades. In the simulated data of the code below, which give the first risk factor a log hazard ratio of 0.5, R pprof estimates 0.478 stratified by facility and 0.445 pooled. The gap that remains comes from differences between patients that no risk factor records.
+
+Stratifying leaves no number for a facility's own effect: it is inside its baseline. [The next lesson](/learn/expected-deaths-and-smr/) measures it the other way round, against the deaths its patients would be expected to have at the national baseline.
+
+<Section id="code" n={6}>In code</Section>
+
+Each package fits the stratified model, with Breslow's handling of tied death times, the convention of the KECC measures. The simulated data split each patient's follow-up into rows $(s, t]$, as data often are when risk factors change over time; each row is at risk over its own interval.
+
+<CodeTabs langs="r,python,spark">
+
+```r
+library(pprof)
+
+s  <- sim_kecc(n_providers = 200, type = "survival", seed = 1)
+pd <- pp_data(s, x = c("x1", "x2", "x3"), provider = "provider",
+              patient = "patient", time = "stop", start = "start",
+              event = "event", cutoff = 0)
+fit <- fit_cox(pd)                # stratified by provider, Breslow ties
+coef(fit)$beta                    # log hazard ratios
+exp(coef(fit)$beta)               # hazard ratios
+```
+
+```python
+from pprof_py import CoxPH
+
+model = CoxPH(ties="breslow")
+model.fit(df[["x1", "x2", "x3"]], start=df["start"], stop=df["stop"],
+          event=df["event"], strata=df["provider"], cluster=df["patient"])
+model.summary()                   # coef, exp(coef), se, z, p, interval
+```
+
+```python
+from pprof_spark import CoxPH
+
+fit = CoxPH("stop", "event", ["x1", "x2", "x3"], strata="provider",
+            entry="start", cluster="patient", ties="breslow").fit(df)
+[(c.feature, c.estimate) for c in fit.coefficients]   # log hazard ratios
+```
+
+</CodeTabs>
+
+On these simulated data, 28,173 rows of 8,003 patients at 200 facilities with 3,310 deaths, R and Python agree: hazard ratios of 1.61, 0.70 and 1.32 for x1, x2 and x3.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="A risk factor has a hazard ratio of 2: it doubles the hazard at every moment. Of patients without it, 18% die within a year. About how many of the patients with it die within a year?"
+  answer="b"
+  options={[
+    { value: 'a', label: '36%: twice the hazard, twice the deaths.' },
+    { value: 'b', label: 'About 33%: the chance of being alive is squared, and 0.82² is 0.67.' },
+    { value: 'c', label: '18%: a hazard ratio changes the rate of death, not the chance of dying.' },
+  ]}
+  feedback={{
+    a: 'Not quite. Doubling the hazard doubles the cumulative hazard, not the share who die; the two are close only when few die. Try another answer.',
+    b: 'Right. The cumulative hazard doubles, so survival is squared: 82% alive becomes 0.82² = 67%, and about 33% die, a ratio of 1.8 rather than 2.',
+    c: 'Not quite. A higher rate of death means more deaths; the question is how many more. Try another answer.',
+  }}
+/>
