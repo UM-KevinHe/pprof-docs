@@ -563,3 +563,25 @@
 .sl .sl-bar.tail { opacity: .8; }
 .sl .sl-bar.obs { fill: var(--ink); opacity: 1; }
 .sl-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+/* Lessons: frailty, random effects for survival */
+.fs-controls { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-bottom: 4px; }
+.fs-controls .slider { flex: 1 1 300px; max-width: 520px; }
+.fs-reset { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.fs-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.fs-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+.fs-legend .smr { border: 1.5px solid var(--ink-3); }
+.fs-legend .est { background: var(--ink); }
+.fs .fs-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.fs .fs-move { stroke: var(--steel); stroke-width: 1; opacity: .7; }
+.fs .fs-smr { fill: var(--plate); stroke: var(--ink-3); stroke-width: 1.3; }
+.fs .fs-est { fill: var(--ink); }
+.fs .fs-name { fill: var(--ink-2); font-size: 11.5px; paint-order: stroke; stroke: var(--plate); stroke-width: 3px; }
+.fs .fs-curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.fs .fs-smrline { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.fs .fs-note { fill: var(--ink-2); font-size: 11.5px; }
+.fs .fs-fit { stroke: var(--ink); stroke-width: 2; }
+.fs .fs-cursor { stroke: var(--hl); stroke-width: 3; }
+.fs .fs-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
+.fs .chart { cursor: default; }
+.fs-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.fs-say { min-height: 4.5em; }

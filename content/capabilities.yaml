@@ -125,6 +125,7 @@ models:
     group: survival
     name: Shared frailty Cox
     summary: A gamma frailty shared within providers, fitted by EM.
+    lesson: frailty-random-effects
     equation: '\lambda(t) = w_i\, \lambda_0(t)\, e^{Z^\top\beta}'
     glyph: survband
     r: { status: none }

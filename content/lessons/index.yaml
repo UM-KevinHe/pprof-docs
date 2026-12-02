@@ -5,7 +5,7 @@ tracks:
     title: Binary outcomes
   - id: survival
     title: Survival outcomes
-    next: Frailty, random effects for survival
+    next: Recurrent events and the SHR
 lessons:
   - slug: probability-to-provider-effect
     track: binary
@@ -123,5 +123,20 @@ lessons:
       - { id: tails, label: How surprising is the count }
       - { id: limits, label: Limits that agree with the flag }
       - { id: few, label: Few expected deaths }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: frailty-random-effects
+    track: survival
+    order: 4
+    title: Frailty, random effects for survival
+    lede: Treat facilities as a population that varies around the national rate. You will watch one facility's deaths update its frailty, shrink 200 SMRs toward 1, and measure what shrinking gains and costs against the truth.
+    minutes: 25
+    uses: [FrailtyCoxPH]
+    sections:
+      - { id: population, label: Facilities as a population }
+      - { id: posterior, label: "What one facility's deaths add" }
+      - { id: shrinkage, label: "Two hundred SMRs, shrunk" }
+      - { id: variance, label: How much facilities differ }
+      - { id: which, label: Which estimate to report }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }

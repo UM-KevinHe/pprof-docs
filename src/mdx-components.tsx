@@ -48,6 +48,7 @@ import { SharedDeaths } from '@/components/SharedDeaths';
 import { SmrFunnel } from '@/components/SmrFunnel';
 import { ReplayFacility } from '@/components/ReplayFacility';
 import { SmrLimits } from '@/components/SmrLimits';
+import { FrailtyShrinkage } from '@/components/FrailtyShrinkage';
 
 function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />;
@@ -57,6 +58,6 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected, CaseMixSlopes, HiddenVariationFunnel, RobustNullFit, ShrinkagePlot, PatientByPatient, TestsBySize,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
-    FollowUpTime, HazardCurves, HazardRatioLab, SharedDeaths, SmrFunnel, ReplayFacility, SmrLimits,
+    FollowUpTime, HazardCurves, HazardRatioLab, SharedDeaths, SmrFunnel, ReplayFacility, SmrLimits, FrailtyShrinkage,
   };
 }
