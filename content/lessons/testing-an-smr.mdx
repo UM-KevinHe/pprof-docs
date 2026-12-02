@@ -1,0 +1,97 @@
+<Section id="poisson" n={1}>Deaths against expected deaths</Section>
+
+[The last lesson](/learn/expected-deaths-and-smr/) ended with a band: the SMRs that chance alone produces at each number of expected deaths. This lesson takes apart the test that draws it.
+
+Suppose a facility's care multiplies the hazard of every one of its patients by the same factor $\theta$: $\theta = 1$ is the national rate, and the SMR is meant to estimate $\theta$. With each patient's hazard multiplied by $\theta$, the likelihood of everything that happened at the facility depends on $\theta$ only through
+
+<Equation n={1}>
+
+$$
+L(\theta) \propto \theta^{O}\, e^{-\theta E},
+$$
+
+</Equation>
+
+where $O$ counts the facility's deaths and $E$ adds up its patients' expected deaths, the cumulative hazards over their follow-up. That is the likelihood of a Poisson count $O$ with mean $\theta E$. It is largest at $\hat\theta = O/E$, the SMR, and testing $\theta = 1$ asks whether $O$ is a surprising draw from a Poisson distribution with mean $E$. [The derivation of the exact and mid-p tests](/algorithms/exact-midp/#derivation) works it through.
+
+Yet a patient dies at most once, and a count of such deaths varies less than a Poisson count does. Figure 1 replays one facility many times to show why the test holds all the same.
+
+<Figure n={1} caption="One simulated facility of 40 patients at the national rate, replayed 2,000 times with new death and leaving times; the patients and their relative risks stay the same. Left, its deaths in each replay against a Poisson count with the same mean; right, deaths minus expected deaths, both counted over the same follow-up, against the spread of a Poisson count about its mean. Move the years of follow-up.">
+  <ReplayFacility />
+</Figure>
+
+Over 3 years the facility's patients are expected to have 13.6 deaths, and they have 13.56 on average. Their deaths vary less than a Poisson count's, with a standard deviation of 2.83 against 3.68: a patient who has died cannot die again, and the longer the patients are followed, the more of them have. But a replay with more early deaths also has less follow-up left, so fewer expected deaths, and the difference $O - E$ varies just as a Poisson count does: 3.71 against 3.68. The test compares $O$ with an $E$ counted over the same follow-up, so it behaves as Poisson theory says. In these replays the mid-p test flags 4.8% and the exact test 3.9%, where Poisson theory predicts 4.9% and 3.6%. At 6 years of follow-up the deaths' spread falls to 3.01 against 4.39, while $O - E$ keeps a Poisson count's, 4.44 against 4.38.
+
+<Note kind="theory">In follow-up time, $O - E$ is a martingale: its mean is 0 and its variance is the mean of $E$, whatever the censoring, when the model is right (Andersen et al., 1993). That is the sense in which a death count behaves as a Poisson count, and why the tests' false-flag rates match Poisson theory.</Note>
+
+<Section id="tails" n={2}>How surprising is the count</Section>
+
+At the national rate, how likely is a count as far from $E$ as the facility's? The exact test adds up the Poisson probabilities of the observed count and of every count beyond it, on the count's side of $E$, and doubles that tail for a two-sided p-value, capped at 0.999. The mid-p test counts only half of the observed count's own probability, as [lesson 5 of Binary outcomes](/learn/exact-tests-poisson-binomial/#half) did for readmissions, and pprof reports it as a normal z-statistic.
+
+A facility that expected 10.0 deaths and had 17 has an SMR of 1.70. The exact test gives p = 0.054 and does not flag it; the mid-p test gives p = 0.041 and flags it above the reference.
+
+Neither test is wrong; they trade differently. Counts come in whole numbers, so a test that never flags more than 5% of the facilities that are at the national rate must usually flag fewer, and the exact test does: at 10 expected deaths, 2.5% of such facilities are flagged. The mid-p test aims at 5% on average, sometimes above it and sometimes below: 5.6% at 10 expected deaths. R pprof's documentation names the mid-p test as the SMR's convention and the exact test as the SWR's.
+
+<Note kind="impl">When facilities differ by more than chance allows, for reasons no model records, pprof can calibrate the mid-p z-statistics against an empirical null instead of the standard normal, as in [When the funnel is too narrow](/learn/funnel-too-narrow/); for survival measures, R pprof groups facilities by quartiles of person-time. The exact test has no calibrated version, and pprof_spark offers the theoretical null only.</Note>
+
+<Section id="limits" n={3}>Limits that agree with the flag</Section>
+
+A 95% interval for $\theta$ can be read off the test itself: it holds every multiplier the test would not reject. For each $\theta$, ask how surprising the facility's deaths would be if its patients' expected deaths were $\theta E$, and keep the values whose two-sided p-value is at least 0.05. The national rate, $\theta = 1$, is one of the values asked about, so the limits exclude 1 exactly when the facility is flagged.
+
+<Figure n={2} caption="Each test's p-value at every hypothetical multiplier θ, on a log scale, for a facility's deaths and expected deaths. The bars under the curves are the 95% limits, where the curves cross 0.05; at the line through 1, the national rate, the curves give the tests themselves. Below, the distribution of deaths at the marked θ, with the observed count marked and the tail on its side shaded. Drag the yellow marker, or change the facility.">
+  <SmrLimits />
+</Figure>
+
+For 17 deaths where 10.0 were expected, the mid-p limits run from 1.02 to 2.67 and exclude 1; the exact limits run from 0.99 to 2.72 and just include it. The exact limits are the classical chi-square limits (Garwood, 1936). From 100 expected deaths on, all three packages switch to Byar's approximation for them, and in a narrow window above 100 the approximate limits and the exact flag can disagree. On the 200 simulated facilities of the last lesson, which all expect fewer, each test's limits exclude 1 exactly for the facilities it flags.
+
+<Section id="few" n={4}>Few expected deaths</Section>
+
+A facility with few expected deaths can rarely be flagged, and below the reference sometimes not at all. At the national rate, no deaths at all happen with probability $e^{-E}$. Until $E$ passes $\ln 20 \approx 3.0$, even half of that is more than 2.5%, so the mid-p test cannot flag any facility below the reference; the exact test cannot until $\ln 40 \approx 3.7$. Just past 3.0, facilities with no deaths start to be flagged, and the mid-p test's false-flag rate jumps to 8.4%, at 3.06 expected deaths, before settling back toward 5%. [Figure 2 of the algorithm page](/algorithms/exact-midp/#derivation) traces both tests' rates across expected counts.
+
+R pprof's measures leave out facilities with fewer than 3 expected deaths (`min_expected = 3`), so that an empirical null fitted to the results does not see them; pprof_py and pprof_spark report every facility. The 200 simulated facilities all expect at least 3.5 deaths, so the choice makes no difference there.
+
+<Section id="code" n={5}>In code</Section>
+
+Each package offers both tests, with limits for the ratio. The data and fits are those of [the first survival lesson](/learn/follow-up-to-hazard-ratio/#code).
+
+<CodeTabs langs="r,python,spark">
+
+```r
+tm <- test(fit)                         # mid-p, the SMR convention
+te <- test(fit, statistic = "exact")    # exact Poisson: chi-square or Byar limits
+tm[tm$flag != te$flag, c("provider", "observed", "expected", "p", "lower", "upper")]
+test(fit, min_expected = 3)             # leaves out facilities expecting fewer than 3
+```
+
+```python
+kw = dict(start=df["start"], stop=df["stop"], event=df["event"], provider_id=df["provider"])
+tm = model.test(X, **kw)                       # mid-p: p_value, flag, ci_lower, ci_upper
+te = model.test(X, test_method="exact", **kw)  # exact Poisson: chi-square or Byar limits
+tm[tm["flag"] != te["flag"]]
+```
+
+```python
+tm = fit.provider_tests(df, "provider", method="midp")
+te = fit.provider_tests(df, "provider", method="exact")   # chi-square or Byar limits
+```
+
+</CodeTabs>
+
+On the simulated data, the mid-p test flags 64 facilities and the exact test 60, the same ones in R and Python. The four that only the mid-p test flags have mid-p p-values from 0.040 to 0.050 and exact ones from 0.050 to 0.067. R's and Python's limits agree to within $3 \times 10^{-10}$ relative for the mid-p test, which finds them by root-finding, and $2 \times 10^{-14}$ for the exact test.
+
+<Section id="check" n={6}>Check yourself</Section>
+
+<Quiz
+  question="A facility expected 2.5 deaths over the period and had none: an SMR of 0. Does the mid-p test flag it below the reference?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Yes: an SMR of 0 is as low as an SMR can be.' },
+    { value: 'b', label: 'No: at 2.5 expected deaths, a facility at the national rate has no deaths 8.2% of the time.' },
+    { value: 'c', label: 'It depends on how long its patients were followed.' },
+  ]}
+  feedback={{
+    a: 'Not quite. The SMR is as low as it can be, but no deaths is not rare enough at 2.5 expected. Try another answer.',
+    b: 'Right. No deaths has probability e^−2.5 = 0.082 at the national rate; the mid-p test counts half of it, 0.041, more than the 0.025 a side that a 95% test allows. Below about 3.0 expected deaths, no facility can be flagged below.',
+    c: 'Not quite. Follow-up time enters through the expected deaths, which are already 2.5; the test needs nothing more. Try another answer.',
+  }}
+/>

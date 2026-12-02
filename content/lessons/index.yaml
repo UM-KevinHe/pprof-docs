@@ -5,7 +5,7 @@ tracks:
     title: Binary outcomes
   - id: survival
     title: Survival outcomes
-    next: Testing an SMR, exact and mid-p
+    next: Frailty, random effects for survival
 lessons:
   - slug: probability-to-provider-effect
     track: binary
@@ -109,5 +109,19 @@ lessons:
       - { id: smr, label: Observed over expected }
       - { id: two-stages, label: Why two stages }
       - { id: chance, label: How far chance moves an SMR }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: testing-an-smr
+    track: survival
+    order: 3
+    title: Testing an SMR, exact and mid-p
+    lede: Is a facility's SMR further from 1 than chance would take it? You will replay a facility to see why deaths against expected can be tested as a Poisson count, compare the exact and mid-p tests, and read the SMR's limits off the test itself.
+    minutes: 25
+    uses: [test(), provider_tests()]
+    sections:
+      - { id: poisson, label: Deaths against expected deaths }
+      - { id: tails, label: How surprising is the count }
+      - { id: limits, label: Limits that agree with the flag }
+      - { id: few, label: Few expected deaths }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }

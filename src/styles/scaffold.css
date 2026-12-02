@@ -527,3 +527,37 @@
 .sf .sf-cursor { stroke: var(--hl); stroke-width: 3; }
 .sf .sf-handle { fill: var(--hl); stroke: var(--ink); stroke-width: 2; cursor: ew-resize; }
 .sf-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+/* Lessons: testing an SMR, exact and mid-p */
+.rf-controls, .sl-controls { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 4px; }
+.rf-controls .slider, .sl-controls .slider { flex: 1 1 260px; max-width: 460px; }
+.rf-legend, .sl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.rf-legend i, .sl-legend i { display: inline-block; margin-right: 7px; vertical-align: middle; box-sizing: border-box; }
+.rf-legend .bar { width: 10px; height: 11px; background: var(--steel); opacity: .6; }
+.rf-legend .ref { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.rf-legend .line { width: 20px; height: 0; border-top: 2px solid var(--ink); }
+.rf .rf-panel, .sl .sl-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.rf .rf-axis, .sl .sl-axis { stroke: var(--ink-3); stroke-width: 1; }
+.rf .rf-bar { fill: var(--steel); opacity: .6; }
+.rf .rf-ref { fill: var(--ink); }
+.rf .rf-curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.rf-table { width: 100%; max-width: 640px; border-collapse: collapse; font-family: var(--f-sans); font-size: 13.5px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.rf-table th, .rf-table td { text-align: right; padding: 5px 0 5px 12px; border-bottom: 1px solid var(--plate-line); font-weight: 400; }
+.rf-table th:first-child { text-align: left; padding-left: 0; }
+.rf-table thead th { color: var(--ink-2); font-weight: 500; font-size: 12.5px; vertical-align: bottom; }
+.rf-say, .sl-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 3em; }
+.sl-legend .mid { width: 22px; height: 0; border-top: 2.6px solid var(--ink); }
+.sl-legend .ex { width: 22px; height: 0; border-top: 2px dashed var(--ink-3); }
+.sl .sl-mid { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+.sl .sl-ex { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 4; }
+.sl .sl-five { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.sl .sl-note { fill: var(--ink-2); font-size: 11.5px; }
+.sl .sl-band { stroke-width: 5; stroke-linecap: round; }
+.sl .sl-band.mid { stroke: var(--ink); }
+.sl .sl-band.ex { stroke: var(--ink-3); opacity: .7; }
+.sl .sl-cursor { stroke: var(--hl); stroke-width: 3; }
+.sl .sl-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
+.sl .sl-handle { fill: var(--hl); stroke: var(--ink); stroke-width: 2; cursor: ew-resize; }
+.sl .sl-bar { fill: var(--steel); opacity: .35; }
+.sl .sl-bar.tail { opacity: .8; }
+.sl .sl-bar.obs { fill: var(--ink); opacity: 1; }
+.sl-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
