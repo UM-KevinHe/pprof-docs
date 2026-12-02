@@ -35,3 +35,33 @@ lessons:
       - { id: funnel, label: The funnel plot }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }
+  - slug: funnel-too-narrow
+    track: binary
+    order: 3
+    title: When the funnel is too narrow
+    lede: Real facilities differ in ways no model records, and the funnel reads that as evidence, most of all at large facilities. You will add hidden variation to simulated facilities, watch ordinary ones get flagged, and fit a reference from the facilities themselves.
+    minutes: 20
+    uses: [null_model(), calibrate(), EmpiricalNull]
+    sections:
+      - { id: too-many, label: More flags than chance allows }
+      - { id: why-large, label: Why the large facilities }
+      - { id: own-reference, label: A reference from the facilities }
+      - { id: robust, label: Letting the ordinary set the bar }
+      - { id: question, label: What the question becomes }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: fixed-or-random-effects
+    track: binary
+    order: 4
+    title: Fixed or random effects
+    lede: Treat each facility's effect as its own unknown, or as one draw from a population all facilities share. You will watch small facilities pulled toward the middle, weigh what that buys against what it costs, and see when random effects mislead.
+    minutes: 25
+    uses: [fit_logistic_re(), fit_logistic_cre(), LogisticRandomEffectModel, LogisticRandomEffect]
+    sections:
+      - { id: two-views, label: Two views of a facility }
+      - { id: shrinkage, label: Pulled toward the middle }
+      - { id: trade, label: What borrowing buys and costs }
+      - { id: case-mix, label: When effects follow case mix }
+      - { id: choose, label: Choosing between them }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }

@@ -1,0 +1,125 @@
+<Section id="too-many" n={1}>More flags than chance allows</Section>
+
+The funnel in [the last lesson](/learn/standardized-ratios-and-funnel/) drew the range that chance alone produces for a facility with no true difference. Its limits rest on one assumption: once the risk factors are accounted for, every ordinary facility has the same underlying rate. Real facilities differ in ways no model records: how sick their patients are beyond what the risk factors capture, what the nearby hospitals do, how readmissions are coded. Call that hidden variation.
+
+Below, each of 600 simulated facilities gets its own hidden deviation on the log-odds scale, with the standard deviation you choose. Thirty are also truly different: 20 readmit about 1.6 times the typical rate and 10 about 0.6 times it. Then the funnel judges them all.
+
+<Figure n={1} caption="600 simulated facilities of 10 to 1,500 patients, each patient with a 20% chance of readmission at a typical facility. Every facility's rate is shifted by its hidden deviation, and the ringed ones are also truly different. Points outside the shaded funnel are flagged. The bars count the ordinary facilities flagged in each quarter by size.">
+  <HiddenVariationFunnel />
+</Figure>
+
+With no hidden variation, roughly one ordinary facility in twenty is flagged in each quarter, as the funnel promises. At the figure's starting point, 0.15, the funnel flags 116 facilities: 19 of the 30 truly different and 97 ordinary ones. The ordinary flags pile up on the right, from 8% of the smallest quarter to 31% of the largest.
+
+<Section id="why-large" n={2}>Why the large facilities</Section>
+
+The funnel's limits come from the score statistic, which compares a facility's readmissions with the number expected, in units of chance variation:
+
+<Equation n={1}>
+
+$$
+z_i = \frac{O_i - E_i}{\sqrt{V_i}}, \qquad V_i = \sum_{j} p_{ij}\,(1 - p_{ij}),
+$$
+
+</Equation>
+
+with $p_{ij}$ patient $j$'s probability of readmission at a typical facility. $V_i$ is the variance of $O_i$ when the facility is typical, so $z_i$ has variance 1, and the funnel flags a facility when $|z_i|$ exceeds 1.96.
+
+A hidden deviation $u_i$ of standard deviation $\tau$ moves the expected count by about $V_i u_i$, and that adds a variance of its own:
+
+<Equation n={2}>
+
+$$
+\operatorname{Var}(z_i) \approx \frac{V_i + \tau^2 V_i^2}{V_i} = 1 + \tau^2 V_i .
+$$
+
+</Equation>
+
+The second term grows with the facility. On the ratio scale, chance narrows like one over the square root of the expected count, but a hidden deviation shifts the ratio by the same proportion at every size, so against an ever narrower funnel it looks ever more significant. With $\tau = 0.15$ and readmission risks of 20%, the standard deviation of $z$ is 1.09 at 10 expected readmissions, 1.68 at 100 and 2.53 at 300, and an ordinary facility is flagged 7%, 24% and 44% of the time.
+
+<Note kind="theory">The survival measures behave the same way, with the expected count $E_i$ in place of $V_i$; the [empirical null](/algorithms/empirical-null/) works through that case.</Note>
+
+<Section id="own-reference" n={3}>A reference from the facilities themselves</Section>
+
+If most facilities are ordinary, their statistics show what ordinary looks like at each size. The empirical null (Efron, 2004) estimates that reference from the data. pprof sorts the facilities into four groups of similar size, by number of patients, fits a normal distribution $N(\mu_g, \sigma_g^2)$ to the statistics within each group, and refers every facility to its own group's null (Kalbfleisch and Wolfe, 2013):
+
+<Equation n={3}>
+
+$$
+z_i^{*} = \frac{z_i - \hat\mu_{g(i)}}{\hat\sigma_{g(i)}}
+$$
+
+</Equation>
+
+A facility is flagged when $|z_i^{*}|$ exceeds 1.96. On the funnel, the limits move out wherever the facilities spread more than chance, so the funnel widens toward the right.
+
+<Figure n={2} caption="The same 600 facilities, judged against an empirical null fitted within each quarter by size; switch back to N(0, 1) to compare. The funnel's limits follow the null.">
+  <HiddenVariationFunnel calibrate />
+</Figure>
+
+At 0.15, the fitted standard deviations run from 1.14 in the smallest quarter to 1.90 in the largest. The empirical null flags 37 facilities: 15 of the 30 truly different and 22 ordinary ones, at most 6% in any quarter. It finds four fewer truly different facilities than N(0, 1) did, because a wider reference has less power. Raise the hidden variation to 0.3 and it still flags only 21 of the 570 ordinary facilities, but finds only 4 of the 30: their difference is now small beside the spread of ordinary facilities.
+
+<Section id="robust" n={4}>Letting the ordinary facilities set the bar</Section>
+
+The null must describe the ordinary facilities, but the data mix in the truly different ones. Fit it by the mean and the standard deviation, and the truly different pull the center toward themselves and widen the spread, hiding the very facilities the test should find. pprof fits each group robustly instead. R pprof's default is Huber's estimate of the center, which caps the pull of any statistic far from it, with the spread taken from the median absolute deviation, which ignores the tails. pprof_py's default, Tukey's bisquare, gives statistics far from the center no weight at all.
+
+<Figure n={3} caption="250 simulated facilities of similar size, one square each. Ordinary facilities spread with the standard deviation chosen; the truly worse sit six units of z higher, about what a facility readmitting 1.6 times the expected number shows at 100 expected readmissions. The lines above the squares span where each null does not flag.">
+  <RobustNullFit />
+</Figure>
+
+With one facility in ten truly worse, the mean and standard deviation put the center at 0.74 and the spread at 2.43, and flag 16 of the 25 truly worse. The robust fit puts them at 0.51 and 1.90 and flags 21, along with 12 of the 225 ordinary facilities, about the one in twenty that any test at the 95% level allows. N(0, 1) flags all 25 truly worse, and 50 ordinary ones with them.
+
+No estimator can tell the two apart once the truly different are common. With three in ten truly worse, the robust fit centers at 1.79 with a spread of 3.18 and flags only 7 of the 75.
+
+<Section id="question" n={5}>What the question becomes</Section>
+
+The theoretical null asks whether a facility differs from the national rate. The empirical null asks whether it differs more than facilities of its size usually do. That is the right question when the hidden variation is noise the model cannot remove, such as unmeasured severity or coding, and the wrong one when it is a real difference in care that many facilities share: then the reference absorbs it, as it did with three in ten truly worse.
+
+The fitted spread is also only as good as the number of facilities behind it. With 50 facilities in a group its standard error is about 16% of $\sigma$; with 250, about 7%. More groups follow size more closely, and each one is noisier. [The empirical null](/algorithms/empirical-null/) has the estimator, its cost and its failure modes in full.
+
+<Section id="code" n={6}>In code</Section>
+
+R takes each facility's number of patients from the test result; in Python, pass it. pprof_spark has no empirical null yet, so its tests use N(0, 1).
+
+<CodeTabs langs="r,python,spark">
+
+```r
+fit <- fit_logistic_fe(pd)
+tst <- test(fit, statistic = "score")   # z against N(0, 1)
+nul <- null_model("empirical", tst)     # four groups by patients, Huber's fit
+cal <- calibrate(tst, nul)              # z_adjusted, flags and limits against it
+```
+
+```python
+from pprof_py.inference import EmpiricalNull
+
+patients = df.groupby("facility")["patient"].nunique().reindex(model.provider_ids_)
+tst = model.test(test_method="score")             # z against N(0, 1)
+cal = model.test(test_method="score",             # against a null fitted in
+                 null_model=EmpiricalNull.fitter(size=patients.to_numpy()))   # four groups by patients
+```
+
+```python
+# pprof_spark has no empirical null yet: its tests use N(0, 1)
+tests = fit.provider_tests(df, method="score")
+```
+
+</CodeTabs>
+
+The two packages' defaults differ: R groups by rank and fits Huber's estimate, pprof_py groups by quartile and fits the bisquare. On pprof's own simulated example, `sim_kecc(n_providers = 200, seed = 1)`, they still agree: the score test flags 75 of the 200 facilities against N(0, 1), and the same 14 against the empirical null in both.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="Among the largest facilities, the fitted null has center 0.2 and standard deviation 1.9. Facility L has a score statistic of 3.5. Is it flagged at the 95% level?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Yes: 3.5 is beyond 1.96.' },
+    { value: 'b', label: 'No: (3.5 − 0.2) ÷ 1.9 = 1.74, inside the fitted null.' },
+    { value: 'c', label: 'Yes: large facilities are judged more strictly.' },
+  ]}
+  feedback={{
+    a: 'Not quite. 1.96 is the limit for N(0, 1). Against its own group’s null, facility L is compared with facilities of its size. Try another answer.',
+    b: 'Right. Its calibrated statistic is (3.5 − 0.2) ÷ 1.9 = 1.74. Among the largest facilities a score of 3.5 is not unusual, though N(0, 1) would flag it.',
+    c: 'Not quite. The empirical null judges a large facility against the spread of other large facilities, which is wider than N(0, 1), not narrower. Try another answer.',
+  }}
+/>

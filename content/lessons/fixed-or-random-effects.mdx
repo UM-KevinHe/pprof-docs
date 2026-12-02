@@ -1,0 +1,119 @@
+<Section id="two-views" n={1}>Two views of a facility</Section>
+
+[The first lesson](/learn/probability-to-provider-effect/) gave every facility its own intercept $\gamma_i$, an unknown estimated from its own patients alone. That is the fixed-effects view. The random-effects view treats the facilities as a sample from a population, and their effects as draws from it:
+
+<Equation n={1}>
+
+$$
+\operatorname{logit} p_{ij} = \mu + \alpha_i + Z_{ij}^{\top}\beta, \qquad \alpha_i \sim N(0, \sigma^2).
+$$
+
+</Equation>
+
+The parameters are now $\mu$, $\beta$ and $\sigma$, how much facilities differ, estimated from all of them at once with each $\alpha_i$ integrated out of the likelihood; [PIRLS with the Laplace approximation](/algorithms/pirls/) shows how. A facility's own effect is then predicted rather than estimated: it is the most likely $\alpha_i$ given its patients' outcomes and the population it comes from.
+
+$\sigma$ is the hidden variation of [the last lesson](/learn/funnel-too-narrow/). That lesson widened the reference to make room for it; this one builds it into the model.
+
+<Section id="shrinkage" n={2}>Pulled toward the middle</Section>
+
+The prediction weighs a facility's own data against the population. To a close approximation, it keeps a fraction $w_i$ of the facility's own difference from the middle:
+
+<Equation n={2}>
+
+$$
+\hat\alpha_i \approx w_i\,(\hat\gamma_i - \hat\mu), \qquad w_i = \frac{\sigma^2}{\sigma^2 + 1/V_i} = \frac{\sigma^2 V_i}{1 + \sigma^2 V_i},
+$$
+
+</Equation>
+
+where $\hat\gamma_i$ is the facility's own estimate on the log-odds scale and $1/V_i$ its variance, with $V_i = \sum_j p_{ij}(1 - p_{ij})$ as before. A small facility's own estimate is noisy, so it keeps little of it; a large facility keeps most.
+
+<Figure n={1} caption="Forty simulated facilities of 5 to 294 patients whose true readmission rates spread around 20%. Top, each facility's own rate; bottom, its rate under random effects; dots grow with the facility. The lower chart scores both against the true rates, which only a simulation knows. σ starts at its maximum-likelihood estimate.">
+  <ShrinkagePlot />
+</Figure>
+
+At the fitted $\hat\sigma = 0.41$, the facility of 5 patients keeps 12% of its own difference from the middle, a facility of 31 keeps 45%, and the facility of 294 keeps 89%. One facility of 7 patients readmitted 3 of them: 43%, against a middle of 19%. Random effects put it at 23%, and its true rate is 22%.
+
+<Section id="trade" n={3}>What borrowing buys, and what it costs</Section>
+
+Against the true rates, the facilities' own rates are off by 7.5 percentage points (root mean square), the random-effects rates by 4.3, and giving every facility the middle rate by 6.3. Borrowing strength wins because most of a small facility's departure from the middle is chance, and the population knows where its true rate probably lies.
+
+Move $\sigma$ in Figure 1. Near zero, every facility gets the middle rate; very large, each keeps its own. The error is lowest close to the fitted $\hat\sigma$, which is why $\sigma$ is estimated rather than chosen.
+
+The cost falls on the facilities that really differ. A small facility with a real problem is pulled toward the middle like every other small facility, and its prediction says more about the population than about its own care. When each facility is to be judged on its own patients, that is a real price: random effects make small facilities look typical by construction.
+
+<Note kind="review">$\hat\sigma = 0.415$ and $\hat\mu = -1.453$ come from lme4's `glmer`, which R pprof's `fit_logistic_re` wraps; pprof_py's `LogisticRandomEffectModel` finds the same values to four decimals, and the figure's predicted rates match `glmer`'s to within $6 \times 10^{-7}$ on the log-odds scale.</Note>
+
+<Section id="case-mix" n={4}>When effects follow case mix</Section>
+
+Random effects make one more assumption: a facility's effect is unrelated to its patients' risk factors. If facilities whose patients are sicker also give worse care, or better, the assumption fails. Fixed effects estimate $\beta$ from comparisons within facilities only, as [the within estimator](/algorithms/within/) shows, so they are unaffected. Random effects also borrow from comparisons between facilities, where case mix and care are tangled, and inherit their bias.
+
+<Figure n={2} caption="Expected slopes on one risk factor for a continuous outcome with many facilities, from closed forms with the variances known. The risk factor varies as much within facilities as between them, facility effects have standard deviation 0.5 against patient-level noise of 1, and the true slope is 0.5. Binary outcomes behave alike; see the text.">
+  <CaseMixSlopes />
+</Figure>
+
+How much random effects borrow depends on how much each facility's own data say. With few patients per facility, the comparison between facilities weighs heavily and the random-effects slope sits near the pooled one; with many, it approaches the within-facility slope. With 20 patients per facility and a correlation of 0.6, the figure's random-effects slope is 0.544 against a pooled 0.650; with 100, it is 0.511.
+
+Binary outcomes behave alike. In 400 simulated facilities whose effects correlate 0.6 with their patients' average risk, with a true slope of 0.5, R pprof estimated 0.52 by fixed effects and 0.60 by random effects with 20 patients per facility, close to the pooled 0.62; with 100 patients per facility, 0.50 and 0.55. These are averages over eight simulations.
+
+The correlated random-effects model repairs this (Mundlak, 1978). It adds each facility's mean of the risk factors, so that their slopes come from within facilities while the random effect still pools what the means leave over. R pprof's `fit_logistic_cre` splits each risk factor into its facility mean and the deviation from it; in the same simulations its slope was 0.49 at both sizes.
+
+<Section id="choose" n={5}>Choosing between them</Section>
+
+- **Fixed effects** judge each facility on its own patients and assume nothing about how the effects relate to case mix. Small facilities' estimates are noisy, and a facility with no events or all events has no finite estimate at all. The tests and the funnel account for the noise, and [Firth's penalty](/algorithms/firth/) keeps every estimate finite.
+- **Random effects** give more accurate estimates on average, most of all for small facilities, by pulling them toward the middle. They assume the effects are unrelated to case mix, or need the facility means added, and they make a small facility with a real problem hard to single out.
+- **Both** rest on the same risk adjustment. pprof fits both in R and in Python; in pprof_spark, random effects are in progress.
+
+<Section id="code" n={6}>In code</Section>
+
+Each package fits the random-effects model with the same call shape as the fixed-effects one. For correlated random effects in Python or Spark, add the facility means as risk factors yourself.
+
+<CodeTabs langs="r,python,spark">
+
+```r
+fe  <- fit_logistic_fe(pd)        # one free effect per facility
+re  <- fit_logistic_re(pd)        # alpha_i ~ N(0, sigma^2), by lme4's glmer
+cre <- fit_logistic_cre(pd)       # adds each risk factor's facility mean
+re$coefficients$alpha             # the predicted effects
+sqrt(re$variance$alpha)           # sigma
+```
+
+```python
+from pprof_py import LogisticRandomEffectModel
+
+re = LogisticRandomEffectModel(verbose=False)
+re.fit(df, y_var="readmitted", x_vars=["x1", "x2", "x3"], provider_var="facility")
+re.get_random_effects()           # the predicted effects
+re.get_sigma()                    # sigma
+for x in ["x1", "x2", "x3"]:      # correlated random effects: add the facility means
+    df[x + "_mean"] = df.groupby("facility")[x].transform("mean")
+```
+
+```python
+from pprof_spark import LogisticRandomEffect
+
+fit = LogisticRandomEffect("readmitted", ["x1", "x2", "x3"], "facility", row_id="id").fit(df)
+fit.sigma                         # sigma
+fit.providers()                   # each facility's predicted effect (blup), variance and SE
+```
+
+</CodeTabs>
+
+On `sim_kecc(n_providers = 200, seed = 1)`, R and Python agree: the first risk factor's coefficient is 0.506 by fixed effects and 0.501 by random effects, with $\hat\sigma = 0.497$.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="Two facilities each readmitted 30% of their patients, where 19% is typical. Facility S treated 10 patients and facility L treated 500. Under random effects with the fitted σ of 0.41, which prediction stays closer to its own 30%?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Facility S: a small facility’s rate is noisier, so it stays put.' },
+    { value: 'b', label: 'Facility L: with 500 patients, its own data outweigh the population.' },
+    { value: 'c', label: 'Both equally: they have the same rate.' },
+  ]}
+  feedback={{
+    a: 'Not quite. Noise is the reason a small facility moves most: its own rate says little, so the population says more. Try another answer.',
+    b: 'Right. Facility L keeps about 93% of its difference from the middle and is predicted at 29%; facility S keeps about 21% and is predicted at 21%.',
+    c: 'Not quite. The same rate carries different weight: 3 of 10 says much less than 150 of 500. Try another answer.',
+  }}
+/>
