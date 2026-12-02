@@ -14,7 +14,7 @@
     "rowKey": "Several columns that together identify a row, instead of rowId."
   },
   "CoxOptions": {
-    "ties": "Ties.Breslow, the KECC convention, or Ties.Efron.",
+    "ties": "Ties.Breslow, the default in all three packages, or Ties.Efron.",
     "maxIterations": "Newton–Raphson iteration limit, as in survival::coxph.control.",
     "eps": "Convergence tolerance on the log partial likelihood.",
     "maxHalvings": "How many times a step may be halved when it lowers the likelihood.",

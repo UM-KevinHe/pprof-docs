@@ -10,7 +10,7 @@ $$
 
 </Equation>
 
-where $O_i$ counts the provider's events and $\hat\Lambda_0$ is the national Breslow baseline; the [Cox model page](/models/cox/#model) has the two stages that produce them. The ratio is the SMR when the event is death, the SHR for hospitalizations and the STrR for transplants.
+where $O_i$ counts the provider's events and $\hat\Lambda_0$ is the national Breslow baseline; the [Cox model page](/models/cox/#model) has the two stages that produce them. The events can be deaths, hospitalizations or transplants.
 
 A test asks whether a ratio differs from 1 by more than chance. pprof treats $O_i$ as a Poisson count with mean $E_i$ and reads the answer from that distribution's tails. A provider expecting 3 deaths that has 7 has a ratio of 2.33, but at counts this small the distribution is lumpy, and how the observed count's own probability is shared between the tails decides the flag.
 
@@ -80,7 +80,7 @@ Its p-value is $2\bar\Phi(|z|)$, and the provider is flagged above or below the 
   <FlagRateByExpected />
 </Figure>
 
-Every jump in Figure 2 is a count entering a test's flagged set. Between 1 and 50 expected events the exact test flags between 0.5% and just under 5% of providers at the national rate, 3.7% on average over that range; the mid-p test flags between 1.0% and 8.4%, 4.8% on average, and more than 5% over 40% of the range. Its worst case is just above 3.0 expected events, where it starts to flag providers with no events at all below the reference. R pprof documents the mid-p test as the convention of the SMR, the exact test as that of the SWR, and a Wald test of the log ratio as that of the SHR.
+Every jump in Figure 2 is a count entering a test's flagged set. Between 1 and 50 expected events the exact test flags between 0.5% and just under 5% of providers at the national rate, 3.7% on average over that range; the mid-p test flags between 1.0% and 8.4%, 4.8% on average, and more than 5% over 40% of the range. Its worst case is just above 3.0 expected events, where it starts to flag providers with no events at all below the reference. All three packages use the mid-p test by default. R pprof also offers a Wald test of the log ratio, whose standard error can be widened when events recur within patients, as [Recurrent events and overdispersion](/learn/recurrent-events/) explains.
 
 Both tests give limits for the ratio by inverting themselves. Below 100 expected events the exact test's are Garwood's (1936) χ² limits,
 

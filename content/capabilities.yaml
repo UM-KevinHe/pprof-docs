@@ -112,12 +112,12 @@ models:
   - id: cox
     group: survival
     name: Cox proportional hazards
-    summary: A baseline hazard per provider; the two-stage SMR and SHR.
+    summary: A baseline hazard per provider; two-stage standardized ratios.
     equation: '\lambda_{ij}(t) = \lambda_{0i}(t)\, e^{Z_{ij}^\top\beta}'
     glyph: surv
     page: true
     lesson: follow-up-to-hazard-ratio
-    lede: A model for times to events such as death, hospitalization or transplant. Each provider keeps its own baseline hazard, and the risk factors act the same way at every provider. It underlies the standardized mortality, hospitalization and transplant ratios (SMR, SHR, STrR).
+    lede: A model for times to events such as death, hospitalization or transplant. Each provider keeps its own baseline hazard, and the risk factors act the same way at every provider. It gives each provider's expected events, and so its standardized ratio of observed to expected.
     r: { status: available, api: fit_cox(), ref: r/api/fit_cox }
     python: { status: verified, api: CoxPH, reference: R, ref: python/api/CoxPH }
     spark: { status: verified, api: CoxPH, lifecycle: experimental, ref: spark/api/CoxPH }

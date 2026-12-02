@@ -6,7 +6,7 @@ import { useWidth } from '@/lib/useWidth';
 import { EXPECTED, OBSERVED } from '@/lib/survival200';
 
 const N = OBSERVED.length, E_MIN = 3, E_MAX = 40, S_MIN = 0.1, S_MAX = 8;
-/** Each facility's flag from the mid-p test, the SMR convention; R pprof's test() gives the same flags. */
+/** Each facility's flag from the mid-p test, the packages' default; R pprof's test() gives the same flags. */
 const FLAGS: Flag[] = OBSERVED.map((o, i) => midpTest(EXPECTED[i], o, poissonTails(EXPECTED[i], o)).flag);
 const ABOVE = FLAGS.filter((f) => f > 0).length, BELOW = FLAGS.filter((f) => f < 0).length;
 /** The band: halfway between the largest count flagged below and the next, and the smallest flagged above and the one before. */
@@ -18,7 +18,7 @@ const BAND = Array.from({ length: 301 }, (_, k) => {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const tone = (f: Flag) => (f > 0 ? 'above' : f < 0 ? 'below' : 'none');
 
-/** The SMRs of 200 simulated facilities against their expected deaths, inside or outside the mid-p test's band. */
+/** The standardized ratios of 200 simulated facilities against their expected deaths, inside or outside the mid-p test's band. */
 export function SmrFunnel() {
   const [em, setEm] = useState(10);
   const dragging = useRef(false);
@@ -51,7 +51,7 @@ export function SmrFunnel() {
       </div>
       <div ref={box}>
         <svg className="chart" viewBox={`0 0 ${W} ${H}`} style={{ height: H }} role="img"
-          aria-label={`SMRs of 200 simulated facilities against expected deaths; ${ABOVE} flagged above and ${BELOW} below`}
+          aria-label={`Standardized ratios of 200 simulated facilities against expected deaths; ${ABOVE} flagged above and ${BELOW} below`}
           onPointerDown={(ev) => { dragging.current = true; ev.currentTarget.setPointerCapture(ev.pointerId); setE(eFrom(ev)); }}
           onPointerMove={(ev) => { if (dragging.current) setE(eFrom(ev)); }}
           onPointerUp={() => { dragging.current = false; }}>
@@ -60,7 +60,7 @@ export function SmrFunnel() {
           {OBSERVED.map((o, i) => <circle key={i} cx={X(EXPECTED[i])} cy={Y(o / EXPECTED[i])} r={narrow ? 3 : 3.5} className={`sf-pt ${tone(FLAGS[i])}`} />)}
           {[3, 5, 10, 20, 30].map((e) => <text key={e} x={X(e)} y={H - M.b + 18} textAnchor="middle">{e}</text>)}
           <text x={M.l + (W - M.l - M.r) / 2} y={H - 4} textAnchor="middle" className="axis-title">Expected deaths, log scale</text>
-          <text x={M.l} y={M.t - 14} className="sf-axis">SMR, log scale</text>
+          <text x={M.l} y={M.t - 14} className="sf-axis">O/E, log scale</text>
           <line x1={X(em)} x2={X(em)} y1={M.t - 6} y2={H - M.b} className="sf-cursor" />
           <circle cx={X(em)} cy={M.t - 10} r={8} className="sf-handle" tabIndex={0} role="slider" aria-label="Expected deaths"
             aria-valuemin={E_MIN} aria-valuemax={E_MAX} aria-valuenow={em} aria-valuetext={`${fixed(em, 1)} expected deaths`} onKeyDown={onKey} />
@@ -72,8 +72,8 @@ export function SmrFunnel() {
         <div className="readout below"><span className="v">{BELOW}</span><span className="k">Flagged below</span></div>
       </div>
       <p className="fig-say sf-say" aria-live="polite">
-        At {fixed(em, 1)} expected deaths, the mid-p test flags a facility with {up} or more deaths, an SMR of {fixed(up / em, 2)} or more,
-        {down === null ? ' and cannot flag one below the reference at all.' : ` or with ${down} or fewer, an SMR of ${fixed(down / em, 2)} or less.`}
+        At {fixed(em, 1)} expected deaths, the mid-p test flags a facility with {up} or more deaths, a ratio of {fixed(up / em, 2)} or more,
+        {down === null ? ' and cannot flag one below the reference at all.' : ` or with ${down} or fewer, a ratio of ${fixed(down / em, 2)} or less.`}
       </p>
     </div>
   );

@@ -5,7 +5,6 @@ tracks:
     title: Binary outcomes
   - id: survival
     title: Survival outcomes
-    next: Recurrent events and the SHR
 lessons:
   - slug: probability-to-provider-effect
     track: binary
@@ -96,26 +95,26 @@ lessons:
       - { id: strata, label: One baseline per facility }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }
-  - slug: expected-deaths-and-smr
+  - slug: expected-deaths
     track: survival
     order: 2
-    title: Expected deaths and the SMR
-    lede: How many deaths would a facility's own patients have had at the nation's death rates? You will share out the nation's deaths one at a time, watch each patient's expected deaths build up, and see how far chance alone moves an SMR.
+    title: Expected deaths and the standardized ratio
+    lede: How many deaths would a facility's own patients have had at the nation's death rates? You will share out the nation's deaths one at a time, watch each patient's expected deaths build up, and see how far chance alone moves a facility's ratio of observed to expected deaths.
     minutes: 25
     uses: [standardize(), calculate_standardized_measures(), standardized_measures()]
     sections:
       - { id: expected, label: Deaths to expect from each patient }
       - { id: baseline, label: "The nation's deaths, shared out" }
-      - { id: smr, label: Observed over expected }
+      - { id: ratio, label: Observed over expected }
       - { id: two-stages, label: Why two stages }
-      - { id: chance, label: How far chance moves an SMR }
+      - { id: chance, label: How far chance moves a ratio }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }
-  - slug: testing-an-smr
+  - slug: exact-and-mid-p-tests
     track: survival
     order: 3
-    title: Testing an SMR, exact and mid-p
-    lede: Is a facility's SMR further from 1 than chance would take it? You will replay a facility to see why deaths against expected can be tested as a Poisson count, compare the exact and mid-p tests, and read the SMR's limits off the test itself.
+    title: Testing a standardized ratio, exact and mid-p
+    lede: Is a facility's ratio of observed to expected deaths further from 1 than chance would take it? You will replay a facility to see why deaths against expected can be tested as a Poisson count, compare the exact and mid-p tests, and read the ratio's limits off the test itself.
     minutes: 25
     uses: [test(), provider_tests()]
     sections:
@@ -129,14 +128,29 @@ lessons:
     track: survival
     order: 4
     title: Frailty, random effects for survival
-    lede: Treat facilities as a population that varies around the national rate. You will watch one facility's deaths update its frailty, shrink 200 SMRs toward 1, and measure what shrinking gains and costs against the truth.
+    lede: Treat facilities as a population that varies around the national rate. You will watch one facility's deaths update its frailty, shrink 200 standardized ratios toward 1, and measure what shrinking gains and costs against the truth.
     minutes: 25
     uses: [FrailtyCoxPH]
     sections:
       - { id: population, label: Facilities as a population }
       - { id: posterior, label: "What one facility's deaths add" }
-      - { id: shrinkage, label: "Two hundred SMRs, shrunk" }
+      - { id: shrinkage, label: "Two hundred ratios, shrunk" }
       - { id: variance, label: How much facilities differ }
       - { id: which, label: Which estimate to report }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
+  - slug: recurrent-events
+    track: survival
+    order: 5
+    title: Recurrent events and overdispersion
+    lede: A patient can be hospitalized again and again, and some patients far more often than others. You will replay a facility to see why counts of repeated events spread wider than a Poisson count, measure that spread from the patients, widen the funnel to match, and find what one number misses.
+    minutes: 25
+    uses: [test(), calculate_standardized_measures(), standardized_measures()]
+    sections:
+      - { id: many, label: "One patient, many events" }
+      - { id: spread, label: Why repeated events spread wider }
+      - { id: dispersion, label: "The spread, measured from patients" }
+      - { id: wider, label: A wider band }
+      - { id: misses, label: What one number misses }
       - { id: code, label: In code }
       - { id: check, label: Check yourself }

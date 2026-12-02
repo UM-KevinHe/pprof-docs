@@ -100,11 +100,11 @@ and each death is compared only with the patients still at risk at its own facil
 
 Ignoring facility differences biases a Cox model's hazard ratios toward 1, even differences that have nothing to do with the risk factors. Patients with a risk factor die sooner, and those at facilities with high death rates go first. As time passes, the survivors with the risk factor come from facilities with lower death rates than the survivors without it, and the risk factor's apparent effect fades. In the simulated data of the code below, which give the first risk factor a log hazard ratio of 0.5, R pprof estimates 0.478 stratified by facility and 0.445 pooled. The gap that remains comes from differences between patients that no risk factor records.
 
-Stratifying leaves no number for a facility's own effect: it is inside its baseline. [The next lesson](/learn/expected-deaths-and-smr/) measures it the other way round, against the deaths its patients would be expected to have at the national baseline.
+Stratifying leaves no number for a facility's own effect: it is inside its baseline. [The next lesson](/learn/expected-deaths/) measures it the other way round, against the deaths its patients would be expected to have at the national baseline.
 
 <Section id="code" n={6}>In code</Section>
 
-Each package fits the stratified model, with Breslow's handling of tied death times, the convention of the KECC measures. The simulated data split each patient's follow-up into rows $(s, t]$, as data often are when risk factors change over time; each row is at risk over its own interval.
+Each package fits the stratified model, with Breslow's handling of tied death times, the default in all three. The simulated data split each patient's follow-up into rows $(s, t]$, as data often are when risk factors change over time; each row is at risk over its own interval.
 
 <CodeTabs langs="r,python,spark">
 

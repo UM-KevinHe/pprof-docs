@@ -57,7 +57,7 @@ Limits follow by inverting the calibrated test, so that an interval excludes the
 As R pprof's `null_model` and `calibrate`, and pprof_py's `EmpiricalNull`, compute it:
 
 1. **The statistics.** Every provider's z from its test: score, Wald or mid-p. The exact Poisson test is not calibrated; both packages refuse.
-2. **Groups by size.** The providers, sorted by size, go into four groups. R pprof deals them into blocks of $\lceil m/4 \rceil$ by rank, as the KECC production code for the PPPW and SFR measures does; pprof_py's `EmpiricalNull.fit` cuts at the quartiles of size, as the production SMR and SHR code does. The two rules agree except for providers at a boundary, as when sizes tie.
+2. **Groups by size.** The providers, sorted by size, go into four groups. R pprof deals them into blocks of $\lceil m/4 \rceil$ by rank by default; pprof_py's `EmpiricalNull.fit` cuts at the quartiles of size, and R pprof also groups by quartiles with `grouping = "quantile"`. The two rules agree except for providers at a boundary, as when sizes tie.
 3. **A robust fit per group**, as an intercept-only `MASS::rlm`: start at the group's mean; at each iteration re-estimate $s$, weight each statistic by $\psi(u)/u$, and take the weighted mean; stop when the residuals change by at most $10^{-4}$, relative, or after 20 iterations. Those are R pprof's defaults, with Huber's $\psi$; pprof_py's default is the bisquare, run to $10^{-8}$ or 1,000 iterations.
 4. **Guards.** A group with fewer than three statistics stops the fit, or gets the theoretical null on request; a fitted scale that is zero or not finite stops it. A common mean can replace the groups' centres.
 5. **Calibration.** $z^{*}$, its p-value and flag, and limits by inverting the calibrated test.

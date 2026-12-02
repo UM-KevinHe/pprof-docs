@@ -1,6 +1,6 @@
 <Section id="population" n={1}>Facilities as a population</Section>
 
-The SMR of the last three lessons measures each facility on its own deaths: the facility's multiplier is a fixed unknown, estimated by $O/E$ and tested against 1. The shared frailty model treats facilities as a population instead. Every patient's hazard at facility $i$ is multiplied by the same *frailty* $w_i$, and frailties vary from facility to facility around 1, with variance $\theta$:
+The standardized ratio of the last three lessons measures each facility on its own deaths: the facility's multiplier is a fixed unknown, estimated by $O/E$ and tested against 1. The shared frailty model treats facilities as a population instead. Every patient's hazard at facility $i$ is multiplied by the same *frailty* $w_i$, and frailties vary from facility to facility around 1, with variance $\theta$:
 
 <Equation n={1}>
 
@@ -10,7 +10,7 @@ $$
 
 </Equation>
 
-It is the survival form of the random effects in [Fixed or random effects](/learn/fixed-or-random-effects/), with a gamma distribution where the logistic model had a normal one; the gamma keeps the arithmetic exact. A note on letters: here $w_i$ is a facility's multiplier, which [the last lesson](/learn/testing-an-smr/) wrote $\theta$, and $\theta$ is the frailty variance, as pprof_py's `theta_` and [the algorithm page](/algorithms/frailty-em/) write it.
+It is the survival form of the random effects in [Fixed or random effects](/learn/fixed-or-random-effects/), with a gamma distribution where the logistic model had a normal one; the gamma keeps the arithmetic exact. A note on letters: here $w_i$ is a facility's multiplier, which [the last lesson](/learn/exact-and-mid-p-tests/) wrote $\theta$, and $\theta$ is the frailty variance, as pprof_py's `theta_` and [the algorithm page](/algorithms/frailty-em/) write it.
 
 <Section id="posterior" n={2}>What one facility's deaths add</Section>
 
@@ -24,33 +24,33 @@ $$
 
 </Equation>
 
-The estimate is a weighted average of 1 and the facility's own SMR, with weight $E_i/(a + E_i)$ on the SMR: the more deaths a facility is expected to have, the more its own SMR counts, and the less facilities differ, the larger $a$ and the more every SMR is pulled toward 1.
+The estimate is a weighted average of 1 and the facility's own ratio $O_i/E_i$, with weight $E_i/(a + E_i)$ on the ratio: the more deaths a facility is expected to have, the more its own ratio counts, and the less facilities differ, the larger $a$ and the more every ratio is pulled toward 1.
 
-<Figure n={1} caption="One facility's frailty: the gamma prior with mean 1 and variance θ, the likelihood of its deaths, which peaks at its SMR, and the posterior between them, with its mean marked. Move the expected deaths, the deaths and θ. Exact computations; nothing is simulated.">
+<Figure n={1} caption="One facility's frailty: the gamma prior with mean 1 and variance θ, the likelihood of its deaths, which peaks at its ratio O/E, and the posterior between them, with its mean marked. Move the expected deaths, the deaths and θ. Exact computations; nothing is simulated.">
   <FrailtyPosterior />
 </Figure>
 
-A facility that expected 10 deaths and had 16, an SMR of 1.60, has a posterior mean of 1.45 at $\theta = 0.3$: three quarters of the way from 1 to its SMR, since $a = 3.33$ and its weight is $10/13.33$.
+A facility that expected 10 deaths and had 16, a ratio of 1.60, has a posterior mean of 1.45 at $\theta = 0.3$: three quarters of the way from 1 to its ratio, since $a = 3.33$ and its weight is $10/13.33$.
 
-<Section id="shrinkage" n={3}>Two hundred SMRs, shrunk</Section>
+<Section id="shrinkage" n={3}>Two hundred ratios, shrunk</Section>
 
-<Figure n={2} caption="The 200 simulated facilities of the earlier survival lessons. Top, each facility's SMR (open) and its gamma posterior mean (filled) at the frailty variance on the slider, against its expected deaths. Bottom, how far each set of estimates is from the facilities' true multipliers, which the simulation knows, across frailty variances; the tick marks pprof_py's estimate. Move θ, or drag along the lower panel.">
+<Figure n={2} caption="The 200 simulated facilities of the earlier survival lessons. Top, each facility's ratio O/E (open) and its gamma posterior mean (filled) at the frailty variance on the slider, against its expected deaths. Bottom, how far each set of estimates is from the facilities' true multipliers, which the simulation knows, across frailty variances; the tick marks pprof_py's estimate. Move θ, or drag along the lower panel.">
   <FrailtyShrinkage />
 </Figure>
 
-At pprof_py's estimate, $\theta = 0.244$, a facility expecting 5 deaths keeps 55% of its SMR's distance from 1, and one expecting 30 keeps 88%. Against the true multipliers, the shrunken estimates are off by 0.243 on the log scale (root mean square), the SMRs by 0.273. Shrinkage brings 113 of the 200 facilities closer to the truth, and it gains most among the smaller half, 0.257 against 0.290. The error is smallest near $\theta = 0.32$, close to pprof_py's estimate and to the 0.28 implied by the spread of facility effects the simulation drew. Push $\theta$ toward 0 and every facility is pulled to 1, the truly different along with the rest; push it up and the estimates become the SMRs.
+At pprof_py's estimate, $\theta = 0.244$, a facility expecting 5 deaths keeps 55% of its ratio's distance from 1, and one expecting 30 keeps 88%. Against the true multipliers, the shrunken estimates are off by 0.243 on the log scale (root mean square), the ratios by 0.273. Shrinkage brings 113 of the 200 facilities closer to the truth, and it gains most among the smaller half, 0.257 against 0.290. The error is smallest near $\theta = 0.32$, close to pprof_py's estimate and to the 0.28 implied by the spread of facility effects the simulation drew. Push $\theta$ toward 0 and every facility is pulled to 1, the truly different along with the rest; push it up and the estimates become the ratios.
 
-The gain is on average, not facility by facility. P186, the smallest facility, had 14 deaths where 3.51 were expected, an SMR of 3.99; its true multiplier is 3.95, but shrinkage pulls it to 2.38. P113, with the highest SMR, 5.87, has a true multiplier of 4.17, and shrinkage brings it to 3.89, closer.
+The gain is on average, not facility by facility. P186, the smallest facility, had 14 deaths where 3.51 were expected, a ratio of 3.99; its true multiplier is 3.95, but shrinkage pulls it to 2.38. P113, with the highest ratio, 5.87, has a true multiplier of 4.17, and shrinkage brings it to 3.89, closer.
 
 <Section id="variance" n={4}>How much facilities differ</Section>
 
-The frailty variance is estimated from all the facilities together: the more their SMRs spread beyond what their expected deaths allow by chance, the larger it is. pprof_py's `FrailtyCoxPH` maximizes the marginal likelihood by EM (Klein, 1992), alternating between each facility's posterior and an ordinary Cox fit with $\log \hat w_i$ as offsets, as [the algorithm page](/algorithms/frailty-em/) works through. On these data it converges in 36 iterations, to $\theta = 0.244$ and coefficients of 0.477, −0.366 and 0.273, close to the stratified model's. R's survival package, which fits the same model by penalized likelihood, gives 0.257.
+The frailty variance is estimated from all the facilities together: the more their ratios spread beyond what their expected deaths allow by chance, the larger it is. pprof_py's `FrailtyCoxPH` maximizes the marginal likelihood by EM (Klein, 1992), alternating between each facility's posterior and an ordinary Cox fit with $\log \hat w_i$ as offsets, as [the algorithm page](/algorithms/frailty-em/) works through. On these data it converges in 36 iterations, to $\theta = 0.244$ and coefficients of 0.477, −0.366 and 0.273, close to the stratified model's. R's survival package, which fits the same model by penalized likelihood, gives 0.257.
 
-<Note kind="impl">pprof_py's own frailty estimates average 1 over facilities, the mean of the gamma distribution, while the SMR's reference is the national rate, which weights facilities by their expected deaths. Here its estimates run 8 to 11% below the posterior means of Figure 2, and they rank the facilities the same way (rank correlation 0.9997).</Note>
+<Note kind="impl">pprof_py's own frailty estimates average 1 over facilities, the mean of the gamma distribution, while the standardized ratio's reference is the national rate, which weights facilities by their expected deaths. Here its estimates run 8 to 11% below the posterior means of Figure 2, and they rank the facilities the same way (rank correlation 0.9997).</Note>
 
 <Section id="which" n={5}>Which estimate to report</Section>
 
-The two estimates answer different questions. An SMR asks whether a facility's own patients had more deaths than the nation's rates predict, and its test controls how often a facility at the national rate is flagged: the tool for flagging. A shrunken estimate asks what a facility's multiplier most likely is, given its deaths and how facilities vary in general: the better estimate on average, as Figure 2 shows, but pulled toward 1 most where the data are thinnest. Picking out the 10 truly worst facilities, the 10 highest SMRs catch 7 and the 10 highest shrunken estimates catch 8; among the 10 truly best, they catch 3 and 5.
+The two estimates answer different questions. A standardized ratio asks whether a facility's own patients had more deaths than the nation's rates predict, and its test controls how often a facility at the national rate is flagged: the tool for flagging. A shrunken estimate asks what a facility's multiplier most likely is, given its deaths and how facilities vary in general: the better estimate on average, as Figure 2 shows, but pulled toward 1 most where the data are thinnest. Picking out the 10 truly worst facilities, the 10 highest ratios catch 7 and the 10 highest shrunken estimates catch 8; among the 10 truly best, they catch 3 and 5.
 
 Two cautions carry over from the binary track. The frailty model assumes that facility effects are unrelated to patients' risk factors; where sicker patients go to worse facilities, its coefficients absorb part of the facilities' effects, as [When effects follow case mix](/learn/fixed-or-random-effects/#case-mix) shows for logistic models. And an estimate near 1 can mean a facility is typical or only that it is small, so report its expected deaths alongside.
 
@@ -93,7 +93,7 @@ sm.withColumn("shrunk", (F.lit(a) + F.col("observed")) / (F.lit(a) + F.col("expe
 <Section id="check" n={7}>Check yourself</Section>
 
 <Quiz
-  question="A facility expected 2 deaths and had 6: an SMR of 3.0. The frailty variance is 0.2. What is its gamma posterior mean?"
+  question="A facility expected 2 deaths and had 6: a ratio of 3.0. The frailty variance is 0.2. What is its gamma posterior mean?"
   answer="b"
   options={[
     { value: 'a', label: '3.0: the facility’s own deaths are all the evidence there is about it.' },
@@ -101,8 +101,8 @@ sm.withColumn("shrunk", (F.lit(a) + F.col("observed")) / (F.lit(a) + F.col("expe
     { value: 'c', label: '1.0: with so few expected deaths, nothing can be said about it.' },
   ]}
   feedback={{
-    a: 'Not quite. The frailty model also uses what facilities are like in general; with 2 expected deaths, the facility’s own SMR gets a weight of only 2/7. Try another answer.',
-    b: 'Right. (5 + 6)/(5 + 2) = 1.57: the SMR gets a weight of 2/7, and 1 the rest. The SMR’s mid-p test does flag this facility (p = 0.021): its deaths are unlikely at the national rate, but how far above it the facility is, the frailty model says more cautiously.',
+    a: 'Not quite. The frailty model also uses what facilities are like in general; with 2 expected deaths, the facility’s own ratio gets a weight of only 2/7. Try another answer.',
+    b: 'Right. (5 + 6)/(5 + 2) = 1.57: the ratio gets a weight of 2/7, and 1 the rest. The mid-p test does flag this facility (p = 0.021): its deaths are unlikely at the national rate, but how far above it the facility is, the frailty model says more cautiously.',
     c: 'Not quite. Few expected deaths pull the estimate toward 1 but not all the way: the facility’s deaths still move it. Try another answer.',
   }}
 />

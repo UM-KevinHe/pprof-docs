@@ -24,7 +24,7 @@ $$
 
 where $\lambda_{0i}$ is provider $i$'s baseline hazard, left unspecified. Stratifying by provider estimates $\beta$ within providers, so differences in case mix between providers cannot leak into the coefficients.
 
-<Note kind="impl">Tied event times use Breslow's approximation by default, the convention of the KECC measures. Efron's is available in every package; the exact partial likelihood for ties is not implemented.</Note>
+<Note kind="impl">Tied event times use Breslow's approximation by default in every package, and Efron's is available in each; the exact partial likelihood for ties is not implemented.</Note>
 
 The coefficients maximize the partial likelihood, a product over event times $t_k$ of the event patient's share of the risk set of its own provider:
 
@@ -48,7 +48,7 @@ $$
 
 </Equation>
 
-events. Summing over a provider's rows gives its expected count $E_i$, and the standardized ratio is $O_i / E_i$: the SMR when the event is death. [Exact Poisson and mid-p tests](/algorithms/exact-midp/) decide whether a ratio differs from 1 by more than chance.
+events. Summing over a provider's rows gives its expected count $E_i$, and the standardized ratio is $O_i / E_i$, whether the events are deaths, hospitalizations or transplants. [Exact Poisson and mid-p tests](/algorithms/exact-midp/) decide whether a ratio differs from 1 by more than chance.
 
 <Note kind="review">Proportional-hazards diagnostics such as Schoenfeld residuals are not yet in pprof_spark; check the assumption in R or Python first.</Note>
 
@@ -139,7 +139,7 @@ pprof_py's `CoxPH` is compared with R's `survival::coxph` on shared synthetic da
 | Left truncation and (start, stop] data | survival::coxph | Verified against R | Verified |
 | Case weights, offsets, robust variance | survival::coxph | Verified against R | Verified |
 | Baseline hazard, prediction, residuals | survival::coxph | Verified against R | Verified |
-| Two-stage SMR and SHR | Available | Verified end to end | Verified against pprof_py |
+| Two-stage standardized ratios | Available | Verified end to end | Verified against pprof_py |
 
 ### Known limitations
 

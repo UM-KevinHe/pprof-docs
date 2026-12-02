@@ -1,0 +1,160 @@
+<Section id="many" n={1}>One patient, many events</Section>
+
+A patient dies only once, but can be hospitalized again and again. This lesson counts hospitalizations, and the difference reaches all the way to the tests.
+
+The data take the shape the earlier lessons already used: each patient's follow-up is cut into rows $(s, t]$, here one for each gap between hospitalizations, a row ending in an event when a hospitalization closed it. A patient followed for 1.6 years and hospitalized at 0.3, 0.9 and 1.2 years has four rows, $(0, 0.3]$, $(0.3, 0.9]$, $(0.9, 1.2]$ and $(1.2, 1.6]$, the first three ending in an event and the last in none.
+
+After a hospitalization the patient stays at risk, so the next row begins where the last one ended. Data often leave out the days spent in hospital, when a patient cannot be admitted again; the rows then have gaps, which every package allows.
+
+The two-stage fit is the same as for deaths, read now as a model for the rate of events rather than the hazard of a first one (Liu, Schaubel and Kalbfleisch, 2012): risk factors multiply each patient's rate, the first stage estimates by how much from comparisons within facilities, and the second gives the national baseline. A patient's expected hospitalizations add up over their rows,
+
+<Equation n={1}>
+
+$$
+E_{ij} = \sum_{k} e^{\eta_{ij}}\,\big[\Lambda_0(t_{ijk}) - \Lambda_0(s_{ijk})\big] = e^{\eta_{ij}}\,\Lambda_0(\tau_{ij}),
+$$
+
+</Equation>
+
+the national rate summed over the patient's whole follow-up $\tau_{ij}$ when their risk factors do not change and their rows leave no gaps, however many times they were hospitalized along the way. A facility's expected hospitalizations $E_i$ and its standardized ratio $O_i/E_i$ follow as before.
+
+<Note kind="impl">A patient's hospitalizations are not independent of one another, so the coefficients' standard errors must be clustered by patient. R pprof passes the patient column to `survival::coxph` as a cluster, and `summary(fit, variance = "robust")` reports the clustered standard errors; pprof_py and pprof_spark take `cluster`. On the data of Figure 2 they are about twice the naive ones.</Note>
+
+<Section id="spread" n={2}>Why repeated events spread wider</Section>
+
+[The third lesson](/learn/exact-and-mid-p-tests/#poisson) showed that a facility's deaths minus its expected deaths vary as a Poisson count does, when the model is right. For hospitalizations the model can be right on average and still wrong about each patient. Patients differ in ways no recorded risk factor captures: some are hospitalized again and again, others not at all. Their hospitalizations cluster, and a facility's count spreads wider than a Poisson count with the same mean.
+
+<Figure n={1} caption="One simulated facility of 40 patients at the national rate of hospitalization, 1.5 a year for a typical patient, replayed 2,000 times; the patients keep their risk factors and follow-up. Each patient's rate is also multiplied by a factor of their own, with mean 1 and the standard deviation on the slider on the log scale, drawn anew in every replay. Left, the facility's hospitalizations in each replay against a Poisson count with the same mean; right, the 40 patients of one replay and their hospitalizations. Move the spread, or show another replay.">
+  <RecurrentReplay />
+</Figure>
+
+With patients alike, the facility's hospitalizations are a Poisson count: they average 75.0 where 75.3 are expected, with a spread of 8.4, and the mid-p test flags 4.6% of the replays, close to the 5.0% Poisson theory gives. At a spread of 0.8 on the log scale they still average 75.5: the model is right on average. But they spread 16.7, a variance 3.71 times the expected count, and the mid-p test flags 28.6% of the replays of a facility that is at the national rate in every one of them. On average the four busiest patients have 43% of a replay's hospitalizations, against 32% when patients are alike.
+
+<Section id="dispersion" n={3}>The spread, measured from patients</Section>
+
+If counts were Poisson, each patient's hospitalizations would scatter around their facility's ratio times their own expected count no more than a Poisson count does. R pprof measures how much more they scatter by the deviance of the patients' counts over its degrees of freedom:
+
+<Equation n={2}>
+
+$$
+\hat\phi = \frac{1}{n - m} \sum_{i} \sum_{j} 2\Big[o_{ij} \log\frac{o_{ij}}{\mu_{ij}} - (o_{ij} - \mu_{ij})\Big], \qquad \mu_{ij} = \frac{O_i}{E_i}\, E_{ij},
+$$
+
+</Equation>
+
+where $o_{ij}$ counts patient $j$'s hospitalizations, $n$ is the number of patients and $m$ the number of facilities. Each facility's own ratio is fitted, so differences between facilities do not count as spread; only the scatter of patients within their facility does. Poisson counts give about 1: Figure 1's patients give 1.10 when they are alike, a little above 1 because their counts are small. At a spread of 0.8 they give 2.21.
+
+The 200 facilities of Figure 2 were simulated the same way, with patients spread by 0.8 on the log scale, and R pprof estimates $\hat\phi = 2.25$ from their 7,684 patients.
+
+<Section id="wider" n={4}>A wider band</Section>
+
+The mid-p and exact tests have no place for a dispersion: they are tests of a Poisson count. R pprof uses it in a Wald test of the ratio on the log scale. The standard error of $\log(O/E)$ is close to $\sqrt{1/O}$ for a Poisson count, and $\sqrt{\phi/O}$ for counts whose variance is $\phi$ times as large, so
+
+<Equation n={3}>
+
+$$
+z_i = \frac{\log(O_i/E_i)}{\sqrt{\hat\phi / O_i}},
+$$
+
+</Equation>
+
+and a facility is flagged when $|z_i| > 1.96$. The funnel's band widens by $\sqrt{\hat\phi}$ on the log scale. A facility with no hospitalizations has no Wald statistic; at these sizes none occurs.
+
+<Figure n={2} caption="The standardized ratios of 200 simulated facilities against their expected hospitalizations, tested by the Wald test at the dispersion on the slider; inside the shaded band a facility is not flagged. The simulation made 160 facilities ordinary, at the national rate, and 40 truly different, ringed: 20 at 1.4 times the national rate and 20 at 0.6 times. Below, how many of each the test flags at every dispersion. Move φ, or drag along the lower panel.">
+  <DispersionFunnel />
+</Figure>
+
+At $\phi = 1$ the Wald test behaves like the Poisson tests: it flags 53 of the 160 ordinary facilities, and the mid-p test 49. At R pprof's estimate, 2.25, it flags 19 of them, 12%, and 24 of the 40 truly different, where the mid-p test caught 31. The wider band gives up some real differences to stop flagging ordinary facilities, and it does not stop enough of them: it takes $\phi = 3.57$ to bring the ordinary facilities flagged down to 5%, and by then only 18 of the truly different are still flagged.
+
+<Section id="misses" n={5}>What one number misses</Section>
+
+The dispersion from patients falls short because a facility's count does not spread like its typical patient's. If patient $j$'s own factor has variance $v$, their hospitalizations have variance $E_{ij} + v\, E_{ij}^2$, where $E_{ij}$ is their expected count, and so
+
+<Equation n={4}>
+
+$$
+\operatorname{Var}(O_i) = E_i + v \sum_j E_{ij}^2 = E_i \Big(1 + v\, \frac{\sum_j E_{ij}^2}{\sum_j E_{ij}}\Big).
+$$
+
+</Equation>
+
+The facility's dispersion weighs each patient by their expected count: the patients expected to be hospitalized most add the most spread. The deviance weighs every patient about alike, so it reads the typical patient's extra spread rather than the facility's. In Figure 1, at a spread of 0.8, the patients give 2.21 while the facility's count varies 3.71 times its expected count.
+
+These data are typical of the simulation. Over 14 data sets simulated the same way, the mid-p test flagged a median of 30% of the ordinary facilities and the Wald test with the deviance dispersion 12%, and the dispersion ranged from 2.12 to 2.35.
+
+<Note kind="impl">R pprof can also calibrate the Wald statistics against an empirical null, as in [When the funnel is too narrow](/learn/funnel-too-narrow/), grouping facilities by quartiles of person-time. That sets the bar by the facilities' own spread: here it flags 6 of the ordinary facilities and 12 of the truly different. An empirical null cannot tell patients' clustering from real differences between facilities, and it takes some of both for chance.</Note>
+
+<Section id="code" n={6}>In code</Section>
+
+The data `h` have one row per gap between a patient's hospitalizations, as in the first section, with the columns provider, patient, start, stop, event and the risk factors. R pprof estimates the dispersion and runs the Wald test in one call. pprof_py and pprof_spark test only with the mid-p and exact tests; their standardized measures, grouped by patient instead of facility, give each patient's observed and expected hospitalizations, from which Equations 2 and 3 follow.
+
+<CodeTabs langs="r,python,spark">
+
+```r
+ph  <- pp_data(h, x = c("x1", "x2", "x3"), provider = "provider",
+               patient = "patient", time = "stop", start = "start",
+               event = "event", cutoff = 0)
+fit <- fit_cox(ph)                    # stratified by provider
+summary(fit, variance = "robust")     # clustered by patient
+tw  <- test(fit, statistic = "wald", dispersion = "deviance")
+attr(tw, "test")$phi                  # 2.25 here
+as.data.frame(tw)[tw$flag != 0, c("provider", "observed", "expected", "lower", "upper")]
+```
+
+```python
+import numpy as np
+from scipy.special import xlogy
+from pprof_py import CoxPH
+
+X = h[["x1", "x2", "x3"]]
+kw = dict(start=h["start"], stop=h["stop"], event=h["event"])
+model = CoxPH(ties="breslow").fit(X, strata=h["provider"], cluster=h["patient"], **kw)
+
+def measures(by):   # observed and expected hospitalizations, grouped by facility or patient
+    return model.calculate_standardized_measures(X, provider_id=by, **kw)["indirect"]
+
+fac, pt = measures(h["provider"]), measures(h["patient"])
+pt["provider"] = pt["provider_id"].map(h.groupby("patient")["provider"].first())
+mu = pt["expected"] * pt["provider"].map(fac.set_index("provider_id")["indirect_ratio"])
+o = pt["observed"]
+phi = 2 * (xlogy(o, o / mu) - (o - mu)).sum() / (len(pt) - len(fac))   # 2.25 here
+fac["z"] = np.log(fac["indirect_ratio"]) / np.sqrt(phi / fac["observed"])
+fac[fac["z"].abs() > 1.96]
+```
+
+```python
+from pprof_spark import CoxPH
+from pyspark.sql import functions as F
+
+fit = CoxPH("stop", "event", ["x1", "x2", "x3"], strata="provider",
+            entry="start", cluster="patient", ties="breslow").fit(h)
+fac = fit.standardized_measures(h, "provider")["indirect"]
+pt = (fit.standardized_measures(h, "patient")["indirect"]   # one row per patient
+      .join(h.select("patient", "provider").distinct(), "patient")
+      .join(fac.select("provider", F.col("indirect_ratio").alias("r")), "provider"))
+o, mu = F.col("observed"), F.col("r") * F.col("expected")
+dev = 2 * (F.when(o > 0, o * F.log(o / mu)).otherwise(0) - (o - mu))
+phi = pt.agg(F.sum(dev) / (F.count("*") - F.countDistinct("provider"))).first()[0]
+fac.withColumn("z", F.log("indirect_ratio") / F.sqrt(F.lit(phi) / F.col("observed")))
+```
+
+</CodeTabs>
+
+On these data R and Python agree: the dispersion to within $10^{-11}$ relative, every facility's expected hospitalizations to within $10^{-13}$ and its z to within $5 \times 10^{-13}$, and the Wald test flags the same 43 facilities in both.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="A facility expected 25 hospitalizations and had 36, a ratio of 1.44. The dispersion is 2. Does the Wald test flag it above the reference?"
+  answer="b"
+  options={[
+    { value: 'a', label: 'Yes: 11 more than 25 expected is beyond what chance produces.' },
+    { value: 'b', label: 'No: z = log(1.44) / √(2/36) = 1.55, below 1.96.' },
+    { value: 'c', label: 'It depends on how its own patients’ hospitalizations are spread.' },
+  ]}
+  feedback={{
+    a: 'Not quite. For a Poisson count it would be: z = log(1.44)/√(1/36) = 2.19. But counts whose variance is twice as large widen the standard error by √2. Try another answer.',
+    b: 'Right. The standard error of log(O/E) is √(φ/O) = √(2/36) = 0.236 and log(1.44) = 0.365, so z = 1.55. At φ = 1 the same facility would be flagged, with z = 2.19.',
+    c: 'Not quite. R pprof estimates one dispersion from all the facilities’ patients and uses it for every facility. Try another answer.',
+  }}
+/>

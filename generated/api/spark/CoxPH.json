@@ -87,7 +87,7 @@
           "name": "ties",
           "type": "Ties",
           "default": "Ties.Breslow",
-          "description": "Ties.Breslow, the KECC convention, or Ties.Efron."
+          "description": "Ties.Breslow, the default in all three packages, or Ties.Efron."
         },
         {
           "name": "maxIterations",

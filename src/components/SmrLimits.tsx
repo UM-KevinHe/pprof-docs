@@ -115,7 +115,7 @@ export function SmrLimits() {
         </svg>
       </div>
       <div className="sl-readouts">
-        <div className="readout"><span className="v">{fixed(o / e, 2)}</span><span className="k">SMR</span></div>
+        <div className="readout"><span className="v">{fixed(o / e, 2)}</span><span className="k">Ratio O/E</span></div>
         <div className={`readout${flagMid ? (o > e ? ' above' : ' below') : ''}`}><span className="v">{fixed(lim.midLo, 2)}–{fixed(lim.midHi, 2)}</span><span className="k">Mid-p limits</span></div>
         <div className={`readout${flagEx ? (o > e ? ' above' : ' below') : ''}`}><span className="v">{fixed(lim.exactLo, 2)}–{fixed(lim.exactHi, 2)}</span><span className="k">Exact limits</span></div>
       </div>
