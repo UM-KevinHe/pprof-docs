@@ -226,10 +226,11 @@ models:
     group: shared
     name: Inter-unit reliability
     summary: How much between-provider variation is signal.
-    equation: '\mathrm{IUR} = \sigma_b^2 / (\sigma_b^2 + \sigma_w^2)'
+    lesson: reliability
+    equation: '\mathrm{IUR} = \sigma_b^2 / (\sigma_b^2 + \sigma_w^2 / n'')'
     glyph: scatter
     r: { status: available, api: iur() }
-    python: { status: available, api: iur }
+    python: { status: available, api: BootstrapIUR }
     spark: { status: none }
   - id: displays
     group: shared

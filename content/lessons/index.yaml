@@ -79,6 +79,21 @@ lessons:
       - { id: case-mix, label: Same expected count, different chances }
       - { id: normal, label: Where the normal curve misleads }
       - { id: half, label: Half the observed count }
+  - slug: reliability
+    track: binary
+    order: 6
+    title: How much of the spread is real
+    lede: Facilities' readmission ratios differ partly because the facilities do and partly by chance. You will see how much of the spread is real at each size, split facilities' patients in two to measure it, and find why the same number is the weight random effects give a facility's own data.
+    minutes: 20
+    uses: [iur(), BootstrapIUR, DirectIUR]
+    sections:
+      - { id: signal, label: Signal and noise }
+      - { id: size, label: "Bigger facilities, more signal" }
+      - { id: halves, label: Two halves of each facility }
+      - { id: iur, label: One number for all facilities }
+      - { id: use, label: What reliability is for }
+      - { id: code, label: In code }
+      - { id: check, label: Check yourself }
   - slug: follow-up-to-hazard-ratio
     track: survival
     order: 1

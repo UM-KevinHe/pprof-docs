@@ -157,6 +157,17 @@ algorithms:
     packages: [r, python]
     entry: { r: 'calibrate(tst, null_model("empirical", tst))', python: 'EmpiricalNull.fit(z, size=size)' }
     page: true
+  - slug: iur
+    group: inference
+    name: Inter-unit reliability
+    title: 'Inter-unit reliability: how much of the spread is signal'
+    summary: "The share of providers' differences that is signal, from a variance decomposition."
+    lede: "A provider measure is only as useful as its differences are real. The inter-unit reliability splits the variance of providers' measures into signal and noise, as a one-way analysis of variance does, with each provider's noise taken from the measure itself: from its standard errors, by resampling the provider's patients, or from random halves."
+    usedBy: Inter-unit reliability
+    model: reliability
+    packages: [r, python]
+    entry: { r: 'iur("bootstrap", obs, expected, provider)', python: 'BootstrapIUR().fit(obs, exp, groups)' }
+    page: true
   - { slug: strata-blocks, group: scale, name: Strata packed into blocks, summary: 'Row data crosses the network once; iterations move only summaries.', usedBy: Every pprof_spark model, packages: [spark], see: /models/cox/#computation }
   - { slug: ladder, group: scale, name: Backtracking in one pass, summary: 'Eight step lengths evaluated together instead of one job each.', usedBy: SerBIN, packages: [spark], see: /algorithms/serbin/#algorithm }
   - { slug: compensated-sums, group: scale, name: Compensated summation in a fixed order, summary: 'The same bits on any cluster, layout or JDK.', usedBy: Every pprof_spark model, packages: [spark], see: /validation/ }

@@ -1262,5 +1262,112 @@
     "parity": [],
     "tables": [],
     "datasets": []
+  },
+  "iur": {
+    "sources": [
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/reliability_iur.R",
+        "from": [
+          "iur <- function"
+        ],
+        "to": "iur_direct <- function",
+        "piece": "iur(): direct, bootstrap or split-half"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/reliability_iur.R",
+        "from": [
+          "iur_bootstrap <- function"
+        ],
+        "to": "iur_split_half <- function",
+        "piece": "iur_bootstrap: each provider's units resampled with replacement"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/reliability_iur.R",
+        "from": [
+          "iur_split_half <- function"
+        ],
+        "to": "# Rows sorted by provider",
+        "piece": "iur_split_half: random halves and the Spearman–Brown formula"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/reliability_iur.R",
+        "from": [
+          "iur_decomposition <- function"
+        ],
+        "to": "#' Reliability at representative provider sizes",
+        "piece": "iur_decomposition: pooled noise, effective size and the IUR"
+      },
+      {
+        "package": "r",
+        "repo": "pprof",
+        "file": "R/reliability_iur.R",
+        "from": [
+          "iur_curve <- function"
+        ],
+        "to": "#' Reliability within strata of providers",
+        "piece": "iur_curve: reliability at representative sizes"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/measures/iur/_core.py",
+        "from": [
+          "def _iur_decomposition("
+        ],
+        "to": "def _compute_decile_table(",
+        "piece": "_iur_decomposition: the decomposition shared by the bootstrap and direct estimators"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/measures/iur/bootstrap.py",
+        "from": [
+          "    def fit("
+        ],
+        "to": "    def stratified_iur(",
+        "piece": "BootstrapIUR.fit"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/measures/iur/_sampling.py",
+        "from": [
+          "def _stratified_bootstrap("
+        ],
+        "to": "def _split_half_sample(",
+        "piece": "_stratified_bootstrap: one resample of every provider's units"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/measures/iur/split_half.py",
+        "from": [
+          "    def fit("
+        ],
+        "to": "    def summary(",
+        "piece": "SplitHalfIUR.fit"
+      },
+      {
+        "package": "python",
+        "repo": "pprof_py",
+        "file": "pprof_py/measures/iur/direct.py",
+        "from": [
+          "    def fit("
+        ],
+        "to": "    def decile_table(",
+        "piece": "DirectIUR.fit"
+      }
+    ],
+    "parity": [],
+    "tables": [],
+    "datasets": []
   }
 }

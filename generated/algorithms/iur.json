@@ -1,0 +1,112 @@
+{
+  "slug": "iur",
+  "sources": [
+    {
+      "package": "r",
+      "piece": "iur(): direct, bootstrap or split-half",
+      "repo": "pprof",
+      "file": "R/reliability_iur.R",
+      "start": 76,
+      "end": 96,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L76-L96",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "iur_bootstrap: each provider's units resampled with replacement",
+      "repo": "pprof",
+      "file": "R/reliability_iur.R",
+      "start": 107,
+      "end": 130,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L107-L130",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "iur_split_half: random halves and the Spearman–Brown formula",
+      "repo": "pprof",
+      "file": "R/reliability_iur.R",
+      "start": 131,
+      "end": 162,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L131-L162",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "iur_decomposition: pooled noise, effective size and the IUR",
+      "repo": "pprof",
+      "file": "R/reliability_iur.R",
+      "start": 230,
+      "end": 253,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L230-L253",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "r",
+      "piece": "iur_curve: reliability at representative sizes",
+      "repo": "pprof",
+      "file": "R/reliability_iur.R",
+      "start": 270,
+      "end": 284,
+      "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L270-L284",
+      "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0"
+    },
+    {
+      "package": "python",
+      "piece": "_iur_decomposition: the decomposition shared by the bootstrap and direct estimators",
+      "repo": "pprof_py",
+      "file": "pprof_py/measures/iur/_core.py",
+      "start": 48,
+      "end": 143,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/_core.py#L48-L143",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "BootstrapIUR.fit",
+      "repo": "pprof_py",
+      "file": "pprof_py/measures/iur/bootstrap.py",
+      "start": 84,
+      "end": 163,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/bootstrap.py#L84-L163",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "_stratified_bootstrap: one resample of every provider's units",
+      "repo": "pprof_py",
+      "file": "pprof_py/measures/iur/_sampling.py",
+      "start": 7,
+      "end": 41,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/_sampling.py#L7-L41",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "SplitHalfIUR.fit",
+      "repo": "pprof_py",
+      "file": "pprof_py/measures/iur/split_half.py",
+      "start": 104,
+      "end": 258,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/split_half.py#L104-L258",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    },
+    {
+      "package": "python",
+      "piece": "DirectIUR.fit",
+      "repo": "pprof_py",
+      "file": "pprof_py/measures/iur/direct.py",
+      "start": 47,
+      "end": 90,
+      "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/direct.py#L47-L90",
+      "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe"
+    }
+  ],
+  "parity": [],
+  "tables": {},
+  "datasets": {},
+  "matrix": {
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/docs/parity/matrix.md",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c"
+  }
+}

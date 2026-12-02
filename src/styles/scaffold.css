@@ -626,3 +626,35 @@
 .od .chart { cursor: default; }
 .od-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .od-say { min-height: 4.5em; }
+/* Lessons: reliability */
+.ot-controls, .rp-controls { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 4px; }
+.ot-controls .slider, .rp-controls .slider { flex: 1 1 280px; max-width: 460px; }
+.ot-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.ot-legend i { display: inline-block; margin-right: 7px; vertical-align: middle; box-sizing: border-box; }
+.ot-legend .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--steel); opacity: .7; }
+.ot-legend .guess { width: 20px; height: 0; border-top: 2.4px solid var(--ink); }
+.ot-legend .diag { width: 20px; height: 0; border-top: 1.5px dashed var(--ink-3); }
+.ot-body, .hf-body { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px; }
+.ot-plot, .hf-plot { flex: none; max-width: 100%; }
+.ot-readouts, .hf-readouts { display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 760px) { .ot-readouts, .hf-readouts { flex-direction: row; flex-wrap: wrap; gap: 6px 28px; } }
+.ot .ot-pt, .hf .hf-pt { fill: var(--steel); opacity: .7; }
+.ot .ot-guess { stroke: var(--ink); stroke-width: 2.4; }
+.ot .ot-diag, .hf .hf-diag { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ot .ot-axis, .hf .hf-axis { fill: var(--ink-2); font-size: 12.5px; }
+.ot-say, .hf-say { min-height: 4.5em; }
+.hf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.hf-again { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.hf-count { font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* Algorithm page: inter-unit reliability */
+.rp .rp-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.rp .rp-label { fill: var(--ink-2); font-size: 12.5px; }
+.rp .rp-val { fill: var(--ink); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.rp .rp-note { fill: var(--ink-2); font-size: 11.5px; }
+.rp .rp-truth { stroke: var(--ink); stroke-width: 2; }
+.rp .rp-dot.pat { fill: var(--ink); }
+.rp .rp-dot.row { fill: var(--plate); stroke: var(--ink); stroke-width: 1.6; }
+.rp .rp-bar.pat { fill: var(--ink); opacity: .85; }
+.rp .rp-bar.row { fill: var(--steel); opacity: .7; }
+.rp .rp-val, .rp .rp-note { paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
+.rp-say { min-height: 3em; }

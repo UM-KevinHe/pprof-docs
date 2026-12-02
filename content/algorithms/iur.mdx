@@ -1,0 +1,106 @@
+<Section id="problem" n={1}>Problem</Section>
+
+A provider measure is used to rank providers, flag them or pay them, and every such use assumes that the differences it shows are real. Some are chance. A provider's measure is computed from the patients it happened to have, and with few patients that sample is noisy, so two providers can differ on the measure without differing at all.
+
+The inter-unit reliability (He, Kalbfleisch, Yang and Li, 2019) is the share of the variance of a measure across providers that is signal: 1 when every difference is real, 0 when none is. For a mean of records it is the reliability of a one-way analysis of variance. Most provider measures are not means, standardized ratios from a nonlinear model among them, and the method's step is to take each provider's noise from the measure itself: from standard errors it already has, by resampling the provider's patients, or from random halves of them. [How much of the spread is real](/learn/reliability/) builds the idea up with figures.
+
+<Section id="derivation" n={2}>Derivation</Section>
+
+Start from a mean. Let record $j$ of provider $i$ be $Y_{ij} = \mu + \alpha_i + \varepsilon_{ij}$, with provider effects of variance $\sigma_b^2$ and record noise of variance $\sigma_w^2$. Provider $i$'s mean of $n_i$ records has variance $\sigma_b^2 + \sigma_w^2 / n_i$, of which the signal's share is its reliability:
+
+<Equation n={1}>
+
+$$
+R_i = \frac{\sigma_b^2}{\sigma_b^2 + \sigma_w^2 / n_i}.
+$$
+
+</Equation>
+
+With $m$ providers and $N$ records, the analysis of variance has mean squares $\mathrm{MSB} = \sum_i n_i (\bar Y_i - \bar Y)^2 / (m - 1)$ between providers and $\mathrm{MSW}$ within them, with expectations $\sigma_w^2 + n'\sigma_b^2$ and $\sigma_w^2$, where
+
+<Equation n={2}>
+
+$$
+n' = \frac{N - \sum_i n_i^2 / N}{m - 1}
+$$
+
+</Equation>
+
+is the mean size less a correction for unequal sizes. Equation 1 at the size $n'$ is then $(\mathrm{MSB} - \mathrm{MSW}) / \mathrm{MSB}$: the inter-unit reliability of a mean.
+
+A standardized ratio $\hat T_i = O_i / E_i$ has no records to average, but it has a noise variance $v_i$, which plays the part of $\sigma_w^2 / n_i$. pprof pools the providers' noise variances and scales the total as the mean square was:
+
+<Equation n={3}>
+
+$$
+s_w^2 = \frac{\sum_i (n_i - 1)\, v_i}{\sum_i (n_i - 1)}, \qquad s_t^2 = \frac{\sum_i n_i (\hat T_i - \bar T)^2}{n'(m - 1)}, \qquad \mathrm{IUR} = \frac{s_t^2 - s_w^2}{s_t^2},
+$$
+
+</Equation>
+
+with $\bar T$ the size-weighted mean. Here $s_t^2$ estimates the signal plus the noise of a provider of size $n'$, and $s_w^2$, approximately, that noise, so their difference $s_b^2$ estimates $\sigma_b^2$ and $n' s_w^2$ the noise of one record. Each provider's own reliability is Equation 1 with those: $s_b^2 / (s_b^2 + n' s_w^2 / n_i)$.
+
+The noise comes three ways. The **direct** method takes $v_i$ as a standard error squared. The **bootstrap** resamples each provider's units with replacement and takes the variance of the remeasured ratios; to first order, for a ratio of sums over units $u$ with observed $o_u$ and expected $e_u$, that variance is
+
+<Equation n={4}>
+
+$$
+v_i \approx \frac{1}{E_i^2} \sum_{u \in i} (o_u - \hat T_i\, e_u)^2 ,
+$$
+
+</Equation>
+
+a sandwich variance clustered on whatever the units are. The **split-half** method skips the decomposition. Two random halves of a provider share its signal and not its noise, so their correlation across providers is the reliability of a measure from half the size, and Equation 1 at twice that size gives the Spearman–Brown formula, $R = 2r / (1 + r)$.
+
+<Note kind="theory">The split-half correlation weighs every provider alike, while the decomposition pools by size, so the two summarize reliability at different sizes, the split-half at one nearer the smallest providers'. In the lesson's simulations, as a median over 40 data sets, the split-half read 0.03 below the true reliability and the bootstrap by patients less than 0.01 above it. The split-half's coefficients on ranks and on categories (Spearman, Kendall, a weighted kappa) measure agreement of orderings and classes, not shares of variance, and read lower again.</Note>
+
+<Section id="algorithm" n={3}>Algorithm</Section>
+
+As R pprof's `iur()` and pprof_py's `DirectIUR`, `BootstrapIUR` and `SplitHalfIUR` compute it:
+
+1. **Inputs.** For the direct method, one estimate, standard error and size per provider. For the bootstrap and the split-half, one observed and one expected value per unit, and each unit's provider; the measure is $\sum o / \sum e$ unless a function is supplied.
+2. **The bootstrap.** Sort the units by provider. For each of $B$ replicates (100 by default) resample every provider's units with replacement, as many as it has, and recompute every provider's measure; $v_i$ is the variance of provider $i$'s $B$ values.
+3. **The decomposition**, Equation 3, with weights $\max(n_i - 1, 0)$. When the measures do not vary between providers, $s_t^2$ is zero or rounding noise (below $(64\,\epsilon \max_i |\hat T_i|)^2$) and both packages report the reliability as undefined, with a warning.
+4. **Each provider's reliability** at its own size, and the curve at representative sizes: the smallest, the mean of each tenth of providers by size, and the largest (`iur_curve()`, `decile_table()`). The decomposition can also be repeated within strata of providers (`iur_stratified()`, `stratified_iur()`).
+5. **The split-half.** For each of $K$ splits (10 by default), every provider's units go at random into a half of $\lfloor n_i/2 \rfloor$ and the rest; the measure is computed in each half, six agreement coefficients across providers are converted by the Spearman–Brown formula, and the splits are averaged. Providers with fewer than two units are left out, with a warning.
+
+pprof_spark has no reliability measure yet; its plan places it after a discrepancy with earlier reference code is resolved.
+
+<Section id="cost" n={4}>Cost</Section>
+
+| Method | Work |
+| --- | --- |
+| Direct | one pass over the providers |
+| Bootstrap | $B$ passes over the units, each a resample within providers and a sum per provider |
+| Split-half | $K$ passes over the units, and six correlations across providers per pass |
+| Decomposition and curve | one pass over the providers |
+
+On `sim_kecc(n_providers = 200, seed = 1)`, R pprof's bootstrap of 100 replicates took 0.37 seconds over the 28,173 rows and 0.21 seconds over the 8,003 patients; ten splits took 0.10 seconds. Only the bootstrap and the split-half need the units; the direct method needs one row per provider, which is why the Spark block of [the lesson](/learn/reliability/#code) aggregates in Spark and decomposes on the driver.
+
+<Section id="source" n={5}>Source</Section>
+
+Located in each package's source at the commits this site was built from.
+
+<SourceLinks slug="iur" />
+
+<Section id="failures" n={6}>Failure modes</Section>
+
+**Units that are not independent.** The bootstrap and the split-half treat a provider's units as independent draws. When a patient contributes several rows, as patient-months, the rows share whatever makes that patient admitted more or less often; resampling rows misses that part of the noise, and the reliability comes out too high. Summing each patient's observed and expected values first makes the methods resample patients. Figure 1 shows how far the gap grows.
+
+<Figure n={1} caption="The 200 simulated facilities of the lesson, 15 to 60 patients each, now with a fixed number of rows per patient and patients' own effects of the chosen spread on the log-odds scale. Left, the true reliability (line) and the bootstrap's when it resamples patients or rows; right, how much of each facility's true noise each finds, pooled as the decomposition pools it. The bootstrap's variance is taken to first order, Equation 4. Move the rows per patient and how much patients differ.">
+  <RowsOrPatients />
+</Figure>
+
+With 6 rows per patient and patients spread 0.5, resampling rows finds 83% of the noise and puts the reliability at 0.88, against a true 0.86. With 12 rows and a spread of 1.0, it finds 39% and reports 0.93 against 0.83. Resampling patients finds between 93% and 101% of the noise at every setting and stays within 0.03 of the truth, the sampling error of an estimate from 200 facilities; with no patient effect the two agree within 0.01.
+
+- **A property of the population, not of the measure.** The reliability depends on how much the providers differ and on their sizes. The same measure over smaller providers, or providers that differ less, is less reliable, so reliabilities from different populations or periods are not comparable without their sizes.
+- **Negative estimates.** Nothing keeps $s_b^2$ positive: when the measures spread less than their noise, the estimate falls below 0. Fifty providers of equal size whose estimates spread by 0.2 around 1, with standard errors of 0.25, gave $-0.97$ from R's direct method. Neither package truncates it.
+- **Monte Carlo error.** On the simulated data timed above, by patients, 20 seeds of the bootstrap spread with a standard deviation of 0.002 and of the split-half 0.006. R and Python draw different random numbers, so their bootstraps and split-halves agree only to that error; the direct method agrees to rounding.
+- **An earlier per-provider formula.** Earlier reference code computed each provider's reliability with the pooled measure-level variance divided by its size a second time, understating every provider's noise by the factor $n'$. Both packages now use $s_b^2 / (s_b^2 + n' s_w^2 / n_i)$; pprof_py documents the change.
+- **pprof_spark has none.** Its users can compute each provider's ratio and patient-clustered standard error, Equation 4, in Spark and apply the direct method to the one-row-per-provider table.
+
+<Section id="validation" n={7}>Validation</Section>
+
+pprof_py's decomposition is checked against R's reference function on a golden cohort of 40 providers, one with a single record: the reliability, both variances and the effective size agree to $10^{-13}$ relative. Its tests also check each provider's reliability against the curve, against the true reliabilities of a simulated cohort, and the split-half's exclusion of providers with fewer than two records. R pprof ships no tests at the pinned commit, and pprof_spark has no reliability measure, so its parity matrix has no row for one.
+
+<Note kind="review">For this page, R pprof's `iur()` and pprof_py's estimators were run on 200 providers simulated by `sim_kecc()` with seed 1. The direct method, given each provider's ratio, its standard error from the expected risks, $\sqrt{\textstyle\sum e(1 - e)}/E$, and its number of rows, agrees to $10^{-16}$ (0.862921 in both); by patients, the bootstraps average 0.847 in both over 20 seeds. On the lesson's simulated facilities, the site's own decomposition reproduces R's to twelve digits, and Equation 4's first-order variance lies within 2% of R's bootstrap with 2,000 replicates.</Note>

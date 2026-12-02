@@ -1,0 +1,133 @@
+<Section id="signal" n={1}>Signal and noise</Section>
+
+[The funnel lesson](/learn/standardized-ratios-and-funnel/#swing) showed that a small facility's ratio swings by chance. Ask the same of all the facilities together: of the spread in their ratios, how much is real? A facility's observed ratio is its true ratio plus noise from which of its patients happened to be readmitted. If the true ratios vary from facility to facility with variance $\sigma_b^2$, and a facility with $n_i$ patients has noise of variance $\sigma_w^2 / n_i$, the share of its observed variance that is real is its reliability:
+
+<Equation n={1}>
+
+$$
+R_i = \frac{\sigma_b^2}{\sigma_b^2 + \sigma_w^2 / n_i}.
+$$
+
+</Equation>
+
+A reliability of 1 means every difference between facilities is real; 0 means none is.
+
+<Figure n={1} caption="150 simulated facilities with the same number of patients, a typical patient's risk of readmission 20%. Each dot is one facility: its observed ratio O/E against its true ratio, which only the simulation knows. The solid line is the best guess of a facility's true ratio from its observed one; a ratio above 2.6 is drawn at the plot's edge. Move the number of patients, and how much the facilities truly differ on the log-odds scale.">
+  <ObservedTrue />
+</Figure>
+
+With 50 patients each, and true effects that vary by 0.3 on the log-odds scale, the true ratios spread 0.24 and the observed ones 0.37: a reliability of 0.42. More than half of what the observed ratios say about the differences between these facilities is chance. With no real differences, reliability is 0 however much the observed ratios spread.
+
+The best guess of a facility's true ratio, given its observed one, moves from the average toward the observed ratio by a fraction close to the reliability: 0.44 at 50 patients. The less reliable the measure, the less one facility's own ratio says about it.
+
+<Section id="size" n={2}>Bigger facilities, more signal</Section>
+
+The noise term in Equation 1 shrinks as $1/n_i$, so the same measure is noisy at a small facility and reliable at a large one. Half the variance is real at $n_i = \sigma_w^2/\sigma_b^2$ patients: about 70 in Figure 1's starting setting. Reaching 0.8 takes four times as many, about 280, and 400 patients give 0.85. Reliability belongs to a measure, a facility's size and how much facilities differ, not to the measure alone.
+
+<Section id="halves" n={3}>Two halves of each facility</Section>
+
+True ratios are never known, but reliability can be measured from the data. Split every facility's patients at random into two halves and compute the ratio in each. The halves share the facility's true ratio but not their noise, so across facilities they agree just as much as the signal in a facility of half the size: their correlation $r$ is the reliability of a half. Doubling the size in Equation 1 gives the reliability of the whole, the Spearman–Brown formula:
+
+<Equation n={2}>
+
+$$
+R = \frac{2r}{1 + r}.
+$$
+
+</Equation>
+
+<Figure n={2} caption="Two hundred simulated facilities of 15 to 60 patients, each patient followed for one to six months as in R pprof's sim_kecc(); facilities' true ratios differ, and so do their patients. Each dot is one facility: its ratio among a random half of its patients against its ratio among the rest, a ratio above 2.6 drawn at the plot's edge. The expected counts come from the model that generated the data, a stand-in for a fitted one. Split again to draw new halves.">
+  <SplitHalf />
+</Figure>
+
+The first split's halves correlate 0.60, so the reliability is 2 × 0.60 / 1.60 = 0.75. Splits vary, and R pprof averages ten by default: here 0.75. The simulation's true reliability is 0.785. The halves read a little low: their correlation weighs every facility alike, so the smallest, noisiest facilities count as much as the largest.
+
+<Section id="iur" n={4}>One number for all facilities</Section>
+
+The inter-unit reliability (He, Kalbfleisch, Yang and Li, 2019) sums up a measure's reliability across facilities of different sizes in one number. It splits the spread of the facilities' measures $\hat T_i$ as a one-way analysis of variance does, into their total variance and the noise within facilities:
+
+<Equation n={3}>
+
+$$
+\mathrm{IUR} = \frac{s_t^2 - s_w^2}{s_t^2}, \qquad s_t^2 = \frac{\sum_i n_i (\hat T_i - \bar T)^2}{n'(m - 1)}, \qquad n' = \frac{N - \sum_i n_i^2 / N}{m - 1},
+$$
+
+</Equation>
+
+where $m$ facilities have $N$ patients in all, $\bar T$ is the size-weighted mean, $s_w^2$ pools the noise variance of a facility's measure over facilities, and $n'$ is an effective facility size: the mean size, less a correction for unequal sizes. pprof finds the noise three ways: from the standard errors a measure already has (`method = "direct"`), by resampling each facility's patients with replacement, the bootstrap (`"bootstrap"`), or from split halves, which skip the decomposition (`"split_half"`).
+
+On the facilities of Figure 2, R pprof's bootstrap puts the inter-unit reliability at 0.78, against the true 0.785. The same variances give each size its own reliability, Equation 1 with $\sigma_b^2 = s_t^2 - s_w^2$ and $\sigma_w^2 = n' s_w^2$: 0.59 at 15 patients, 0.77 at 34 and 0.85 at 60.
+
+<Note kind="impl">Resample patients, not rows. When a patient contributes several rows, as patient-months, the rows share whatever makes that patient readmitted more or less often, and resampling rows misses that part of the noise. On Figure 2's facilities R pprof's bootstrap gives 0.81 on rows and 0.78 on patients; summing each patient's observed and expected counts first makes it resample patients. [The algorithm page](/algorithms/iur/#failures) shows how far the gap can grow.</Note>
+
+<Section id="use" n={5}>What reliability is for</Section>
+
+Reliability is the weight that [random effects](/learn/fixed-or-random-effects/#shrinkage) give a facility's own data. The fraction $w_i$ of that lesson is Equation 1 on the log-odds scale, and the best guess in Figure 1 has a slope near the reliability for the same reason: shrinkage keeps of each facility's difference from the middle about as much as is real.
+
+Reliability also bounds what a test can find. A facility whose own reliability is low is rarely flagged whatever its true ratio, because its noise is wide, as [the funnel](/learn/standardized-ratios-and-funnel/#funnel) shows by size. And the inter-unit reliability belongs to a measure on a population of facilities: computed over smaller facilities, or facilities that differ less, the same measure is less reliable.
+
+<Section id="code" n={6}>In code</Section>
+
+R pprof and pprof_py take each row's observed outcome, its expected value at the median facility and its facility; summed to one row per patient, they resample patients. The fits are [the first lesson's](/learn/probability-to-provider-effect/#code). pprof_spark has no reliability measure yet; its block computes each facility's ratio and patient-clustered standard error in Spark and passes the one-row-per-facility table to pprof_py's direct method.
+
+<CodeTabs langs="r,python,spark">
+
+```r
+fd <- transform(fit$data, e = plogis(median(coef(fit)$gamma) + fit$linear_predictor))
+p  <- aggregate(cbind(y, e) ~ provider + patient, data = fd, FUN = sum)  # one row per patient
+r  <- iur("bootstrap", obs = p$y, expected = p$e, provider = p$provider, seed = 1)
+r                     # the IUR, with its between and within variances
+iur_curve(r)          # reliability at representative sizes
+iur("split_half", obs = p$y, expected = p$e, provider = p$provider, seed = 1)
+```
+
+```python
+import numpy as np
+from scipy.special import expit
+from pprof_py.measures.iur import BootstrapIUR, SplitHalfIUR
+
+beta, gamma = model.coefficients_["beta"], model.coefficients_["gamma"]
+df["expected"] = expit(np.median(gamma) + df[["x1", "x2", "x3"]].to_numpy() @ beta)
+p = df.groupby(["facility", "patient"], as_index=False)[["readmitted", "expected"]].sum()
+r = BootstrapIUR(n_boot=100, seed=1).fit(p["readmitted"], p["expected"], p["facility"])
+r.iur_, r.s2_between_, r.s2_within_     # the IUR and its variances
+r.decile_table()                        # reliability at representative sizes
+SplitHalfIUR(n_iter=10, seed=1).fit(p["readmitted"], p["expected"], p["facility"]).iur_pearson_
+```
+
+```python
+import numpy as np
+from pyspark.sql import functions as F
+from pprof_py.measures.iur import DirectIUR     # pprof_spark has no reliability measure yet
+
+prov = fit.providers().select(F.col("provider").alias("facility"), "gamma")
+g0 = float(np.median(prov.toPandas()["gamma"]))                       # the median facility
+e = 1 / (1 + F.exp(F.col("gamma") - F.col("linear_predictor") - g0))  # risk there
+pat = (fit.predict(df).join(prov, "facility").withColumn("e", e)
+       .groupBy("facility", "patient").agg(F.sum("readmitted").alias("o"), F.sum("e").alias("e")))
+fac = pat.groupBy("facility").agg(F.sum("o").alias("O"), F.sum("e").alias("E"), F.count("*").alias("n"))
+u = (F.col("o") - F.col("O") / F.col("E") * F.col("e")) ** 2        # each patient's squared residual
+f = pat.join(fac, "facility").groupBy("facility", "O", "E", "n").agg(F.sum(u).alias("uu")).toPandas()
+DirectIUR().fit(sizes=f["n"], estimates=f["O"] / f["E"], standard_errors=np.sqrt(f["uu"]) / f["E"]).iur_
+```
+
+</CodeTabs>
+
+On `sim_kecc(n_providers = 200, seed = 1)`, resampling patients, R pprof's bootstrap gives 0.850 and pprof_py's 0.847: their random resamples differ, and over 20 seeds both average 0.847, give or take 0.002. The direct method on each facility's patient-clustered standard error, the Spark block's route, gives 0.850: the bootstrap's variance to first order, without resampling. Resampling rows instead, R gives 0.864. The simulation's true reliability, counting each patient's own effect as noise, is 0.837.
+
+<Section id="check" n={7}>Check yourself</Section>
+
+<Quiz
+  question="A measure's true facility differences have variance 0.04 and a patient's noise variance is 2, so a facility of n patients has noise variance 2/n. What is the reliability of a facility of 50 patients?"
+  answer="b"
+  options={[
+    { value: 'a', label: '0.98: 0.04 is small beside 2, but 50 patients are plenty.' },
+    { value: 'b', label: '0.5: 0.04 / (0.04 + 2/50) = 0.04 / 0.08.' },
+    { value: 'c', label: '0.02: 0.04 / 2, whatever the size.' },
+  ]}
+  feedback={{
+    a: 'Not quite. The noise at 50 patients is 2/50 = 0.04, as large as the signal, so half the variance is noise. Try another answer.',
+    b: 'Right. The noise of a facility of 50 patients is 2/50 = 0.04, equal to the signal: half the observed variance is real. At 200 patients it would be 0.04 / 0.05 = 0.8.',
+    c: 'Not quite. That compares the signal with one patient’s noise; a facility averages over its patients, so its noise is 2/n. Try another answer.',
+  }}
+/>
