@@ -73,7 +73,7 @@ export default async function ApiPage({ params }: P) {
         {d.attributes && d.attributes.length > 0 && (
           <>
             <h2 id="returns">Fitted attributes</h2>
-            <ul className="attrs">{d.attributes.map((a) => <li key={a.name}><code>{a.name}</code></li>)}</ul>
+            <ul className="attrs">{d.attributes.map((a) => <li key={a.name}><code>{a.name}</code>{a.description && <span dangerouslySetInnerHTML={{ __html: inline(a.description) }} />}</li>)}</ul>
           </>
         )}
         {d.methods && d.methods.length > 0 && (

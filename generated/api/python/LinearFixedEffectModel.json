@@ -1,0 +1,99 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "LinearFixedEffectModel",
+  "title": "LinearFixedEffectModel",
+  "model": "linear-fe",
+  "summary": "Linear Fixed Effect model.",
+  "description": [
+    "The Linear Fixed Effect model is a linear regression model that includes fixed effects. The model is fitted using the weighted least squares method.",
+    "Responsibilities are split across mixins so this class stays focused on configuration, input handling, fitting, and prediction:",
+    "`LinearFixedEffectInferenceMixin` (`pprof_py.inference.linear`): sigma/variance estimation, `summary()`; provider-effect tests, `test()`; confidence intervals.",
+    "`LinearFixedEffectMeasuresMixin` (`pprof_py.measures.linear`): standardized differences, `calculate_standardized_measures()`.",
+    "`LinearFixedEffectPlottingMixin` (`pprof_py.plotting.linear`): funnel/caterpillar/forest/ residual/Q-Q plots."
+  ],
+  "signatures": [
+    "class LinearFixedEffectModel(gamma_var_option=\"complete\")",
+    "LinearFixedEffectModel.fit(X, y=None, provider_id=None, x_vars=None, y_var=None, provider_var=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "gamma_var_option",
+          "type": "str",
+          "default": "\"complete\"",
+          "description": "Option for variance calculation. Must be \"complete\" or \"simplified\"."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "array-like, shape (n_samples, n_features) or pd.DataFrame",
+          "default": null,
+          "description": "Design matrix (covariates) or complete dataset."
+        },
+        {
+          "name": "y",
+          "type": "array-like, shape (n_samples,) or None",
+          "default": null,
+          "description": "Response variable or None if X is a DataFrame."
+        },
+        {
+          "name": "groups",
+          "type": "array-like, shape (n_samples,) or None",
+          "default": null,
+          "description": "Group identifiers for fixed effects or None if X is a DataFrame."
+        },
+        {
+          "name": "x_vars",
+          "type": "list of str, optional",
+          "default": null,
+          "description": "Column names in X to be used as predictors."
+        },
+        {
+          "name": "y_var",
+          "type": "str, optional",
+          "default": null,
+          "description": "Column name in X to be used as the response variable."
+        },
+        {
+          "name": "provider_var",
+          "type": "str, optional",
+          "default": null,
+          "description": "Column name in X to be used as group identifiers."
+        }
+      ]
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "predict",
+      "signature": "predict(X, provider_id=None, x_vars=None, provider_var=None)",
+      "summary": "Predict using the LinearFixedEffect model."
+    },
+    {
+      "name": "score",
+      "signature": "score(X, y, provider_id)",
+      "summary": "Compute the R^2 score for the model."
+    },
+    {
+      "name": "get_fitted_params",
+      "signature": "get_fitted_params()",
+      "summary": "Return fitted statistical parameters."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/linear/fixed_effect.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/linear/fixed_effect.py#L24"
+  }
+}

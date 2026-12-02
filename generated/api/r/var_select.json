@@ -1,0 +1,142 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "var_select",
+  "title": "var_select()",
+  "summary": "Variable selection with unpenalized provider effects",
+  "description": [
+    "Lasso and group-lasso paths for the logistic model with fixed provider effects, $\\mathrm{logit$\\, p_{ij} = \\gamma_i + Z_{ij}^\\top\\beta} (and, by the outcome, the linear, Cox and discrete-time models below), where the provider effects (and any covariate named in `penalize`'s complement) are never penalized. The objective at penalty $\\lambda$ is \\deqn{-\\frac{1}{n}\\,\\ell(\\gamma, \\beta) + \\lambda \\sum_j m_j |\\beta_j| \\qquad \\text{or} \\qquad -\\frac{1}{n}\\,\\ell(\\gamma, \\beta) + \\lambda \\sum_g m_g \\|\\beta_g\\|_2,} solved by coordinate descent on standardized covariates (each penalized group orthonormalized) with one Newton step on the provider effects per cycle (for the logistic model; the linear model profiles them out in closed form, see Details), warm starts along a decreasing sequence of $\\lambda$, and an active-set strategy.",
+    "Providers with fewer than the cutoff patients are excluded as in every fitter. The path starts from the fit with the unpenalized covariates only (or the provider-only model), whose residuals give the largest $\\lambda$. The deviance reported per $\\lambda$ is $-2\\ell$ without the constant term. With a continuous outcome the model is the linear model $y_{ij$ = \\gamma_i + Z_{ij}^\\top\\beta + \\varepsilon_{ij}} and the objective $\\frac{1${2n}\\sum (y - \\gamma - Z\\beta)^2} plus the penalty. For any $\\beta$ the best $\\gamma_i$ is the provider's mean of $y - Z\\beta$, so the provider effects are profiled out exactly by centring the outcome and the covariates within providers, once, with no iteration on $\\gamma$: a Newton step on $\\gamma$ would land on this minimizer in one step. The path is coordinate descent on $\\beta$ over the Gram matrix of the centred data (each update costs $O(p)$ whatever the number of rows). Standardization and the orthonormalization of groups are those of the logistic model; a group's step is majorized by the largest eigenvalue of its block of the centred Gram matrix. The deviance is the residual sum of squares, and the end of a long path is the within-provider regression of `fit_linear_fe()`. A covariate constant within every provider is absorbed by the provider effects and refused. `bound`, `mm`, `backtrack` and `threads` are not used. With a survival outcome (`pp_data()` with `time` and `event`) the paths are those of `grplasso`'s `Strat.cox()` and `pp.DiscSurv()`: \\item `model = \"cox\"`: the weighted partial likelihood of the Cox model with one baseline per provider, counting-process rows \\verb{(start, stop]}, case weights and offsets as in `fit_cox()`; the provider effects are not parameters (`gamma` is `NULL`) and the working weight is 1 (Breheny and Huang's majorization for the Cox model). The covariates of a group are orthonormalized as for the logistic model. \\item `model = \"discrete\"`: $\\mathrm{logit$\\, h_{jk} = \\alpha_k + \\gamma_i + Z_j^\\top\\beta} for subject $j$ of provider $i$ in period $k$, the periods being the distinct values of `time`; one row per subject (no `start`, no weights), the subject at risk in every period up to its own. The period effects $\\alpha$ and the provider effects $\\gamma$ are unpenalized, $\\gamma$ identified by a zero median (`grplasso` fixed the first provider at zero) and kept within \\verb{+/- bound}; the likelihood is computed without expanding the data. The IRLS weights $\\sum_k h_{jk$(1 - h_{jk})} or, with `mm = TRUE`, $t_j / 4$. }"
+  ],
+  "signatures": [
+    "var_select(\n  data,\n  penalty = c(\"lasso\", \"group_lasso\"),\n  group = NULL,\n  penalize = NULL,\n  multiplier = NULL,\n  lambda = NULL,\n  n_lambda = 100,\n  lambda_min_ratio = 1e-04,\n  standardize = TRUE,\n  bound = 10,\n  tol = 1e-04,\n  max_iter = 10000,\n  active_set = TRUE,\n  mm = FALSE,\n  backtrack = FALSE,\n  threads = 1,\n  model = NULL\n)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "data",
+          "description": "an object from `pp_data()` with a binary, binomial, continuous or survival outcome."
+        },
+        {
+          "name": "penalty",
+          "description": "`\"lasso\"` (default) or `\"group_lasso\"`."
+        },
+        {
+          "name": "group",
+          "description": "for the group lasso, the group of each covariate: a vector of labels in the order of the covariates, or named by covariate. The label `0`, `NA` or `\"\"` marks an unpenalized covariate."
+        },
+        {
+          "name": "penalize",
+          "description": "names of the covariates that carry a penalty; default all. The others enter the model unpenalized."
+        },
+        {
+          "name": "multiplier",
+          "description": "penalty multipliers $m_j$ (named by covariate) or $m_g$ (named by group); default 1 per covariate and the square root of the group size per group."
+        },
+        {
+          "name": "lambda",
+          "description": "the penalty sequence; by default `n_lambda` values from the smallest $\\lambda$ with every penalized coefficient zero down to `lambda_min_ratio` times it, equally spaced on the log scale."
+        },
+        {
+          "name": "n_lambda, lambda_min_ratio",
+          "description": "length and range of the default sequence."
+        },
+        {
+          "name": "standardize",
+          "description": "centre and scale the covariates before penalizing (the estimates are returned on the original scale). Default `TRUE`."
+        },
+        {
+          "name": "bound",
+          "description": "the provider effects are kept within \\verb{median +/- bound}."
+        },
+        {
+          "name": "tol",
+          "description": "convergence tolerance on the largest change of a coefficient within a cycle. Default 1e-4."
+        },
+        {
+          "name": "max_iter",
+          "description": "maximum number of cycles per value of `lambda`."
+        },
+        {
+          "name": "active_set",
+          "description": "start each `lambda` from the coefficients that are nonzero and add the covariates that violate the optimality conditions."
+        },
+        {
+          "name": "mm",
+          "description": "for the lasso, use the majorization with the constant working weight $N/4$ instead of the IRLS weights (the group lasso always does). Default `FALSE`."
+        },
+        {
+          "name": "backtrack",
+          "description": "line search in the provider-effect step. Default `FALSE`."
+        },
+        {
+          "name": "threads",
+          "description": "OpenMP threads for the provider-effect step."
+        },
+        {
+          "name": "model",
+          "description": "for a survival outcome: `\"cox\"` (default; the Cox model stratified by provider, whose baselines absorb the provider effects) or `\"discrete\"` (the discrete-time hazard model, lasso only). `NULL` for the other outcomes."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `pp_lasso` (and `pp_group_lasso` for the group lasso):",
+    "items": [
+      {
+        "name": "beta",
+        "description": "a matrix of covariate coefficients, one column per `lambda`."
+      },
+      {
+        "name": "gamma",
+        "description": "a matrix of provider effects, one column per `lambda` (`NULL` for the stratified Cox model)."
+      },
+      {
+        "name": "alpha, time_grid",
+        "description": "the discrete-time model's period effects (one column per `lambda`) and the periods' times."
+      },
+      {
+        "name": "model",
+        "description": "`\"logistic\"`, `\"linear\"`, `\"cox\"` or `\"discrete\"`."
+      },
+      {
+        "name": "lambda, deviance, iter",
+        "description": "per value of `lambda` (the deviance of the Cox model is minus twice its partial log-likelihood)."
+      },
+      {
+        "name": "n_selected",
+        "description": "number of penalized covariates with a nonzero coefficient per `lambda`."
+      },
+      {
+        "name": "penalized",
+        "description": "logical, per covariate."
+      },
+      {
+        "name": "group",
+        "description": "the group of each covariate (group lasso)."
+      },
+      {
+        "name": "multiplier",
+        "description": "the multipliers used."
+      },
+      {
+        "name": "data, vars, sizes, rows",
+        "description": "as in `fit_logistic_fe()`."
+      }
+    ]
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 20, n_covariates = 6, seed = 1)\npd <- pp_data(d, y = \"y\", x = paste0(\"x\", 1:6), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\npath <- var_select(pd, n_lambda = 20)\npath\ncoef(path, lambda = path$lambda[10])$beta\ngrp <- var_select(pd, penalty = \"group_lasso\", group = c(1, 1, 2, 2, 3, 0), n_lambda = 20)",
+    "source": "man/var_select.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/select_lasso.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/select_lasso.R#L130"
+  }
+}

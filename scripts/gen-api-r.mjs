@@ -44,7 +44,7 @@ for (const s of symbols.r) {
   const value = block(rd, 'value') || '';
   const valueIntro = clean(value.split('\\item{')[0]);
   write(`api/r/${s.symbol}.json`, {
-    lang: 'r', package: 'pprof', version, symbol: s.symbol, title: `${s.symbol}()`, model: s.model,
+    lang: 'r', package: 'pprof', version, symbol: s.symbol, title: s.title ?? `${s.symbol}()`, model: s.model,
     summary: clean(block(rd, 'title')),
     description: [clean(block(rd, 'description')), clean(block(rd, 'details'))].filter(Boolean),
     signatures: [(block(rd, 'usage') || '').trim()],
@@ -52,6 +52,6 @@ for (const s of symbols.r) {
     value: { intro: valueIntro, items: items(value) },
     example: { language: 'r', code: (block(rd, 'examples') || '').trim(), source: s.rd },
     source: { repo: 'UM-KevinHe/pprof', path: rFile || s.rd, commit: commit('pprof'),
-      url: sourceUrl('pprof', rFile || s.rd, rFile ? lineOf(rSrc, `${s.symbol} <- function`) : undefined) },
+      url: sourceUrl('pprof', rFile || s.rd, rFile ? lineOf(rSrc, s.anchor ?? `${s.symbol} <- function`) : undefined) },
   });
 }

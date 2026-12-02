@@ -1,0 +1,18 @@
+{
+  "summary": "The linear random-intercept model on a Spark DataFrame, by REML or maximum likelihood: a one-dimensional search over the variance parameter, with the providers summed on the driver or distributed.",
+  "LinearRESpec": {
+    "outcome": "Outcome column.",
+    "features": "Covariate columns.",
+    "provider": "Provider column; its effects are the random intercepts.",
+    "offset": "Offset column subtracted from the outcome's fitted value.",
+    "weights": "Case-weight column.",
+    "rowId": "Row identifier, so predictions can be joined back to the input."
+  },
+  "LinearREOptions": {
+    "reml": "true, the default, for REML; false for maximum likelihood.",
+    "includeIntercept": "Fit an intercept.",
+    "thetaUpper": "Upper bound on the search's variance parameter θ.",
+    "maxEvaluations": "Cap on the search's evaluations; at least 20, the size of its starting grid.",
+    "blocks": "How providers are packed into blocks."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "lang": "spark",
+  "package": "pprof_spark",
+  "version": "0.1.0-SNAPSHOT",
+  "symbol": "LogisticRE",
+  "title": "LogisticRE",
+  "model": "logistic-re",
+  "summary": "The logistic random-intercept model on a Spark DataFrame, on lme4's criteria: the nAGQ = 0 fit, then the Laplace deviance by a bounded quasi-Newton search with its analytic gradient.",
+  "description": [
+    "In progress: its checks pass in pprof_spark's own test environment, and its continuous integration has yet to report."
+  ],
+  "signatures": [
+    "object LogisticRE {\n  def fit(df: DataFrame, spec: LogisticRESpec, options: LogisticREOptions = LogisticREOptions()): LogisticREFit\n  def predict(df: DataFrame, fit: LogisticREFit, useRe: Boolean = false, withOffset: Boolean = true, `type`: String = \"response\"): DataFrame\n  def fitted(df: DataFrame, fit: LogisticREFit): DataFrame\n}"
+  ],
+  "paramGroups": [
+    {
+      "title": "spec: LogisticRESpec",
+      "intro": "Column roles of the logistic random-intercept model (docs/spec/logistic/random-effect-estimation.md §5).",
+      "params": [
+        {
+          "name": "outcome",
+          "type": "String",
+          "default": null,
+          "description": "Outcome column."
+        },
+        {
+          "name": "features",
+          "type": "Seq[String]",
+          "default": null,
+          "description": "Covariate columns."
+        },
+        {
+          "name": "provider",
+          "type": "String",
+          "default": null,
+          "description": "Provider column; its effects are the random intercepts."
+        },
+        {
+          "name": "offset",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Offset column added to the linear predictor."
+        },
+        {
+          "name": "rowId",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Row identifier, so predictions can be joined back to the input."
+        }
+      ]
+    },
+    {
+      "title": "options: LogisticREOptions",
+      "intro": "Column roles of the logistic random-intercept model (docs/spec/logistic/random-effect-estimation.md §5). */ final case class LogisticRESpec( outcome: String, features: Seq[String], provider: String, offset: Option[String] = None, rowId: Option[String] = None ) /** Options (§6, §9): `nagq1` is pprof_py's `stage2`; σ ≤ `sigmaUpper`; `maxIterations` caps the quasi-Newton.",
+      "params": [
+        {
+          "name": "nagq1",
+          "type": "Boolean",
+          "default": "true",
+          "description": "true, the default, fits the Laplace deviance (nAGQ = 1); false stops at the nAGQ = 0 fit, as pprof_py's `stage2`."
+        },
+        {
+          "name": "includeIntercept",
+          "type": "Boolean",
+          "default": "true",
+          "description": "Fit an intercept."
+        },
+        {
+          "name": "sigmaUpper",
+          "type": "Double",
+          "default": "Double.PositiveInfinity",
+          "description": "Upper bound on σ, the standard deviation of the provider effects."
+        },
+        {
+          "name": "maxIterations",
+          "type": "Int",
+          "default": "200",
+          "description": "Cap on the quasi-Newton search's iterations; at least 20."
+        },
+        {
+          "name": "blocks",
+          "type": "BlockOptions",
+          "default": "BlockOptions()",
+          "description": "How providers are packed into blocks."
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "default": "\"auto\"",
+          "description": "Where the providers' work runs: \"auto\", \"driver\" or \"executors\"."
+        }
+      ]
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from pprof_spark import LogisticRandomEffect\n\nfit = LogisticRandomEffect(\"readmitted\", [\"age\", \"comorbidity\"], \"facility\", row_id=\"id\").fit(df)\nfit.coefficients, fit.covariance, fit.sigma         # β̂ with standard errors, Var(β̂), the provider SD\nfit.deviance, fit.loglik, fit.aic, fit.bic         # the Laplace deviance (−2ℓ) and the criteria, with p + 1 parameters\nfit.providers()                                    # records, weight, blup, variance, se per provider\nfit.predict(df, use_re=True)                       # probabilities with the BLUPs; type=\"link\" for the linear predictor\nfit.fitted_values(df)                              # μ̂, residuals, Pearson and deviance residuals\nfit.summary(), fit.test()                          # Wald z for β; Wald tests of the providers, reference 0\nfit.test(df, test_method=\"poibin_exact\")            # exact tests on the training data; also \"resampling\"\nfit.calculate_confidence_intervals(df, stdz=[\"indirect\", \"direct\"])   # SM intervals; option=\"alpha\" needs no data\nfit.calculate_standardized_measures(df), fit.profile_sigma(df)          # ratios and rates; σ's profile interval\nfit.save(\"/fits/readmissions-2026-10\"); LogisticRandomEffectModel.load(spark, \"/fits/readmissions-2026-10\")",
+    "source": "docs/guide/python.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_spark",
+    "path": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala#L137"
+  }
+}

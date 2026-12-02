@@ -1,0 +1,14 @@
+{
+  "summary": "The linear model with fixed provider effects on a Spark DataFrame, by the within estimator: two passes over the rows and one p × p solve on the driver.",
+  "description": "Every provider is fitted. A feature aliased with the provider effects, one constant within every provider for instance, fails the fit with its name.",
+  "LinearSpec": {
+    "outcome": "Outcome column.",
+    "features": "Covariate columns.",
+    "provider": "Provider column; each provider gets its own intercept.",
+    "rowId": "Row identifier, so predictions can be joined back to the input."
+  },
+  "LinearOptions": {
+    "varianceOption": "\"complete\", the exact Var(γ̂ᵢ) and the default, or \"simplified\", σ̂²/nᵢ, as pprof_py's `gamma_var_option`.",
+    "blocks": "How providers are packed into blocks."
+  }
+}

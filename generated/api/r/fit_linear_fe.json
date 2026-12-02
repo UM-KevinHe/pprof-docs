@@ -1,0 +1,70 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "fit_linear_fe",
+  "title": "fit_linear_fe()",
+  "model": "linear-fe",
+  "summary": "Fit the linear model with fixed provider effects",
+  "description": [
+    "Fits $Y_{ij$ = \\gamma_i + Z_{ij}^\\top\\beta + \\epsilon_{ij}} by least squares on the providers that `pp_data()` marked as included. The covariate coefficients come from the within-provider regression (every variable centred at its provider mean), so no provider dummy variables are formed; the provider effects are $\\hat\\gamma_i = \\bar Y_i - \\bar Z_i^\\top\\hat\\beta$."
+  ],
+  "signatures": [
+    "fit_linear_fe(data)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "data",
+          "description": "an object from `pp_data()` with a continuous (or any numeric) outcome."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `linear_fe`:",
+    "items": [
+      {
+        "name": "coefficients",
+        "description": "a list with `gamma` (provider effects, named by provider) and `beta` (covariate coefficients, named by covariate)."
+      },
+      {
+        "name": "sigma",
+        "description": "the residual standard deviation, $\\hat\\sigma^2 = RSS / (n - m - p)$."
+      },
+      {
+        "name": "fitted, linear_predictor, residuals",
+        "description": "per included row; `linear_predictor` is $Z\\hat\\beta$."
+      },
+      {
+        "name": "loglik, aic, bic",
+        "description": "Gaussian log-likelihood at the maximum-likelihood variance and the information criteria with $m + p + 1$ parameters."
+      },
+      {
+        "name": "df_residual",
+        "description": "$n - m - p$."
+      },
+      {
+        "name": "vcov_beta",
+        "description": "$\\hat\\sigma^2 (\\tilde Z^\\top \\tilde Z)^{-1$} with $\\tilde Z$ the within-centred covariates."
+      },
+      {
+        "name": "data, vars, sizes, cutoff, rows",
+        "description": "as in `fit_logistic_fe()`."
+      }
+    ]
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 20, type = \"continuous\", seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_linear_fe(pd)\nfit",
+    "source": "man/fit_linear_fe.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/model_linear_fe.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_linear_fe.R#L36"
+  }
+}

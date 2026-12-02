@@ -1,0 +1,127 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "fit_logistic_fe",
+  "title": "fit_logistic_fe()",
+  "model": "logistic-fe",
+  "summary": "Fit the logistic model with fixed provider effects",
+  "description": [
+    "Fits $\\mathrm{logit$\\, p_{ij} = \\gamma_i + Z_{ij}^\\top\\beta} with a binary or binomial outcome ($Y_{ij$ \\sim \\mathrm{Bin}(N_{ij}, p_{ij})}) by the serial blockwise inversion Newton (SerBIN) or block ascent Newton (BAN) algorithm, on the providers that `pp_data()` marked as included, optionally with Firth's penalty.",
+    "SerBIN updates provider effects and covariate coefficients jointly using the block structure of the information matrix; BAN alternates between the two blocks. Providers with no or all events are fitted (their effects sit at the bound); the tests treat them as the data allow. With `penalty = \"firth\"` the penalized log-likelihood $\\ell(\\gamma, \\beta) + \\frac12 \\log\\det I(\\gamma, \\beta)$ is maximized by a joint Newton step through the same block structure; the modified score adds $h_{ij$(\\frac12 - p_{ij})} to each row's residual, with $h_{ij$} the row's leverage $N_{ij$ p_{ij}(1 - p_{ij})\\, x_{ij}^\\top I^{-1} x_{ij}}. The estimates stay finite when a provider has no or all events. The computation follows ParaFLR (Shao and He, the `paraflr` package in UM-KevinHe/hpc-flr): the provider is the unit of parallel work, so the per-provider information blocks, leverages and scores are spread over `threads`; the results do not depend on the number of threads. `loglik`, `aic` and `bic` report the unpenalized log-likelihood at the penalized estimate; the penalized value is `penalized_loglik`."
+  ],
+  "signatures": [
+    "fit_logistic_fe(\n  data,\n  algorithm = c(\"SerBIN\", \"BAN\"),\n  penalty = c(\"none\", \"firth\"),\n  max_iter = 10000,\n  tol = 1e-05,\n  bound = 10,\n  backtrack = TRUE,\n  threads = 1,\n  stop = c(\"beta\", \"relch\", \"ratch\", \"all\", \"or\"),\n  auc = FALSE,\n  message = FALSE\n)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "data",
+          "description": "an object from `pp_data()` with a binary or binomial outcome."
+        },
+        {
+          "name": "algorithm",
+          "description": "`\"SerBIN\"` (default; Wu et al. 2022) or `\"BAN\"` (He et al. 2013)."
+        },
+        {
+          "name": "penalty",
+          "description": "`\"none\"` (default; maximum likelihood) or `\"firth\"` (penalized likelihood with Jeffreys' prior, Firth 1993), which keeps the effects of providers with no or all events finite."
+        },
+        {
+          "name": "max_iter",
+          "description": "maximum number of iterations. Default 10,000."
+        },
+        {
+          "name": "tol",
+          "description": "convergence tolerance. Default 1e-5."
+        },
+        {
+          "name": "bound",
+          "description": "provider effects are kept within \\verb{median(gamma) +/- bound} during the iterations. Default 10."
+        },
+        {
+          "name": "backtrack",
+          "description": "use a backtracking line search (not used with the Firth penalty). Default `TRUE`."
+        },
+        {
+          "name": "threads",
+          "description": "number of OpenMP threads for the information matrix (SerBIN and Firth). Results do not depend on it."
+        },
+        {
+          "name": "stop",
+          "description": "stopping rule: `\"beta\"` (default; infinity norm of the change in beta), `\"relch\"` (relative change in the log-likelihood), `\"ratch\"` (change relative to the total change since the start), `\"all\"` (all three below `tol`) or `\"or\"` (any of the three below `tol`). With the Firth penalty the rules read the penalized log-likelihood."
+        },
+        {
+          "name": "auc",
+          "description": "also compute the area under the ROC curve (binary outcomes)."
+        },
+        {
+          "name": "message",
+          "description": "print the iteration history."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `logistic_fe`:",
+    "items": [
+      {
+        "name": "coefficients",
+        "description": "a list with `gamma` (provider effects, named by provider) and `beta` (covariate coefficients, named by covariate)."
+      },
+      {
+        "name": "fitted",
+        "description": "fitted probabilities of the included rows."
+      },
+      {
+        "name": "linear_predictor",
+        "description": "$Z\\hat\\beta$ of the included rows."
+      },
+      {
+        "name": "loglik, aic, bic",
+        "description": "binomial log-likelihood (without the constant $\\log\\binom{N${Y}}) and the information criteria."
+      },
+      {
+        "name": "penalized_loglik",
+        "description": "the penalized log-likelihood (Firth only)."
+      },
+      {
+        "name": "auc",
+        "description": "the AUC, when requested (`NA` for binomial outcomes)."
+      },
+      {
+        "name": "data",
+        "description": "the included rows, as sorted by `pp_data()`."
+      },
+      {
+        "name": "vars, sizes, cutoff",
+        "description": "from `pp_data()` (`sizes` restricted to the included providers)."
+      },
+      {
+        "name": "rows",
+        "description": "rows per provider, in the order of `coefficients$gamma`."
+      },
+      {
+        "name": "control",
+        "description": "the settings and the number of iterations."
+      },
+      {
+        "name": "converged",
+        "description": "whether the stopping rule was met before `max_iter`."
+      }
+    ]
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 20, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_logistic_fe(pd)\nfit\ncoef(fit)$beta\nfit_firth <- fit_logistic_fe(pd, penalty = \"firth\")",
+    "source": "man/fit_logistic_fe.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/model_logistic_fe.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_logistic_fe.R#L92"
+  }
+}

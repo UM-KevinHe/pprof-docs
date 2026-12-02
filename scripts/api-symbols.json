@@ -1,18 +1,226 @@
 {
   "r": [
-    { "symbol": "fit_cox", "rd": "man/fit_cox.Rd", "model": "cox" }
+    {
+      "symbol": "fit_cox",
+      "rd": "man/fit_cox.Rd",
+      "model": "cox"
+    },
+    {
+      "symbol": "fit_logistic_fe",
+      "rd": "man/fit_logistic_fe.Rd",
+      "model": "logistic-fe"
+    },
+    {
+      "symbol": "fit_linear_fe",
+      "rd": "man/fit_linear_fe.Rd",
+      "model": "linear-fe"
+    },
+    {
+      "symbol": "fit_mixed",
+      "rd": "man/fit_mixed.Rd",
+      "title": "fit_logistic_re(), fit_linear_re()",
+      "anchor": "fit_logistic_re <- function"
+    },
+    {
+      "symbol": "var_select",
+      "rd": "man/var_select.Rd"
+    }
   ],
   "python": [
-    { "symbol": "CoxPH", "file": "pprof_py/models/survival/coxph.py", "model": "cox",
-      "example": { "file": "README.md", "after": "### Cox proportional hazards" } }
+    {
+      "symbol": "CoxPH",
+      "file": "pprof_py/models/survival/coxph.py",
+      "model": "cox",
+      "example": {
+        "file": "README.md",
+        "after": "### Cox proportional hazards"
+      }
+    },
+    {
+      "symbol": "LogisticFixedEffectModel",
+      "file": "pprof_py/models/logistic/fixed_effect.py",
+      "model": "logistic-fe",
+      "example": {
+        "file": "README.md",
+        "after": "### Logistic fixed effect model"
+      }
+    },
+    {
+      "symbol": "LogisticRandomEffectModel",
+      "file": "pprof_py/models/logistic/random_effect.py",
+      "model": "logistic-re",
+      "example": {
+        "file": "README.md",
+        "after": "### Logistic random effect model"
+      }
+    },
+    {
+      "symbol": "LinearFixedEffectModel",
+      "file": "pprof_py/models/linear/fixed_effect.py",
+      "model": "linear-fe"
+    },
+    {
+      "symbol": "LinearRandomEffectModel",
+      "file": "pprof_py/models/linear/random_effect.py",
+      "model": "linear-re",
+      "example": {
+        "file": "README.md",
+        "after": "### Linear random effect model"
+      }
+    },
+    {
+      "symbol": "PenalizedLinear",
+      "file": "pprof_py/models/linear/penalized.py",
+      "model": "penalized-linear"
+    },
+    {
+      "symbol": "PenalizedLogistic",
+      "file": "pprof_py/models/logistic/penalized.py",
+      "model": "penalized-logistic"
+    },
+    {
+      "symbol": "PenalizedCoxPH",
+      "file": "pprof_py/models/survival/penalized_coxph.py",
+      "model": "penalized-cox",
+      "example": {
+        "file": "README.md",
+        "after": "### Penalized Cox regression"
+      }
+    }
   ],
   "spark": [
-    { "symbol": "CoxPH", "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala", "model": "cox",
-      "defs": ["fit", "baseline", "residuals"],
-      "classes": [
-        { "name": "CoxSpec", "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxInput.scala", "title": "spec: CoxSpec" },
-        { "name": "CoxOptions", "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala", "title": "options: CoxOptions" }
+    {
+      "symbol": "CoxPH",
+      "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala",
+      "model": "cox",
+      "defs": [
+        "fit",
+        "baseline",
+        "residuals"
       ],
-      "example": { "file": "docs/guide/python.md", "after": "## Cox models" } }
+      "classes": [
+        {
+          "name": "CoxSpec",
+          "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxInput.scala",
+          "title": "spec: CoxSpec"
+        },
+        {
+          "name": "CoxOptions",
+          "file": "engine/src/main/scala/pprof/spark/engine/cox/CoxPH.scala",
+          "title": "options: CoxOptions"
+        }
+      ],
+      "example": {
+        "file": "docs/guide/python.md",
+        "after": "## Cox models"
+      }
+    },
+    {
+      "symbol": "LogisticFE",
+      "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticFE.scala",
+      "model": "logistic-fe",
+      "defs": [
+        "fit",
+        "providerTable",
+        "waldTests",
+        "covariateTests",
+        "predict"
+      ],
+      "classes": [
+        {
+          "name": "LogisticSpec",
+          "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticSpec.scala",
+          "title": "spec: LogisticSpec"
+        },
+        {
+          "name": "LogisticOptions",
+          "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticSpec.scala",
+          "title": "options: LogisticOptions"
+        }
+      ],
+      "example": {
+        "file": "docs/guide/python.md",
+        "after": "## Logistic fixed-effect models"
+      }
+    },
+    {
+      "symbol": "LinearFE",
+      "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearFE.scala",
+      "model": "linear-fe",
+      "defs": [
+        "fit",
+        "summary",
+        "predict",
+        "score"
+      ],
+      "classes": [
+        {
+          "name": "LinearSpec",
+          "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearSpec.scala",
+          "title": "spec: LinearSpec"
+        },
+        {
+          "name": "LinearOptions",
+          "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearSpec.scala",
+          "title": "options: LinearOptions"
+        }
+      ],
+      "example": {
+        "file": "docs/guide/python.md",
+        "after": "## Linear fixed-effect models"
+      }
+    },
+    {
+      "symbol": "LogisticRE",
+      "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala",
+      "model": "logistic-re",
+      "defs": [
+        "fit",
+        "predict",
+        "fitted"
+      ],
+      "classes": [
+        {
+          "name": "LogisticRESpec",
+          "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala",
+          "title": "spec: LogisticRESpec"
+        },
+        {
+          "name": "LogisticREOptions",
+          "file": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticRE.scala",
+          "title": "options: LogisticREOptions"
+        }
+      ],
+      "example": {
+        "file": "docs/guide/python.md",
+        "after": "## Logistic random-effect models"
+      }
+    },
+    {
+      "symbol": "LinearRE",
+      "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearRE.scala",
+      "model": "linear-re",
+      "defs": [
+        "fit",
+        "predict",
+        "fitted"
+      ],
+      "classes": [
+        {
+          "name": "LinearRESpec",
+          "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearRE.scala",
+          "title": "spec: LinearRESpec"
+        },
+        {
+          "name": "LinearREOptions",
+          "file": "engine/src/main/scala/pprof/spark/engine/linear/LinearRE.scala",
+          "title": "options: LinearREOptions"
+        }
+      ],
+      "example": {
+        "file": "docs/guide/python.md",
+        "after": "## Linear random-effect models"
+      }
+    }
   ]
 }

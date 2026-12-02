@@ -1,0 +1,19 @@
+{
+  "summary": "The logistic random-intercept model on a Spark DataFrame, on lme4's criteria: the nAGQ = 0 fit, then the Laplace deviance by a bounded quasi-Newton search with its analytic gradient.",
+  "description": "In progress: its checks pass in pprof_spark's own test environment, and its continuous integration has yet to report.",
+  "LogisticRESpec": {
+    "outcome": "Outcome column.",
+    "features": "Covariate columns.",
+    "provider": "Provider column; its effects are the random intercepts.",
+    "offset": "Offset column added to the linear predictor.",
+    "rowId": "Row identifier, so predictions can be joined back to the input."
+  },
+  "LogisticREOptions": {
+    "nagq1": "true, the default, fits the Laplace deviance (nAGQ = 1); false stops at the nAGQ = 0 fit, as pprof_py's `stage2`.",
+    "includeIntercept": "Fit an intercept.",
+    "sigmaUpper": "Upper bound on σ, the standard deviation of the provider effects.",
+    "maxIterations": "Cap on the quasi-Newton search's iterations; at least 20.",
+    "blocks": "How providers are packed into blocks.",
+    "path": "Where the providers' work runs: \"auto\", \"driver\" or \"executors\"."
+  }
+}

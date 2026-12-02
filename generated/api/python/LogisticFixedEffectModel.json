@@ -1,0 +1,251 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "LogisticFixedEffectModel",
+  "title": "LogisticFixedEffectModel",
+  "model": "logistic-fe",
+  "summary": "Logistic Regression Model with Fixed Effects.",
+  "description": [
+    "This class implements a logistic regression model with fixed effects for groups (e.g., providers), using custom optimization algorithms ('Serbin' or 'Ban'). It supports advanced data preparation via the DataPrep class, estimates coefficients for covariates and group effects, and provides methods for fitting, prediction, and diagnostics.",
+    "Responsibilities are split across mixins so this class stays focused on configuration, input handling, fitting, and prediction:",
+    "`LogisticFixedEffectInferenceMixin` (`pprof_py.inference.logistic`): variance estimation and covariate (beta) hypothesis tests (Wald/LR/score), `summary()`; provider-effect tests, `test()` and `test_standardized()`; confidence intervals.",
+    "`LogisticFixedEffectMeasuresMixin` (`pprof_py.measures.logistic`): standardized rates/ratios, `calculate_standardized_measures()`.",
+    "`LogisticFixedEffectPlottingMixin` (`pprof_py.plotting.logistic`): funnel/caterpillar/forest plots."
+  ],
+  "signatures": [
+    "class LogisticFixedEffectModel(use_dataprep=True, screen_providers=True, log_event_providers=True, cutoff=10, threshold_cor=0.9, threshold_vif=10, algorithm=\"Serbin\")",
+    "LogisticFixedEffectModel.fit(X, y=None, provider_id=None, x_vars=None, y_var=None, provider_var=None, n_var=None, obs_id_var=None, use_dataprep=None, screen_providers=None, log_event_providers=None, cutoff=None, threshold_cor=None, threshold_vif=None, max_iter=10000, tol=1e-08, bound=10.0, backtrack=True, order_var=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "use_dataprep",
+          "type": "bool",
+          "default": "True",
+          "description": "Whether to use the DataPrep class for data preparation."
+        },
+        {
+          "name": "screen_providers",
+          "type": "bool",
+          "default": "True",
+          "description": "Whether to screen providers (groups) during data preparation."
+        },
+        {
+          "name": "log_event_providers",
+          "type": "bool",
+          "default": "True",
+          "description": "Whether to log event providers during data preparation."
+        },
+        {
+          "name": "cutoff",
+          "type": "int",
+          "default": "10",
+          "description": "Screening keeps groups with more than ``cutoff`` records."
+        },
+        {
+          "name": "threshold_cor",
+          "type": "float",
+          "default": "0.9",
+          "description": "Correlation threshold for multicollinearity checks."
+        },
+        {
+          "name": "threshold_vif",
+          "type": "int",
+          "default": "10",
+          "description": "Variance Inflation Factor threshold for multicollinearity."
+        },
+        {
+          "name": "algorithm",
+          "type": "str",
+          "default": "'Serbin'",
+          "description": "Optimization algorithm ('Serbin' or 'Ban')."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "Union[np.ndarray, pd.DataFrame]",
+          "default": null,
+          "description": "Covariates or dataset."
+        },
+        {
+          "name": "y",
+          "type": "Optional[np.ndarray]",
+          "default": "None",
+          "description": "Binary response variable."
+        },
+        {
+          "name": "provider_id",
+          "type": "Optional[np.ndarray]",
+          "default": "None",
+          "description": "Group identifiers."
+        },
+        {
+          "name": "x_vars",
+          "type": "Optional[List[str]]",
+          "default": "None",
+          "description": "Covariate column names if X is a DataFrame."
+        },
+        {
+          "name": "y_var",
+          "type": "Optional[str]",
+          "default": "None",
+          "description": "Response column name if X is a DataFrame."
+        },
+        {
+          "name": "provider_var",
+          "type": "Optional[str]",
+          "default": "None",
+          "description": "Group column name if X is a DataFrame."
+        },
+        {
+          "name": "n_var",
+          "type": "Optional[str]",
+          "default": "None",
+          "description": "Column name for the number of trials per observation (binomial N). If None, defaults to 1 for all observations (Bernoulli model). Use this when each row represents aggregated binomial data (Y successes out of N trials)."
+        },
+        {
+          "name": "obs_id_var",
+          "type": "Optional[str]",
+          "default": "None",
+          "description": "Column name for observation-level identifiers (e.g., patient ID, member ID). Required for cluster-robust variance estimation. If provided, enables variance='robust' (and the R-parity 'robust_fixed_beta') in test_standardized() and standardized_measure(), and the patient-clustered tests of test()."
+        },
+        {
+          "name": "order_var",
+          "type": "Optional[str]",
+          "default": "None",
+          "description": "Column that orders each patient's rows, such as a discharge date, for the stabilized tests of test() (``\"stabilized_wald\"``, ``\"stabilized_score\"``); ties keep the input order. The order is recorded before any data preparation sorts the rows. Without it those tests take each patient's rows in input order, with a warning."
+        },
+        {
+          "name": "use_dataprep",
+          "type": "Optional[bool]",
+          "default": "None",
+          "description": "Override default data preparation setting."
+        },
+        {
+          "name": "screen_providers",
+          "type": "Optional[bool]",
+          "default": "None",
+          "description": "Override provider screening."
+        },
+        {
+          "name": "log_event_providers",
+          "type": "Optional[bool]",
+          "default": "None",
+          "description": "Override logging of event providers."
+        },
+        {
+          "name": "cutoff",
+          "type": "Optional[int]",
+          "default": "None",
+          "description": "Override cutoff for group size."
+        },
+        {
+          "name": "threshold_cor",
+          "type": "Optional[float]",
+          "default": "None",
+          "description": "Override correlation threshold."
+        },
+        {
+          "name": "threshold_vif",
+          "type": "Optional[int]",
+          "default": "None",
+          "description": "Override VIF threshold."
+        },
+        {
+          "name": "max_iter",
+          "type": "int",
+          "default": "10000",
+          "description": "Maximum optimization iterations."
+        },
+        {
+          "name": "tol",
+          "type": "float",
+          "default": "1e-8",
+          "description": "Convergence tolerance on the largest change in a regression coefficient between iterations."
+        },
+        {
+          "name": "bound",
+          "type": "float",
+          "default": "10.0",
+          "description": "Bound for group effects."
+        },
+        {
+          "name": "backtrack",
+          "type": "bool",
+          "default": "True",
+          "description": "Use backtracking line search."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "algorithm_type",
+      "description": "Optimization algorithm used."
+    },
+    {
+      "name": "coefficients_",
+      "description": "Model coefficients: 'beta' (covariates), 'gamma' (group effects)."
+    },
+    {
+      "name": "variances_",
+      "description": "Inverse-information variances: ``'beta'`` (covariance matrix of the covariate effects), ``'gamma'`` (variance of each provider effect, R's ``logis_fe_var``) and ``'gamma_case_mix'`` (variance of each provider effect at the average case mix, ``Var(gamma_j + xbar' beta)``, which the provider tests and direct measures use; C34)."
+    },
+    {
+      "name": "fitted_",
+      "description": "Fitted probabilities."
+    },
+    {
+      "name": "aic_",
+      "description": "Akaike Information Criterion."
+    },
+    {
+      "name": "bic_",
+      "description": "Bayesian Information Criterion."
+    },
+    {
+      "name": "provider_ids_",
+      "description": "Unique group identifiers."
+    }
+  ],
+  "methods": [
+    {
+      "name": "add_providers",
+      "signature": "add_providers(provider_ids, gamma, se_gamma=0.01, group_sizes=None)",
+      "summary": "Add external providers to model results."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, provider_id=None, x_vars=None, provider_var=None)",
+      "summary": "Predict using the LogisticFixedEffect model."
+    },
+    {
+      "name": "score",
+      "signature": "score(X, y=None, provider_id=None, x_vars=None, y_var=None, provider_var=None)",
+      "summary": "Compute the accuracy score for the model."
+    },
+    {
+      "name": "get_fitted_params",
+      "signature": "get_fitted_params()",
+      "summary": "Return fitted statistical parameters."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "model = LogisticFixedEffectModel()\nmodel.fit(df, y_var='event', x_vars=['x1', 'x2'], provider_var='provider')   # or the array form: model.fit(X, y, provider_id)\nmodel.summary()\nmodel.test()\nmodel.calculate_standardized_measures()",
+    "source": "README.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/logistic/fixed_effect.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/fixed_effect.py#L30"
+  }
+}

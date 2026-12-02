@@ -9,6 +9,40 @@
     "version": "2.0.12"
   },
   {
+    "lang": "r",
+    "symbol": "fit_linear_fe",
+    "title": "fit_linear_fe()",
+    "summary": "Fit the linear model with fixed provider effects",
+    "model": "linear-fe",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
+    "symbol": "fit_logistic_fe",
+    "title": "fit_logistic_fe()",
+    "summary": "Fit the logistic model with fixed provider effects",
+    "model": "logistic-fe",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
+    "symbol": "fit_mixed",
+    "title": "fit_logistic_re(), fit_linear_re()",
+    "summary": "Fit random-effect and correlated-random-effect provider models",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
+    "symbol": "var_select",
+    "title": "var_select()",
+    "summary": "Variable selection with unpenalized provider effects",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
     "lang": "python",
     "symbol": "CoxPH",
     "title": "CoxPH",
@@ -18,11 +52,110 @@
     "version": "0.7.0"
   },
   {
+    "lang": "python",
+    "symbol": "LinearFixedEffectModel",
+    "title": "LinearFixedEffectModel",
+    "summary": "Linear Fixed Effect model.",
+    "model": "linear-fe",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "LinearRandomEffectModel",
+    "title": "LinearRandomEffectModel",
+    "summary": "Gaussian linear mixed-effects model with random intercepts, lme4-style.",
+    "model": "linear-re",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "LogisticFixedEffectModel",
+    "title": "LogisticFixedEffectModel",
+    "summary": "Logistic Regression Model with Fixed Effects.",
+    "model": "logistic-fe",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "LogisticRandomEffectModel",
+    "title": "LogisticRandomEffectModel",
+    "summary": "Bernoulli-logit GLMM with random intercepts, lme4-style.",
+    "model": "logistic-re",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "PenalizedCoxPH",
+    "title": "PenalizedCoxPH",
+    "summary": "Elastic-net-penalized Cox Proportional Hazards regression, fit by proximal Newton + coordinate descent over a lambda path.",
+    "model": "penalized-cox",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "PenalizedLinear",
+    "title": "PenalizedLinear",
+    "summary": "Elastic-net-penalized linear (Gaussian) regression.",
+    "model": "penalized-linear",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "PenalizedLogistic",
+    "title": "PenalizedLogistic",
+    "summary": "Elastic-net-penalized logistic regression.",
+    "model": "penalized-logistic",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
     "lang": "spark",
     "symbol": "CoxPH",
     "title": "CoxPH",
     "summary": "Stratified Cox regression on a Spark DataFrame. Strata are kept whole, packed into blocks and swept on executors; Newton steps run on the driver.",
     "model": "cox",
+    "package": "pprof_spark",
+    "version": "0.1.0-SNAPSHOT"
+  },
+  {
+    "lang": "spark",
+    "symbol": "LinearFE",
+    "title": "LinearFE",
+    "summary": "The linear model with fixed provider effects on a Spark DataFrame, by the within estimator: two passes over the rows and one p × p solve on the driver.",
+    "model": "linear-fe",
+    "package": "pprof_spark",
+    "version": "0.1.0-SNAPSHOT"
+  },
+  {
+    "lang": "spark",
+    "symbol": "LinearRE",
+    "title": "LinearRE",
+    "summary": "The linear random-intercept model on a Spark DataFrame, by REML or maximum likelihood: a one-dimensional search over the variance parameter, with the providers summed on the driver or distributed.",
+    "model": "linear-re",
+    "package": "pprof_spark",
+    "version": "0.1.0-SNAPSHOT"
+  },
+  {
+    "lang": "spark",
+    "symbol": "LogisticFE",
+    "title": "LogisticFE",
+    "summary": "The logistic model with fixed provider effects on a Spark DataFrame, fitted by SerBIN: providers are kept whole in blocks, and each Newton step is assembled on the driver from the blocks' summaries.",
+    "model": "logistic-fe",
+    "package": "pprof_spark",
+    "version": "0.1.0-SNAPSHOT"
+  },
+  {
+    "lang": "spark",
+    "symbol": "LogisticRE",
+    "title": "LogisticRE",
+    "summary": "The logistic random-intercept model on a Spark DataFrame, on lme4's criteria: the nAGQ = 0 fit, then the Laplace deviance by a bounded quasi-Newton search with its analytic gradient.",
+    "model": "logistic-re",
     "package": "pprof_spark",
     "version": "0.1.0-SNAPSHOT"
   }

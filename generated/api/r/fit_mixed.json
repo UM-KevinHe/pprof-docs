@@ -1,0 +1,97 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "fit_mixed",
+  "title": "fit_logistic_re(), fit_linear_re()",
+  "summary": "Fit random-effect and correlated-random-effect provider models",
+  "description": [
+    "Wrappers around `lme4::glmer()` (binary and binomial outcomes) and `lme4::lmer()` (continuous outcomes) that fit a random provider intercept, \\deqn{g(E[Y_{ij}]) = \\mu + \\alpha_i + Z_{ij}^\\top\\beta, \\qquad \\alpha_i \\sim N(0, \\sigma_\\alpha^2),} on the providers that `pp_data()` marked as included. The correlated random-effect (CRE) models add the Mundlak within-between decomposition of selected covariates: for each decomposed covariate the provider mean (\\verb{<name>_between}) and the deviation from it (\\verb{<name>_within}) enter the model instead of the covariate itself, which lets the random intercept be correlated with the covariates' provider means."
+  ],
+  "signatures": [
+    "fit_logistic_re(data, ...)\n\nfit_logistic_cre(data, decompose = NULL, ...)\n\nfit_linear_re(data, ...)\n\nfit_linear_cre(data, decompose = NULL, ...)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "data",
+          "description": "an object from `pp_data()`: a binary or binomial outcome for the logistic models, a continuous outcome for the linear models."
+        },
+        {
+          "name": "...",
+          "description": "passed to `lme4::glmer()` or `lme4::lmer()` (for instance `nAGQ` or `control`)."
+        },
+        {
+          "name": "decompose",
+          "description": "names of the covariates to decompose (CRE models); default all covariates."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `logistic_re`, `logistic_cre` (which inherits from `logistic_re`), `linear_re` or `linear_cre` (inherits from `linear_re`):",
+    "items": [
+      {
+        "name": "coefficients",
+        "description": "a list with `alpha` (the predicted random effects, named by provider) and `beta` (the fixed effects, starting with `(Intercept)`)."
+      },
+      {
+        "name": "variance",
+        "description": "a list with `alpha` ($\\hat\\sigma_\\alpha^2$) and `beta` (the covariance matrix of the fixed effects)."
+      },
+      {
+        "name": "post_var",
+        "description": "the conditional variance of each $\\hat\\alpha_i$ given the data (lme4's `postVar`), named by provider."
+      },
+      {
+        "name": "sigma",
+        "description": "the residual standard deviation (linear models)."
+      },
+      {
+        "name": "fitted",
+        "description": "fitted means (probabilities for the logistic models) of the included rows, including the random effects."
+      },
+      {
+        "name": "linear_predictor",
+        "description": "the fixed part $\\hat\\mu + Z\\hat\\beta$ of the included rows."
+      },
+      {
+        "name": "residuals",
+        "description": "response residuals $Y - N\\hat p$ or $Y - \\hat \\mu$."
+      },
+      {
+        "name": "loglik, aic, bic",
+        "description": "from the lme4 fit."
+      },
+      {
+        "name": "model",
+        "description": "the lme4 fit."
+      },
+      {
+        "name": "data",
+        "description": "the included rows, with the decomposed columns added (CRE)."
+      },
+      {
+        "name": "vars",
+        "description": "as in `pp_data()`; for the CRE models `x` holds the names of the model terms and `decompose` the covariates decomposed."
+      },
+      {
+        "name": "sizes, cutoff, rows",
+        "description": "as in `fit_logistic_fe()`."
+      }
+    ]
+  },
+  "example": {
+    "language": "r",
+    "code": "\\donttest{\nd <- sim_kecc(n_providers = 20, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_logistic_re(pd)\nfit\nfit_cre <- fit_logistic_cre(pd, decompose = \"x1\")\n}",
+    "source": "man/fit_mixed.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/model_mixed.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/model_mixed.R#L68"
+  }
+}

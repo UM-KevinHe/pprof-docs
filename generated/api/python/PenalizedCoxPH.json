@@ -1,0 +1,112 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "PenalizedCoxPH",
+  "title": "PenalizedCoxPH",
+  "model": "penalized-cox",
+  "summary": "Elastic-net-penalized Cox Proportional Hazards regression, fit by proximal Newton + coordinate descent over a lambda path.",
+  "description": [
+    "Reuses the exact same (Breslow/Efron) partial-likelihood engine as `CoxPH`, so every non-penalization capability -- strata, offset, sample weights, start/stop (left-truncated) data -- carries over unchanged. See the survival guide's R compatibility notes for the numerical comparison against the package's pinned glmnet reference version. Current glmnet releases support additional Cox options; compatibility claims here refer to the explicitly pinned reference used by the regression suite. Efron-tie penalized fits use the same engine and are validated by self-consistency against this package's own (R-validated) unpenalized `CoxPH(ties=\"efron\")` in the lambda -> 0 limit, since no independent Efron+penalty reference implementation is available."
+  ],
+  "signatures": [
+    "class PenalizedCoxPH(alpha=1.0, n_lambda=100, lambda_min_ratio=None, lambda_path=None, penalty_factor=None, standardize=True, ties=\"breslow\", fit_intercept=False, max_outer_iter=100, outer_tol=1e-09, max_inner_iter=1000, inner_tol=1e-10)",
+    "PenalizedCoxPH.fit(X, duration=None, event=None, start=None, stop=None, strata=None, offset=None, sample_weight=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "alpha",
+          "type": "float",
+          "default": "1.0",
+          "description": "Elastic-net mixing parameter in [0, 1], glmnet's convention: 0 = ridge, 1 = lasso (the default), values in between = elastic net. NOT scikit-learn's `ElasticNet.alpha` -- see module docstring."
+        },
+        {
+          "name": "n_lambda",
+          "type": "int",
+          "default": "100",
+          "description": "Number of lambda values in the auto-generated path (glmnet's `nlambda`). Ignored if `lambda_path` is given."
+        },
+        {
+          "name": "lambda_min_ratio",
+          "type": "float, optional",
+          "default": "None",
+          "description": "Smallest lambda in the auto-generated path, as a fraction of `lambda_max_`. Defaults to glmnet's own rule: 1e-2 if n_obs < n_features, else 1e-4. Ignored if `lambda_path` is given."
+        },
+        {
+          "name": "lambda_path",
+          "type": "float, sequence of float, or None",
+          "default": "None",
+          "description": "None auto-generates the path (see `n_lambda`, `lambda_min_ratio`). A single float fits exactly that one lambda. A sequence fits exactly those lambda values (sorted descending internally for warm-starting; `lambda_path_` reflects the order actually fit)."
+        },
+        {
+          "name": "penalty_factor",
+          "type": "array-like of shape (n_features,), optional",
+          "default": "None",
+          "description": "Per-feature multiplier on the penalty (glmnet convention): 0 marks an always-unpenalized feature (always in the model, never shrunk); values are rescaled internally to sum to n_features, matching glmnet. Defaults to all-ones (every feature penalized equally)."
+        },
+        {
+          "name": "standardize",
+          "type": "bool",
+          "default": "True",
+          "description": "Divide each column of X by its weighted population standard deviation before fitting so the penalty is comparable across features measured in different units, then divide the fitted coefficients back by the same scale (glmnet's default behavior; does not affect an unpenalized fit but changes which coefficients an L1/L2 penalty shrinks first). ties, fit_intercept, max_outer_iter, outer_tol, max_inner_iter, inner_tol : See `CoxPH` for `ties`/`fit_intercept`; the remaining four control the proximal-Newton outer loop and coordinate-descent inner loop (`algorithms/coordinate_descent.py`)."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "DataFrame or ndarray, shape (n_samples, n_features)",
+          "default": null,
+          "description": "duration, event, start, stop, strata, offset, sample_weight Same as ``CoxPH.fit``."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "coef_path_",
+      "description": "Fitted coefficients (original units) at every lambda in `lambda_path_`, in the same order."
+    },
+    {
+      "name": "lambda_path_",
+      "description": "The lambda values actually fit, descending."
+    },
+    {
+      "name": "lambda_max_",
+      "description": "Smallest lambda at which every penalized coefficient is 0 (see `algorithms/coordinate_descent.py::compute_lambda_max`). 0 if every feature is unpenalized."
+    },
+    {
+      "name": "``log_likelihood_path_``, ``deviance_ratio_path_``, ``n_nonzero_path_``",
+      "description": "Per-lambda partial log-likelihood, glmnet-style deviance ratio (`utils/deviance.py`), and count of exactly-nonzero coefficients (glmnet's `df`)."
+    },
+    {
+      "name": "log_likelihood_null_",
+      "description": "Partial log-likelihood at beta=0 (all features), the deviance-ratio denominator."
+    },
+    {
+      "name": "column_scale_",
+      "description": "The `xs` divisor applied to each column before fitting (all 1s if `standardize=False`)."
+    },
+    {
+      "name": "``coef_``, ``lambda_``",
+      "description": "Only set when the resolved `lambda_path_` has exactly one value (a single explicit `lambda_path` scalar, or a user-supplied length-1 sequence) -- the natural case of \"just fit one penalized model\". Use `coef_at()` or index `coef_path_` directly otherwise. ``n_obs_``, ``n_events_``, ``n_features_in_``, ``feature_names_in_``, ``converged_path_``, ``n_iter_path_`` : See `CoxPH` for the analogous non-path attributes."
+    }
+  ],
+  "methods": [],
+  "example": {
+    "language": "python",
+    "code": "from pprof_py import PenalizedCoxPHCV\n\nmodel = PenalizedCoxPHCV(alpha=0.5, n_lambda=50)  # elastic net\nmodel.fit(X, duration=time, event=event)\nmodel.coef_           # coefficients at the selected lambda (lambda_1se_ by default; se_rule=\"min\" selects lambda_min_)\nmodel.lambda_min_     # lambda with the minimum cross-validated deviance\nmodel.lambda_1se_     # largest lambda within one standard error of the minimum",
+    "source": "README.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/survival/penalized_coxph.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/survival/penalized_coxph.py#L590"
+  }
+}

@@ -24,9 +24,10 @@ def sections(doc):
 def params(lines):
     res, cur = [], None
     for l in lines:
-        if l and not l.startswith(' ') and ' : ' in l:
-            name, typ = l.split(' : ', 1)
-            m = re.search(r',?\s*default\s+(.+)$', typ)
+        bullet = re.match(r'^-\s*(\w+)\s*:\s*(.+)$', l)   # also "- name: type, default=x", as some classes write them
+        if l and not l.startswith(' ') and (' : ' in l or bullet):
+            name, typ = (bullet.group(1), bullet.group(2)) if bullet else l.split(' : ', 1)
+            m = re.search(r',?\s*default\s*[=:]?\s*(.+)$', typ)
             cur = {'name': name.strip(), 'type': (typ[:m.start()] if m else typ).strip().rstrip(','),
                    'default': m.group(1).strip() if m else None, 'description': ''}
             res.append(cur)
@@ -37,7 +38,9 @@ def params(lines):
     return res
 
 def paragraphs(lines):
-    return [re.sub(r'\s+', ' ', p).strip() for p in '\n'.join(lines).split('\n\n') if p.strip()]
+    # a docstring's "- item" lines become paragraphs of their own instead of running together
+    text = re.sub(r'(^|\n)-\s+', '\n\n', '\n'.join(lines))
+    return [re.sub(r'\s+', ' ', p).strip() for p in text.split('\n\n') if p.strip()]
 
 def show(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -81,7 +84,8 @@ for cfg in CFG:
         groups.append({'title': 'fit()', 'params': params(sections(ast.get_docstring(fit) or '').get('Parameters', []))})
         sigs.append(f"{cfg['symbol']}.fit({', '.join(signature(fit))})")
     notes = '\n'.join(doc.get('Notes', []))
-    attrs = [{'name': n} for n in re.findall(r'``(\w+_)``', notes)]
+    attrs = [{'name': a['name'], 'description': a['description']} for a in params(doc.get('Attributes', []))]
+    attrs += [{'name': n} for n in re.findall(r'``(\w+_)``', notes) if n not in {a['name'] for a in attrs}]
     public = [f for n, f in methods.items() if not n.startswith('_') and n != 'fit']
     summary_paras = paragraphs(doc.get('', []))
     out = {

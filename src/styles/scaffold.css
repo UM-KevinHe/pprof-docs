@@ -315,3 +315,7 @@
 .cdp-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .cdp-say { font-family: var(--f-serif); font-size: 17px; line-height: 1.5; margin: 10px 0 0; max-width: 72ch; min-height: 4.5em; }
 @media (max-width: 760px) { .cdp-controls, .cdp-panels { grid-template-columns: minmax(0, 1fr); } }
+/* API pages: long paths, names and signatures wrap or scroll instead of widening the page on a phone */
+.api > * { min-width: 0; }
+.api h1, .api .generated-note a, .api .facts a, .api .param .name, .api .api-tree a, .api .attrs code { overflow-wrap: anywhere; }
+.api pre.sig { overflow-x: auto; max-width: 100%; }

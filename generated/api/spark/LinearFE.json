@@ -1,0 +1,76 @@
+{
+  "lang": "spark",
+  "package": "pprof_spark",
+  "version": "0.1.0-SNAPSHOT",
+  "symbol": "LinearFE",
+  "title": "LinearFE",
+  "model": "linear-fe",
+  "summary": "The linear model with fixed provider effects on a Spark DataFrame, by the within estimator: two passes over the rows and one p × p solve on the driver.",
+  "description": [
+    "Every provider is fitted. A feature aliased with the provider effects, one constant within every provider for instance, fails the fit with its name."
+  ],
+  "signatures": [
+    "object LinearFE {\n  def fit(df: DataFrame, spec: LinearSpec, options: LinearOptions = LinearOptions()): LinearFit\n  def summary(fit: LinearFit, level: Double = 0.95, nullValue: Double = 0.0, alternative: String = \"two_sided\"): Vector[LinearTest]\n  def predict(df: DataFrame, fit: LinearFit): DataFrame\n  def score(df: DataFrame, fit: LinearFit): Double\n}"
+  ],
+  "paramGroups": [
+    {
+      "title": "spec: LinearSpec",
+      "intro": "Column roles of the linear fixed-effect model (docs/spec/linear/fixed-effect-estimation.md §5).",
+      "params": [
+        {
+          "name": "outcome",
+          "type": "String",
+          "default": null,
+          "description": "Outcome column."
+        },
+        {
+          "name": "features",
+          "type": "Seq[String]",
+          "default": null,
+          "description": "Covariate columns."
+        },
+        {
+          "name": "provider",
+          "type": "String",
+          "default": null,
+          "description": "Provider column; each provider gets its own intercept."
+        },
+        {
+          "name": "rowId",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Row identifier, so predictions can be joined back to the input."
+        }
+      ]
+    },
+    {
+      "title": "options: LinearOptions",
+      "intro": "Column roles of the linear fixed-effect model (docs/spec/linear/fixed-effect-estimation.md §5). */ final case class LinearSpec( outcome: String, features: Seq[String], provider: String, rowId: Option[String] = None ) /** `varianceOption`: `complete` (the exact Var(γ̂ⱼ), the default) or `simplified` (σ̂²/nⱼ), as pprof_py's `gamma_var_option` (§3).",
+      "params": [
+        {
+          "name": "varianceOption",
+          "type": "String",
+          "default": "\"complete\"",
+          "description": "\"complete\", the exact Var(γ̂ᵢ) and the default, or \"simplified\", σ̂²/nᵢ, as pprof_py's `gamma_var_option`."
+        },
+        {
+          "name": "blocks",
+          "type": "BlockOptions",
+          "default": "BlockOptions()",
+          "description": "How providers are packed into blocks."
+        }
+      ]
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from pprof_spark import LinearFixedEffect, LinearFixedEffectModel\n\nfit = LinearFixedEffect(\"length_of_stay\", [\"age\", \"comorbidity\"], \"facility\", row_id=\"id\").fit(df)\nfit.coefficients, fit.sigma, fit.r2, fit.aic, fit.bic, fit.degrees_of_freedom\nfit.providers()                                      # records, gamma, variance, se\nfit.summary(level=0.95, null=0.0)                    # t tests and intervals for the covariates\nfit.test(reference=\"median\")                         # provider tests: z_raw, p_value, flag, ci_lower, ci_upper\nfit.confidence_intervals(option=\"gamma\")[\"gamma_ci\"] # effect intervals, from the fit alone\nfit.standardized_measures(df)[\"indirect\"]            # differences, with the training data (API-3)\nfit.confidence_intervals(df, kinds=(\"indirect\", \"direct\"))  # their intervals: indirect_ci, direct_ci\nfit.predict(df), fit.score(df)\nfit.save(\"/path/fit\"); LinearFixedEffectModel.load(spark, \"/path/fit\")",
+    "source": "docs/guide/python.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_spark",
+    "path": "engine/src/main/scala/pprof/spark/engine/linear/LinearFE.scala",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/linear/LinearFE.scala#L18"
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "LinearRandomEffectModel",
+  "title": "LinearRandomEffectModel",
+  "model": "linear-re",
+  "summary": "Gaussian linear mixed-effects model with random intercepts, lme4-style.",
+  "description": [
+    "Model:",
+    "y = offset + X beta + Z b + epsilon b = sigma_e * Lambda(theta) u, u ~ N(0, I) epsilon ~ N(0, sigma_e^2 I)",
+    "For independent random-intercept terms, Lambda(theta) is diagonal with theta_k repeated over the levels of grouping factor k."
+  ],
+  "signatures": [
+    "class LinearRandomEffectModel(max_iter_inner=100, max_iter_outer=200, tol_outer=1e-08, theta_upper=np.inf, reml=True, verbose=True, optimizer=\"powell\")",
+    "LinearRandomEffectModel.fit(X, y_var, x_vars=None, provider_var=None, cluster_vars=None, offset_var=None, weights_var=None, include_intercept=True, reml=None, verbose=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "max_iter_inner",
+          "type": "int",
+          "default": "100",
+          "description": "Maximum iterations retained for the inner solve.  Gaussian mixed-model equations are solved directly, so normally only one linear solve is needed; the parameter is kept for API symmetry and diagnostics."
+        },
+        {
+          "name": "max_iter_outer",
+          "type": "int",
+          "default": "200",
+          "description": "Maximum optimizer iterations/evaluations for variance components."
+        },
+        {
+          "name": "tol_outer",
+          "type": "float",
+          "default": "1e-08",
+          "description": "Optimizer tolerance."
+        },
+        {
+          "name": "theta_upper",
+          "type": "float",
+          "default": "np.inf",
+          "description": "Upper bound for relative random-effect SD parameters. The lower bound is zero."
+        },
+        {
+          "name": "reml",
+          "type": "bool",
+          "default": "True",
+          "description": "Use REML.  lme4::lmer defaults to REML=TRUE."
+        },
+        {
+          "name": "verbose",
+          "type": "bool",
+          "default": "True",
+          "description": "Print progress."
+        },
+        {
+          "name": "optimizer",
+          "type": "str",
+          "default": "\"powell\"",
+          "description": "\"powell\" or \"nelder-mead\"."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "pd.DataFrame",
+          "default": null,
+          "description": "Data containing response, covariates, grouping variables, and optionally an offset and observation weights."
+        },
+        {
+          "name": "y_var",
+          "type": "str",
+          "default": null,
+          "description": "Response variable column name."
+        },
+        {
+          "name": "x_vars",
+          "type": "list of str, optional",
+          "default": null,
+          "description": "Fixed-effect covariate columns."
+        },
+        {
+          "name": "provider_var",
+          "type": "str",
+          "default": null,
+          "description": "Column of provider IDs; its random intercepts are the provider effects that the measures, tests, and plots report."
+        },
+        {
+          "name": "cluster_vars",
+          "type": "str or list of str, optional",
+          "default": null,
+          "description": "Further grouping columns with their own (crossed) random intercepts, e.g. the hospital in Stage 2 of the three-stage model."
+        },
+        {
+          "name": "offset_var",
+          "type": "str, optional",
+          "default": null,
+          "description": "Known offset column added to the linear predictor as-is."
+        },
+        {
+          "name": "weights_var",
+          "type": "str, optional",
+          "default": null,
+          "description": "Prior observation-weight column.  Weights are treated as inverse residual-variance weights, matching lme4's basic prior-weight convention for Gaussian models."
+        },
+        {
+          "name": "include_intercept",
+          "type": "bool",
+          "default": "True",
+          "description": "Whether to include a fixed intercept."
+        },
+        {
+          "name": "reml",
+          "type": "bool, optional",
+          "default": null,
+          "description": "Override the instance-level ML/REML setting."
+        },
+        {
+          "name": "verbose",
+          "type": "bool, optional",
+          "default": null,
+          "description": "Override instance-level verbosity."
+        }
+      ]
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "get_random_effects",
+      "signature": "get_random_effects(var=None)",
+      "summary": "Return BLUPs for the given grouping variable."
+    },
+    {
+      "name": "get_sigma",
+      "signature": "get_sigma()",
+      "summary": "Profiled residual standard deviation."
+    },
+    {
+      "name": "get_random_effect_sd",
+      "signature": "get_random_effect_sd(var=None)",
+      "summary": "Estimated random-effect standard deviation."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, *, x_vars=None, re_vars=None, offset_var=None, use_re=False)",
+      "summary": "Predict responses for new data."
+    },
+    {
+      "name": "standard_errors",
+      "signature": "standard_errors()",
+      "summary": "Return fixed-effect standard errors."
+    },
+    {
+      "name": "fixed_effects_table",
+      "signature": "fixed_effects_table()",
+      "summary": "Return fixed-effect estimates, SEs, t statistics, and p-values."
+    },
+    {
+      "name": "conf_int",
+      "signature": "conf_int(level=0.95)",
+      "summary": "Return Wald confidence intervals for fixed effects."
+    },
+    {
+      "name": "residual_standard_error",
+      "signature": "residual_standard_error()",
+      "summary": "Return the profiled residual standard deviation."
+    },
+    {
+      "name": "fitted_values",
+      "signature": "fitted_values()",
+      "summary": "Fitted (predicted) values from the training data."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "model = LinearRandomEffectModel(verbose=False)\nmodel.fit(data, y_var='outcome', x_vars=['x1', 'x2'], provider_var='provider', reml=True)\n\nmodel.coefficients_['beta']       # fixed effects\nmodel.coefficients_['alpha']      # BLUPs (random intercepts)\nmodel.random_effect_sd_           # {provider_var: sigma_u}\nmodel.sigma_                      # residual SD\nmodel.summary()\nmodel.test()                      # reference 0 (the random-effect mean); 'median', 'mean' or a number also work\nmodel.calculate_standardized_measures(stdz='indirect')\nmodel.plot_funnel()\nmodel.plot_provider_effects()",
+    "source": "README.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/linear/random_effect.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/linear/random_effect.py#L60"
+  }
+}

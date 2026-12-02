@@ -1,0 +1,26 @@
+{
+  "summary": "The logistic model with fixed provider effects on a Spark DataFrame, fitted by SerBIN: providers are kept whole in blocks, and each Newton step is assembled on the driver from the blocks' summaries.",
+  "description": "The defaults are pprof_py v0.7.0's. Providers below the `minRecords` cutoff are listed with their record counts and left out unless `screen` is false. Tests, the provider table and predictions are methods of the same object.",
+  "LogisticSpec": {
+    "outcome": "Outcome column: an event indicator per row, or the number of events out of `trials`.",
+    "features": "Covariate columns.",
+    "provider": "Provider column; each provider gets its own effect.",
+    "trials": "Binomial trials column; 1 per row when absent.",
+    "rowId": "Row identifier, so predictions can be joined back to the input.",
+    "cluster": "Cluster column, usually the patient."
+  },
+  "LogisticOptions": {
+    "tol": "Convergence tolerance of the Newton iteration.",
+    "maxIter": "Iteration limit.",
+    "bound": "Provider effects are kept within the median ± `bound` during the iterations.",
+    "backtrack": "Backtracking line search on each Newton step.",
+    "screen": "Leave out providers below `minRecords`; false fits every provider.",
+    "minRecords": "The screening cutoff in records, rows also when there are trials: pprof_py's `cutoff`.",
+    "confidenceLevel": "Level of the intervals.",
+    "correlationThreshold": "Pairs of features correlated beyond this on the fitted rows draw a warning.",
+    "maxProvidersOnDriver": "Most providers whose effects, variances and counts are held on the driver.",
+    "aliasTolerance": "Pivot tolerance for detecting aliased covariates in the Cholesky factor.",
+    "blocks": "How providers are packed into blocks.",
+    "newton": "\"serbin\", the default, or \"profile\", the profile-likelihood Newton, which reaches the same fit by other steps."
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "lang": "spark",
+  "package": "pprof_spark",
+  "version": "0.1.0-SNAPSHOT",
+  "symbol": "LinearRE",
+  "title": "LinearRE",
+  "model": "linear-re",
+  "summary": "The linear random-intercept model on a Spark DataFrame, by REML or maximum likelihood: a one-dimensional search over the variance parameter, with the providers summed on the driver or distributed.",
+  "description": [],
+  "signatures": [
+    "object LinearRE {\n  def fit(df: DataFrame, spec: LinearRESpec, options: LinearREOptions = LinearREOptions()): LinearREFit\n  def predict(df: DataFrame, fit: LinearREFit, useRe: Boolean = false, withOffset: Boolean = true): DataFrame\n  def fitted(df: DataFrame, fit: LinearREFit): DataFrame\n}"
+  ],
+  "paramGroups": [
+    {
+      "title": "spec: LinearRESpec",
+      "intro": "Column roles of the linear random-intercept model (docs/spec/linear/random-effect-estimation.md §5).",
+      "params": [
+        {
+          "name": "outcome",
+          "type": "String",
+          "default": null,
+          "description": "Outcome column."
+        },
+        {
+          "name": "features",
+          "type": "Seq[String]",
+          "default": null,
+          "description": "Covariate columns."
+        },
+        {
+          "name": "provider",
+          "type": "String",
+          "default": null,
+          "description": "Provider column; its effects are the random intercepts."
+        },
+        {
+          "name": "offset",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Offset column subtracted from the outcome's fitted value."
+        },
+        {
+          "name": "weights",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Case-weight column."
+        },
+        {
+          "name": "rowId",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Row identifier, so predictions can be joined back to the input."
+        }
+      ]
+    },
+    {
+      "title": "options: LinearREOptions",
+      "intro": "Column roles of the linear random-intercept model (docs/spec/linear/random-effect-estimation.md §5). */ final case class LinearRESpec( outcome: String, features: Seq[String], provider: String, offset: Option[String] = None, weights: Option[String] = None, rowId: Option[String] = None ) /** The criterion (REML by default), the intercept, θ's upper bound and the search's evaluation cap (§3, §6).",
+      "params": [
+        {
+          "name": "reml",
+          "type": "Boolean",
+          "default": "true",
+          "description": "true, the default, for REML; false for maximum likelihood."
+        },
+        {
+          "name": "includeIntercept",
+          "type": "Boolean",
+          "default": "true",
+          "description": "Fit an intercept."
+        },
+        {
+          "name": "thetaUpper",
+          "type": "Double",
+          "default": "Double.PositiveInfinity",
+          "description": "Upper bound on the search's variance parameter θ."
+        },
+        {
+          "name": "maxEvaluations",
+          "type": "Int",
+          "default": "200",
+          "description": "Cap on the search's evaluations; at least 20, the size of its starting grid."
+        },
+        {
+          "name": "blocks",
+          "type": "BlockOptions",
+          "default": "BlockOptions()",
+          "description": "How providers are packed into blocks."
+        }
+      ]
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from pprof_spark import LinearRandomEffect\n\nfit = LinearRandomEffect(\"length_of_stay\", [\"age\", \"comorbidity\"], \"facility\", weights=\"w\", row_id=\"id\").fit(df)\nfit.coefficients, fit.covariance, fit.sigma, fit.theta, fit.sigma_alpha, fit.criterion  # REML by default\nfit.deviance, fit.loglik, fit.aic, fit.bic, fit.search      # the fit statistics and the search's record\nfit.providers()                                  # records, weight, blup, its conditional variance and se (X-037)\nfit.get_random_effects(), fit.get_sigma(), fit.get_random_effect_sd(), fit.standard_errors()\nfit.predict(df), fit.predict(df, use_re=True)    # the fixed part; with the BLUPs (0 for providers not in the fit)\nfit.fitted_values(df)                            # xbeta, fitted and residual on the training rows\nfit.summary(), fit.fixed_effects_table(), fit.conf_int()   # the covariates (spec 4a-2 §2)\nfit.test(), fit.test(reference=\"median\")           # z tests on the BLUPs; reference 0 by default\nfit.confidence_intervals(option=\"alpha\")           # BLUP intervals, two-sided\nfit.confidence_intervals(df), fit.standardized_measures(df)  # SM intervals and measures: the training data\nfit.save(\"/fits/los-2026-10\"); LinearRandomEffectModel.load(spark, \"/fits/los-2026-10\")  # bit for bit",
+    "source": "docs/guide/python.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_spark",
+    "path": "engine/src/main/scala/pprof/spark/engine/linear/LinearRE.scala",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/linear/LinearRE.scala#L148"
+  }
+}

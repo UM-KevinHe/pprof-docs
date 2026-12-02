@@ -15,18 +15,18 @@ models:
     summary: One intercept per provider, estimated within providers.
     equation: 'y_{ij} = \gamma_i + Z_{ij}^\top\beta + \varepsilon_{ij}'
     glyph: lines
-    r: { status: available, api: fit_linear_fe() }
-    python: { status: available, api: LinearFixedEffectModel }
-    spark: { status: verified, api: LinearFE, lifecycle: experimental }
+    r: { status: available, api: fit_linear_fe(), ref: r/api/fit_linear_fe }
+    python: { status: available, api: LinearFixedEffectModel, ref: python/api/LinearFixedEffectModel }
+    spark: { status: verified, api: LinearFE, lifecycle: experimental, ref: spark/api/LinearFE }
   - id: linear-re
     group: continuous
     name: Linear random effects
     summary: Provider intercepts drawn from a normal distribution, with REML or ML.
     equation: '\gamma_i \sim N(0, \sigma^2)'
     glyph: shrink
-    r: { status: available, api: fit_linear_re() }
-    python: { status: verified, api: LinearRandomEffectModel, reference: lme4 }
-    spark: { status: in-progress, api: LinearRE }
+    r: { status: available, api: fit_linear_re(), ref: r/api/fit_mixed }
+    python: { status: verified, api: LinearRandomEffectModel, reference: lme4, ref: python/api/LinearRandomEffectModel }
+    spark: { status: in-progress, api: LinearRE, ref: spark/api/LinearRE }
   - id: linear-cre
     group: continuous
     name: Linear correlated random effects
@@ -42,8 +42,8 @@ models:
     summary: Selects risk factors; the provider effects stay unpenalized.
     equation: '\min\ \ell(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: path
-    r: { status: available, api: var_select() }
-    python: { status: verified, api: PenalizedLinear, reference: glmnet }
+    r: { status: available, api: var_select(), ref: r/api/var_select }
+    python: { status: verified, api: PenalizedLinear, reference: glmnet, ref: python/api/PenalizedLinear }
     spark: { status: none }
   - id: logistic-fe
     group: binary
@@ -52,18 +52,18 @@ models:
     lesson: probability-to-provider-effect
     equation: '\operatorname{logit} p_{ij} = \gamma_i + Z_{ij}^\top\beta'
     glyph: sig
-    r: { status: available, api: fit_logistic_fe() }
-    python: { status: verified, api: LogisticFixedEffectModel, reference: R pprof }
-    spark: { status: verified, api: LogisticFE, lifecycle: experimental }
+    r: { status: available, api: fit_logistic_fe(), ref: r/api/fit_logistic_fe }
+    python: { status: verified, api: LogisticFixedEffectModel, reference: R pprof, ref: python/api/LogisticFixedEffectModel }
+    spark: { status: verified, api: LogisticFE, lifecycle: experimental, ref: spark/api/LogisticFE }
   - id: logistic-re
     group: binary
     name: Logistic random effects
     summary: Random provider intercepts, by Laplace or adaptive quadrature.
     equation: '\gamma_i \sim N(0, \sigma^2)'
     glyph: sigshrink
-    r: { status: available, api: fit_logistic_re() }
-    python: { status: verified, api: LogisticRandomEffectModel, reference: lme4 }
-    spark: { status: in-progress, api: LogisticRE }
+    r: { status: available, api: fit_logistic_re(), ref: r/api/fit_mixed }
+    python: { status: verified, api: LogisticRandomEffectModel, reference: lme4, ref: python/api/LogisticRandomEffectModel }
+    spark: { status: in-progress, api: LogisticRE, ref: spark/api/LogisticRE }
   - id: logistic-cre
     group: binary
     name: Logistic correlated random effects
@@ -97,8 +97,8 @@ models:
     summary: Selects risk factors with the provider effects unpenalized.
     equation: '\min\ {-\ell}(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: path
-    r: { status: available, api: var_select() }
-    python: { status: verified, api: PenalizedLogistic, reference: glmnet }
+    r: { status: available, api: var_select(), ref: r/api/var_select }
+    python: { status: verified, api: PenalizedLogistic, reference: glmnet, ref: python/api/PenalizedLogistic }
     spark: { status: none }
   - id: provider-penalized-logistic
     group: binary
@@ -144,8 +144,8 @@ models:
     summary: Risk-factor selection for time to event, with cross-validation.
     equation: '\min\ {-\log L}(\beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: path
-    r: { status: available, api: var_select() }
-    python: { status: verified, api: PenalizedCoxPH, reference: glmnet }
+    r: { status: available, api: var_select(), ref: r/api/var_select }
+    python: { status: verified, api: PenalizedCoxPH, reference: glmnet, ref: python/api/PenalizedCoxPH }
     spark: { status: planned }
   - id: provider-penalized-cox
     group: survival

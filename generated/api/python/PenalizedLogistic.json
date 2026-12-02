@@ -1,0 +1,240 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "PenalizedLogistic",
+  "title": "PenalizedLogistic",
+  "model": "penalized-logistic",
+  "summary": "Elastic-net-penalized logistic regression.",
+  "description": [
+    "Fits the regularization path over a grid of lambda values using the proximal-Newton + cyclic coordinate descent algorithm. Matches ``glmnet(family=\"binomial\")`` in lambda sequence, standardization, and convergence conventions."
+  ],
+  "signatures": [
+    "class PenalizedLogistic(alpha=1.0, n_lambda=100, lambda_min_ratio=None, lambda_path=None, penalty_factor=None, standardize=True, fit_intercept=True, max_outer_iter=100, outer_tol=1e-09, max_inner_iter=1000, inner_tol=1e-10, use_active_set=False)",
+    "PenalizedLogistic.fit(X, y, sample_weight=None, offset=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "alpha",
+          "type": "float",
+          "default": "1.0",
+          "description": "Elastic net mixing (1 = lasso, 0 = ridge)."
+        },
+        {
+          "name": "n_lambda",
+          "type": "int",
+          "default": "100",
+          "description": "Number of lambda values on the auto-generated grid."
+        },
+        {
+          "name": "lambda_min_ratio",
+          "type": "float or None",
+          "default": "None",
+          "description": "Ratio of lambda_min to lambda_max.  Default: 1e-2 if n < p, else 1e-4."
+        },
+        {
+          "name": "lambda_path",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "User-supplied lambda sequence (overrides auto grid)."
+        },
+        {
+          "name": "penalty_factor",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "Per-variable penalty weights (rescaled to sum to p)."
+        },
+        {
+          "name": "standardize",
+          "type": "bool",
+          "default": "True",
+          "description": "Standardize columns by weighted population std."
+        },
+        {
+          "name": "fit_intercept",
+          "type": "bool",
+          "default": "True",
+          "description": "Whether to fit an unpenalized intercept."
+        },
+        {
+          "name": "max_outer_iter",
+          "type": "int",
+          "default": "100",
+          "description": "Maximum outer (Newton/IRLS) iterations per lambda."
+        },
+        {
+          "name": "outer_tol",
+          "type": "float",
+          "default": "1e-9",
+          "description": "Outer convergence tolerance."
+        },
+        {
+          "name": "max_inner_iter",
+          "type": "int",
+          "default": "1000",
+          "description": "Maximum inner (CD) iterations per outer step."
+        },
+        {
+          "name": "inner_tol",
+          "type": "float",
+          "default": "1e-10",
+          "description": "Inner convergence tolerance."
+        },
+        {
+          "name": "use_active_set",
+          "type": "bool",
+          "default": "False",
+          "description": "Use the active-set strategy to accelerate coordinate descent. When True, only variables with nonzero coefficients are updated in most inner iterations."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "ndarray or DataFrame, shape (n, p)",
+          "default": null,
+          "description": "Design matrix."
+        },
+        {
+          "name": "y",
+          "type": "ndarray, shape (n,)",
+          "default": null,
+          "description": "Binary outcome (0 or 1)."
+        },
+        {
+          "name": "sample_weight",
+          "type": "ndarray or None, shape (n,)",
+          "default": null,
+          "description": "Per-observation weights."
+        },
+        {
+          "name": "offset",
+          "type": "ndarray or None, shape (n,)",
+          "default": null,
+          "description": "Fixed offset."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "coef_path_",
+      "description": "Coefficient path."
+    },
+    {
+      "name": "intercept_path_",
+      "description": "Intercept path."
+    },
+    {
+      "name": "lambda_path_",
+      "description": "Lambda values used."
+    },
+    {
+      "name": "lambda_max_",
+      "description": "Computed lambda_max."
+    },
+    {
+      "name": "lambda_min_ratio_",
+      "description": "Lambda min ratio used."
+    },
+    {
+      "name": "deviance_path_",
+      "description": "Deviance (-2 * log-likelihood) at each lambda."
+    },
+    {
+      "name": "deviance_ratio_path_",
+      "description": "Fraction of null deviance explained."
+    },
+    {
+      "name": "null_deviance_",
+      "description": "Null model deviance."
+    },
+    {
+      "name": "log_likelihood_path_",
+      "description": "Log-likelihood at each lambda."
+    },
+    {
+      "name": "converged_path_",
+      "description": "Whether the outer loop converged at each lambda."
+    },
+    {
+      "name": "n_iter_path_",
+      "description": "Number of outer iterations used at each lambda."
+    },
+    {
+      "name": "n_nonzero_path_",
+      "description": "Number of nonzero coefficients at each lambda."
+    },
+    {
+      "name": "n_obs_",
+      "description": "Number of observations."
+    },
+    {
+      "name": "n_features_in_",
+      "description": "Number of features."
+    },
+    {
+      "name": "feature_names_in_",
+      "description": "Feature names."
+    },
+    {
+      "name": "column_scale_",
+      "description": "Column standard deviations used for standardization."
+    },
+    {
+      "name": "penalty_factor_",
+      "description": "Penalty factors used."
+    },
+    {
+      "name": "coef_",
+      "description": "Coefficients (only set when a single lambda is fitted)."
+    },
+    {
+      "name": "intercept_",
+      "description": "Intercept (only set when a single lambda is fitted)."
+    },
+    {
+      "name": "lambda_",
+      "description": "Lambda value (only set when a single lambda is fitted)."
+    }
+  ],
+  "methods": [
+    {
+      "name": "coef_at",
+      "signature": "coef_at(lambda_value)",
+      "summary": "Coefficients at an arbitrary lambda (linear interpolation in log-lambda)."
+    },
+    {
+      "name": "intercept_at",
+      "signature": "intercept_at(lambda_value)",
+      "summary": "Intercept at an arbitrary lambda."
+    },
+    {
+      "name": "predict_proba",
+      "signature": "predict_proba(X, lambda_value=None)",
+      "summary": "Predicted probabilities."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, lambda_value=None, threshold=0.5)",
+      "summary": "Binary predictions."
+    },
+    {
+      "name": "summary",
+      "signature": "summary(which=-1)",
+      "summary": "Summary DataFrame for one lambda index."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/logistic/penalized.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/penalized.py#L83"
+  }
+}

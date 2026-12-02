@@ -1,0 +1,148 @@
+{
+  "lang": "spark",
+  "package": "pprof_spark",
+  "version": "0.1.0-SNAPSHOT",
+  "symbol": "LogisticFE",
+  "title": "LogisticFE",
+  "model": "logistic-fe",
+  "summary": "The logistic model with fixed provider effects on a Spark DataFrame, fitted by SerBIN: providers are kept whole in blocks, and each Newton step is assembled on the driver from the blocks' summaries.",
+  "description": [
+    "The defaults are pprof_py v0.7.0's. Providers below the `minRecords` cutoff are listed with their record counts and left out unless `screen` is false. Tests, the provider table and predictions are methods of the same object."
+  ],
+  "signatures": [
+    "object LogisticFE {\n  def fit(df: DataFrame, spec: LogisticSpec, options: LogisticOptions = LogisticOptions()): LogisticFit\n  def providerTable(spark: SparkSession, fit: LogisticFit): DataFrame\n  def waldTests(fit: LogisticFit, nullValue: Double = 0.0, alternative: String = \"two_sided\", level: Double = 0.95, robust: Boolean = false): Vector[LogisticTest]\n  def covariateTests(df: DataFrame, fit: LogisticFit, method: String, covariates: Seq[String] = Seq.empty): Vector[LogisticTest]\n  def predict(df: DataFrame, fit: LogisticFit): DataFrame\n}"
+  ],
+  "paramGroups": [
+    {
+      "title": "spec: LogisticSpec",
+      "intro": "Column roles of the logistic fixed-effect model (Phase 2a specification §4): an outcome of events, optional binomial trials (1 per row without them), the features and the provider.",
+      "params": [
+        {
+          "name": "outcome",
+          "type": "String",
+          "default": null,
+          "description": "Outcome column: an event indicator per row, or the number of events out of `trials`."
+        },
+        {
+          "name": "features",
+          "type": "Seq[String]",
+          "default": null,
+          "description": "Covariate columns."
+        },
+        {
+          "name": "provider",
+          "type": "String",
+          "default": null,
+          "description": "Provider column; each provider gets its own effect."
+        },
+        {
+          "name": "trials",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Binomial trials column; 1 per row when absent."
+        },
+        {
+          "name": "rowId",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Row identifier, so predictions can be joined back to the input."
+        },
+        {
+          "name": "cluster",
+          "type": "Option[String]",
+          "default": "None",
+          "description": "Cluster column, usually the patient."
+        }
+      ]
+    },
+    {
+      "title": "options: LogisticOptions",
+      "intro": "Column roles of the logistic fixed-effect model (Phase 2a specification §4): an outcome of events, optional binomial trials (1 per row without them), the features and the provider. / final case class LogisticSpec( outcome: String, features: Seq[String], provider: String, trials: Option[String] = None, rowId: Option[String] = None, cluster: Option[String] = None ) /** Options of the fit (specification §5); the defaults are pprof_py v0.7.0's.",
+      "params": [
+        {
+          "name": "tol",
+          "type": "Double",
+          "default": "1e-8",
+          "description": "Convergence tolerance of the Newton iteration."
+        },
+        {
+          "name": "maxIter",
+          "type": "Int",
+          "default": "10000",
+          "description": "Iteration limit."
+        },
+        {
+          "name": "bound",
+          "type": "Double",
+          "default": "10.0",
+          "description": "Provider effects are kept within the median ± `bound` during the iterations."
+        },
+        {
+          "name": "backtrack",
+          "type": "Boolean",
+          "default": "true",
+          "description": "Backtracking line search on each Newton step."
+        },
+        {
+          "name": "screen",
+          "type": "Boolean",
+          "default": "true",
+          "description": "Leave out providers below `minRecords`; false fits every provider."
+        },
+        {
+          "name": "minRecords",
+          "type": "Long",
+          "default": "10L",
+          "description": "The screening cutoff in records, rows also when there are trials: pprof_py's `cutoff`."
+        },
+        {
+          "name": "confidenceLevel",
+          "type": "Double",
+          "default": "0.95",
+          "description": "Level of the intervals."
+        },
+        {
+          "name": "correlationThreshold",
+          "type": "Double",
+          "default": "0.9",
+          "description": "Pairs of features correlated beyond this on the fitted rows draw a warning."
+        },
+        {
+          "name": "maxProvidersOnDriver",
+          "type": "Int",
+          "default": "LogisticOptions.DefaultMaxProvidersOnDriver",
+          "description": "Most providers whose effects, variances and counts are held on the driver."
+        },
+        {
+          "name": "aliasTolerance",
+          "type": "Double",
+          "default": "Cholesky.DefaultTolerance",
+          "description": "Pivot tolerance for detecting aliased covariates in the Cholesky factor."
+        },
+        {
+          "name": "blocks",
+          "type": "BlockOptions",
+          "default": "BlockOptions()",
+          "description": "How providers are packed into blocks."
+        },
+        {
+          "name": "newton",
+          "type": "String",
+          "default": "LogisticOptions.SerbinMethod",
+          "description": "\"serbin\", the default, or \"profile\", the profile-likelihood Newton, which reaches the same fit by other steps."
+        }
+      ]
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from pprof_spark import LogisticFixedEffect, LogisticFixedEffectModel\n\nfit = LogisticFixedEffect(\"readmitted\", [\"age\", \"comorbidity\"], \"facility\", row_id=\"id\",\n                          cluster=\"patient\").fit(df)\nfit.coefficients, fit.covariance, fit.robust_covariance, fit.auc, fit.excluded\nfit.providers()                                    # effects, variances, flags per facility\nfit.wald_tests(null=0.0, alternative=\"two_sided\", robust=True)\nfit.covariate_tests(df, \"lr\")                      # or \"score\": refits on the training data\nfit.provider_tests(df, method=\"poibin_exact\", reference=\"median\")  # flags and limits per facility\nfit.standardized_measures(df)[\"indirect\"]          # O/E ratios and rates; also \"direct\"\nfit.test_standardized(df, \"direct_rate\")           # tests on a measure (logit scale by default)\nfit.predict(new_rows)                              # linear_predictor and probability\nfit.save(\"/path/fit\"); LogisticFixedEffectModel.load(spark, \"/path/fit\")",
+    "source": "docs/guide/python.md"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof_spark",
+    "path": "engine/src/main/scala/pprof/spark/engine/logistic/LogisticFE.scala",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "url": "https://github.com/UM-KevinHe/pprof_spark/blob/2c3cdcb6bd376007b795b0bf34877354020f686c/engine/src/main/scala/pprof/spark/engine/logistic/LogisticFE.scala#L42"
+  }
+}

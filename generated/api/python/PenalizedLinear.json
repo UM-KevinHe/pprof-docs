@@ -1,0 +1,154 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "PenalizedLinear",
+  "title": "PenalizedLinear",
+  "model": "penalized-linear",
+  "summary": "Elastic-net-penalized linear (Gaussian) regression.",
+  "description": [
+    "Matches ``glmnet(family=\"gaussian\")`` in lambda sequence, standardization, and convergence conventions."
+  ],
+  "signatures": [
+    "class PenalizedLinear(alpha=1.0, n_lambda=100, lambda_min_ratio=None, lambda_path=None, penalty_factor=None, standardize=True, fit_intercept=True, max_outer_iter=100, outer_tol=1e-09, max_inner_iter=1000, inner_tol=1e-10, use_active_set=False)",
+    "PenalizedLinear.fit(X, y, sample_weight=None, offset=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "alpha",
+          "type": "float",
+          "default": "1.0",
+          "description": "Elastic net mixing: 1.0 = lasso, 0.0 = ridge."
+        },
+        {
+          "name": "n_lambda",
+          "type": "int",
+          "default": "100",
+          "description": "Number of lambda values on the path."
+        },
+        {
+          "name": "lambda_min_ratio",
+          "type": "float or None",
+          "default": "None",
+          "description": "Ratio of smallest to largest lambda.  Default: 1e-2 if n < p, 1e-4 otherwise."
+        },
+        {
+          "name": "lambda_path",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "User-supplied lambda sequence (overrides n_lambda)."
+        },
+        {
+          "name": "penalty_factor",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "Per-feature penalty multipliers, shape (p,)."
+        },
+        {
+          "name": "standardize",
+          "type": "bool",
+          "default": "True",
+          "description": "Standardize features before fitting."
+        },
+        {
+          "name": "fit_intercept",
+          "type": "bool",
+          "default": "True",
+          "description": "Fit an intercept term."
+        },
+        {
+          "name": "max_outer_iter",
+          "type": "int",
+          "default": "100",
+          "description": "Maximum outer (Newton) iterations per lambda."
+        },
+        {
+          "name": "outer_tol",
+          "type": "float",
+          "default": "1e-9",
+          "description": "Outer convergence tolerance."
+        },
+        {
+          "name": "max_inner_iter",
+          "type": "int",
+          "default": "1000",
+          "description": "Maximum inner (CD) iterations per outer step."
+        },
+        {
+          "name": "inner_tol",
+          "type": "float",
+          "default": "1e-10",
+          "description": "Inner convergence tolerance."
+        },
+        {
+          "name": "use_active_set",
+          "type": "bool",
+          "default": "False",
+          "description": "Use the active-set strategy to accelerate coordinate descent."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "ndarray or DataFrame, shape (n_samples, n_features)",
+          "default": null,
+          "description": "Feature matrix."
+        },
+        {
+          "name": "y",
+          "type": "ndarray, shape (n_samples,)",
+          "default": null,
+          "description": "Continuous response."
+        },
+        {
+          "name": "sample_weight",
+          "type": "ndarray or None, shape (n_samples,)",
+          "default": null,
+          "description": "Observation weights. Default: equal weights."
+        },
+        {
+          "name": "offset",
+          "type": "ndarray or None, shape (n_samples,)",
+          "default": null,
+          "description": "Offset term added to the linear predictor."
+        }
+      ]
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "coef_at",
+      "signature": "coef_at(lambda_value)",
+      "summary": "Coefficients at an arbitrary lambda."
+    },
+    {
+      "name": "intercept_at",
+      "signature": "intercept_at(lambda_value)",
+      "summary": "Intercept at an arbitrary lambda (log-lambda interpolation)."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, lambda_value=None)",
+      "summary": "Predicted values."
+    },
+    {
+      "name": "summary",
+      "signature": "summary(which=-1)",
+      "summary": "Coefficient summary at a given path index."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/linear/penalized.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/linear/penalized.py#L57"
+  }
+}
