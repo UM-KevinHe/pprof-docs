@@ -120,7 +120,7 @@ export function EmpiricalNullBands() {
         <div className="readout"><span className="v">{found} of {T}</span><span className="k">Truly different flagged</span></div>
         <div className="readout"><span className="v">{others}</span><span className="k">Others flagged</span></div>
       </div>
-      <p className="en-say" aria-live="polite">{say}</p>
+      <p className="fig-say en-say" aria-live="polite">{say}</p>
     </div>
   );
 }

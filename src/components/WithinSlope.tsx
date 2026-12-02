@@ -87,7 +87,7 @@ export function WithinSlope() {
         <div className="readout"><span className="v">{fixed(s.within, 2)}</span><span className="k">Within slope</span></div>
         <div className="readout"><span className="v">0.50</span><span className="k">True slope</span></div>
       </div>
-      <p className="ws-say" aria-live="polite">{say}</p>
+      <p className="fig-say ws-say" aria-live="polite">{say}</p>
     </div>
   );
 }

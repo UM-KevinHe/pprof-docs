@@ -120,7 +120,7 @@ export function ReplayFacility() {
           <tr><th scope="row">Flagged by the exact test</th><td>{pct(st.exact)}</td><td>{pct(st.exactTheory)}</td></tr>
         </tbody>
       </table>
-      <p className="rf-say" aria-live="polite">
+      <p className="fig-say rf-say" aria-live="polite">
         Over {fixed(years, 1)} years the facility&rsquo;s patients are expected to have {fixed(st.meanE, 1)} deaths. The deaths vary less than a Poisson
         count&rsquo;s, a spread of {fixed(st.sdO, 2)} against {fixed(Math.sqrt(st.meanO), 2)}, because each patient dies at most once; deaths minus
         expected vary as a Poisson count does, {fixed(st.sdD, 2)} against {fixed(Math.sqrt(st.meanE), 2)}, and the tests flag the replays about as often

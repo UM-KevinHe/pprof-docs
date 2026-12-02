@@ -70,7 +70,7 @@ export function CaseMixSlopes() {
         <div className="readout"><span className="v">{fixed(at.random, 3)}</span><span className="k">Random effects</span></div>
         <div className="readout"><span className="v">{fixed(BETA, 3)}</span><span className="k">Fixed effects</span></div>
       </div>
-      <p className="cm-say" aria-live="polite">{say}</p>
+      <p className="fig-say cm-say" aria-live="polite">{say}</p>
     </div>
   );
 }

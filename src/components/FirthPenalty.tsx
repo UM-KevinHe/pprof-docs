@@ -100,7 +100,7 @@ export function FirthPenalty() {
         <div className="readout"><span className="v">{fixed(100 * m.risk, 1)}%</span><span className="k">Risk at Firth&rsquo;s estimate</span></div>
         <div className="readout"><span className="v">{two(logit((y + 0.5) / (n + 1)))}</span><span className="k">logit((y + ½)/(n + 1))</span></div>
       </div>
-      <p className="fp-say" aria-live="polite">{say}</p>
+      <p className="fig-say fp-say" aria-live="polite">{say}</p>
     </div>
   );
 }

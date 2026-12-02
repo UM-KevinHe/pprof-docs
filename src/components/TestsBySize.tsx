@@ -129,7 +129,7 @@ export function TestsBySize() {
       <div className="tbs-readouts">
         {TESTS.map((t) => <div key={t} className="readout"><span className="v">{pct(s.rate[t][d])}</span><span className="k">{NAMES[t]}</span></div>)}
       </div>
-      <p className="tbs-say" aria-live="polite">{say}</p>
+      <p className="fig-say tbs-say" aria-live="polite">{say}</p>
     </div>
   );
 }

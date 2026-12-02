@@ -76,7 +76,7 @@ export function SmrFunnel() {
         <div className="readout above"><span className="v">{ABOVE}</span><span className="k">Flagged above</span></div>
         <div className="readout below"><span className="v">{BELOW}</span><span className="k">Flagged below</span></div>
       </div>
-      <p className="sf-say" aria-live="polite">
+      <p className="fig-say sf-say" aria-live="polite">
         At {fixed(em, 1)} expected deaths, the mid-p test flags a facility with {up} or more deaths, an SMR of {fixed(up / em, 2)} or more,
         {down === null ? ' and cannot flag one below the reference at all.' : ` or with ${down} or fewer, an SMR of ${fixed(down / em, 2)} or less.`}
       </p>

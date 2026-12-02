@@ -94,7 +94,7 @@ export function ShrinkagePlot() {
         <div className="readout"><span className="v">{pts(errRe)}</span><span className="k">Error, random effects</span></div>
         <div className="readout"><span className="v">{fixed(SIGMA_HAT, 2)}</span><span className="k">Fitted σ</span></div>
       </div>
-      <p className="sh-say" aria-live="polite">
+      <p className="fig-say sh-say" aria-live="polite">
         At σ = {fixed(sigma, 2)}, a facility of {PATIENTS[0]} patients keeps {Math.round(100 * kept(PATIENTS[0], sigma))}% of its own difference from the middle,
         and one of {PATIENTS[PATIENTS.length - 1]} keeps {Math.round(100 * kept(PATIENTS[PATIENTS.length - 1], sigma))}%. Against the true rates,
         random effects are off by {pts(errRe)} percentage points (root mean square) and each facility on its own by {pts(ERR_OWN)}.

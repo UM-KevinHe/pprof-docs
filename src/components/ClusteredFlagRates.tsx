@@ -85,7 +85,7 @@ export function ClusteredFlagRates() {
         <Histogram z={sim.naive} rate={sim.naiveRate} title="Naive score test" />
         <Histogram z={sim.robust} rate={sim.robustRate} title="Patient-clustered score test" />
       </div>
-      <p className="cf-say" aria-live="polite">
+      <p className="fig-say cf-say" aria-live="polite">
         Every provider here is no different from the reference, so a test at the 95% level should flag 5% of them.
         {effect > 1.0001
           ? ` The naive variance is too small by the design effect 1 + (${records} \u2212 1) \u00d7 ${fixed(rho, 2)} = ${fixed(effect, 2)}, and the naive test flags ${(100 * sim.naiveRate).toFixed(1)}%. Summing each patient's records first brings it to ${(100 * sim.robustRate).toFixed(1)}%${patients < 15 ? ', though with this few patients the sandwich itself is noisy' : ''}.`

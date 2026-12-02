@@ -65,7 +65,7 @@ export function FlagRateByExpected() {
         <div className="readout"><span className="v">{pct(at.midp)}</span><span className="k">Mid-p test flags</span></div>
         <div className="readout"><span className="v">{pct(at.exact)}</span><span className="k">Exact test flags</span></div>
       </div>
-      <p className="fr-say" aria-live="polite">
+      <p className="fig-say fr-say" aria-live="polite">
         At {fmtE(e)} expected events, a provider at the national rate is flagged {pct(at.exact)} of the time by the exact test
         and {pct(at.midp)} by the mid-p test, against a nominal 5%. Above the reference, the exact test flags {above(at.exactUp)} and
         the mid-p test {above(at.midpUp)}; below it, the exact test flags {below(at.exactDown)} and the mid-p test {below(at.midpDown)}.

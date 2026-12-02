@@ -94,7 +94,7 @@ export function CoordinatePath() {
         <div className="readout"><span className="v">{fixed(run.b[0], 3)}</span><span className="k">β₁</span></div>
         <div className="readout"><span className="v">{fixed(run.b[1], 3)}</span><span className="k">β₂</span></div>
       </div>
-      <p className="cdp-say" aria-live="polite">
+      <p className="fig-say cdp-say" aria-live="polite">
         Each step moves one coefficient to its best value with the other held fixed, soft-thresholded by λ: a coefficient whose partial correlation with the residual is below λ stays at exactly zero.
         At correlation {fixed(rho, 2)} the steps from zero take {run.sweeps} {run.sweeps === 1 ? 'sweep' : 'sweeps'} to settle{zeros ? `, with ${zeros === 2 ? 'both coefficients' : 'one coefficient'} at zero` : ''};
         started from the solution at the previous λ, as the path is computed, a sweep or two is usually enough.

@@ -47,7 +47,7 @@ export function ArrowheadCost({ m: initial = 7000, id = 'm' }: { m?: number; id?
         <p className="small" style={{ margin: '-6px 0 0' }}>Providers, with <i>p</i> = 8 risk factors and 150 records per provider.</p>
         <div className="cost-row"><span className="k">Dense information matrix</span><span className="v">{bytes(dense)}</span><span className="bar"><i style={{ width: bar(dense) }} /></span></div>
         <div className="cost-row serbin"><span className="k">What SerBIN keeps</span><span className="v">{bytes(kept)}</span><span className="bar"><i style={{ width: bar(kept) }} /></span></div>
-        <p className="cost-ratio">
+        <p className="fig-say cost-ratio">
           {ratio < 1.5
             ? 'With so few providers the two cost about the same. Drag m to the right: the dense cost grows with the cube of m, SerBIN\u2019s only linearly.'
             : `One dense Newton step needs about ${sci(denseWork)} multiplications; SerBIN needs ${sci(serbinWork)}, ${ratio > 1e5 ? sci(ratio) : grouped(ratio)} times fewer, for the same exact step.`}

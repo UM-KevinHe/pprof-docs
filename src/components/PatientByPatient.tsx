@@ -131,7 +131,7 @@ export function PatientByPatient() {
         <div className="readout"><span className="v">{pct1(cur[0])}</span><span className="k">Chance of none</span></div>
         <div className="readout"><span className="v">{pct1(tail)}</span><span className="k">Chance of {AT_LEAST} or more</span></div>
       </div>
-      <p className="pbp-say" aria-live="polite">{say}</p>
+      <p className="fig-say pbp-say" aria-live="polite">{say}</p>
     </div>
   );
 }

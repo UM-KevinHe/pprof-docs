@@ -152,7 +152,7 @@ export function HiddenVariationFunnel({ calibrate = false }: { calibrate?: boole
         <div className="readout"><span className="v">{found} of {DIFFERENT}</span><span className="k">Truly different flagged</span></div>
         <div className="readout"><span className="v">{others} of {FACILITIES - DIFFERENT}</span><span className="k">Ordinary flagged</span></div>
       </div>
-      <p className="hv-say" aria-live="polite">{say}</p>
+      <p className="fig-say hv-say" aria-live="polite">{say}</p>
     </div>
   );
 }

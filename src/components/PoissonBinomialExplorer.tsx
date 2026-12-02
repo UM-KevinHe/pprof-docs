@@ -102,7 +102,7 @@ export function PoissonBinomialExplorer() {
         <div className="readout"><span className="v">{fmt(approx)}</span><span className="k">Normal approximation</span></div>
         <div className={`readout ${zExact > 1.959964 ? 'above' : zExact < -1.959964 ? 'below' : ''}`}><span className="v">{zExact > 0 ? '+' : ''}{zExact.toFixed(2)}</span><span className="k">z, exact</span></div>
       </div>
-      <p className="pbx-say" aria-live="polite">
+      <p className="fig-say pbx-say" aria-live="polite">
         {flag} at the 95% level. The normal approximation {ratio >= 1 ? 'overstates' : 'understates'} this tail by a factor of {(ratio >= 1 ? ratio : 1 / ratio).toFixed(Math.max(ratio, 1 / ratio) < 10 ? 2 : 0)}
         {flagNormal !== (Math.abs(zExact) > 1.959964) ? ', enough to decide the flag differently.' : '.'}
       </p>

@@ -107,7 +107,7 @@ export function HazardCurves() {
           <tr className="ratio"><th scope="row">Ratio</th><td>{hrText}</td><td>{hrText}</td><td>{fixed(dead1 / dead0, 2)}</td></tr>
         </tbody>
       </table>
-      <p className="hc-say" aria-live="polite">
+      <p className="fig-say hc-say" aria-live="polite">
         {same
           ? 'At a hazard ratio of 1 the risk factor makes no difference: the two hazards, and the two survival curves, are the same.'
           : `At ${years(t)} the risk factor multiplies the hazard by ${hrText}, as it does at every moment, and so the cumulative hazard too. The share who have died is multiplied by ${fixed(dead1 / dead0, 2)}: ${pct(dead1)} of patients with the risk factor, against ${pct(dead0)} of typical patients.`}

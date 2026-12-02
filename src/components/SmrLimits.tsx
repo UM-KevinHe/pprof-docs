@@ -119,7 +119,7 @@ export function SmrLimits() {
         <div className={`readout${flagMid ? (o > e ? ' above' : ' below') : ''}`}><span className="v">{fixed(lim.midLo, 2)}–{fixed(lim.midHi, 2)}</span><span className="k">Mid-p limits</span></div>
         <div className={`readout${flagEx ? (o > e ? ' above' : ' below') : ''}`}><span className="v">{fixed(lim.exactLo, 2)}–{fixed(lim.exactHi, 2)}</span><span className="k">Exact limits</span></div>
       </div>
-      <p className="sl-say" aria-live="polite">
+      <p className="fig-say sl-say" aria-live="polite">
         At θ = {fixed(theta, 2)}, the mid-p test gives p = {pText(pm)} and the exact test p = {pText(pe)}.{' '}
         {o} deaths where {fixed(e, 1)} were expected: the mid-p limits {flagMid ? 'exclude' : 'include'} 1, so the mid-p test {flagMid ? `flags the facility ${o > e ? 'above' : 'below'} the reference` : 'does not flag it'};
         the exact limits {flagEx ? 'exclude' : 'include'} 1, so the exact test {flagEx ? `flags it ${o > e ? 'above' : 'below'}` : 'does not'}.

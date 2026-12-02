@@ -63,7 +63,7 @@ export function BlockAscentPath() {
           <p className="legend-line"><span className="sw newton" /> Exact Newton: both at once</p>
         </div>
       </div>
-      <p className="ban-say" aria-live="polite">
+      <p className="fig-say ban-say" aria-live="polite">
         {centred === 'centred'
           ? 'Centred, the covariate no longer shares the provider effect\u2019s role as an intercept, the blocks decouple, and one sweep reaches the optimum of this quadratic.'
           : `A covariate ${fixed(shift, 1)} standard deviations from zero couples the blocks at ${fixed(rho, 3)}: each sweep shrinks the error only by a factor of ${fixed(rho * rho, 3)}, so block ascent needs about ${grouped(sweeps)} sweeps where one exact Newton step suffices.`}

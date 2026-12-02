@@ -114,7 +114,7 @@ export function ProviderTestTrinity() {
           </div>
         ))}
       </div>
-      <p className="tr-say" aria-live="polite">
+      <p className="fig-say tr-say" aria-live="polite">
         {view === 'score' && `The score test asks how steeply the likelihood climbs at the reference, ${fixed(U, 2)} events per unit of effect, measured against its curvature there: z = (${o} \u2212 ${E.toFixed(2)}) \u00f7 \u221a${V.toFixed(2)}. It needs no estimate at all.`}
         {view === 'wald' && (gHat === null
           ? `With ${o === 0 ? 'no events' : 'every patient having the event'}, the likelihood keeps rising and there is no estimate to stand on: the Wald test is undefined, and pprof's bound would only make one up.`

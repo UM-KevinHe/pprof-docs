@@ -70,7 +70,7 @@ export function OnePassDigits() {
         <div className="readout"><span className="v">{fixed(dOne, 0)}</span><span className="k">Digits, one pass</span></div>
         <div className="readout"><span className="v">{fixed(dTwo, 0)}</span><span className="k">Digits, two passes</span></div>
       </div>
-      <p className="op-say" aria-live="polite">
+      <p className="fig-say op-say" aria-live="polite">
         For 100 values near {power(k)} with a spread of 1, the within sum of squares is {show(now.reference)}. Two passes give {show(now.twoPass)};
         one pass gives {show(now.onePass)}{k >= 1
           ? `, subtracting two numbers near ${power(2 * k + 2)} that agree in their first ${Math.round(2 * k)} digits.`

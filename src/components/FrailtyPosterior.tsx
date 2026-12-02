@@ -69,7 +69,7 @@ export function FrailtyPosterior() {
         <div className={`readout ${side}`}><span className="v">{fixed(mean, 2)}</span><span className="k">Posterior mean frailty</span></div>
         <div className="readout"><span className="v">{fixed(weight, 2)}</span><span className="k">Weight on O/E</span></div>
       </div>
-      <p className="fr2-say" aria-live="polite">
+      <p className="fig-say fr2-say" aria-live="polite">
         With {events} events against {fixed(expected, 1)} expected, the ratio is {fixed(ratio, 2)}. The posterior mean,
         (1/θ + D)/(1/θ + Λ) = {fixed(mean, 2)}, puts weight Λ/(Λ + 1/θ) = {fixed(weight, 2)} on that ratio and the rest on 1,
         the frailties&rsquo; mean{events === 0 ? '; with no events at all it still stays above 0.' : '.'}

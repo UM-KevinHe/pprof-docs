@@ -86,7 +86,7 @@ export function LaplaceIntegrand() {
         <div className="readout"><span className="v">{fmtErr(errLaplace)}</span><span className="k">Laplace error</span></div>
         <div className="readout"><span className="v">{fmtErr(errRule)}</span><span className="k">Error with {nodes} {nodes === '1' ? 'node' : 'nodes'}</span></div>
       </div>
-      <p className="lp-say" aria-live="polite">{say}</p>
+      <p className="fig-say lp-say" aria-live="polite">{say}</p>
     </div>
   );
 }

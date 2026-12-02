@@ -122,7 +122,7 @@ export function NewtonHalvingView({ rows, fixture }: { rows: CoxRow[]; fixture: 
           </table>
         </div>
       </div>
-      <p className="newton-say" aria-live="polite">
+      <p className="fig-say newton-say" aria-live="polite">
         {run.outcome === 'converged'
           ? `From ${fixed(start, 2)}, Newton's method reaches β̂ = ${fixed(last.b, 10)} in ${last.k} iterations${totalHalvings ? `, after halving ${totalHalvings} time${totalHalvings > 1 ? 's' : ''} where a full step would have gone downhill` : ' without halving a step'}.`
           : run.outcome === 'failed'

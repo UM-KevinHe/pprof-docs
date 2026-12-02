@@ -158,7 +158,7 @@ export function SharedDeaths() {
           <tr className="all"><th scope="row">All three</th><td>{allO}</td><td>{fixed(allE, 2)}</td><td>{allE > 0 ? fixed(allO / allE, 2) : '–'}</td></tr>
         </tbody>
       </table>
-      <p className="sd-say" aria-live="polite">{say}</p>
+      <p className="fig-say sd-say" aria-live="polite">{say}</p>
     </div>
   );
 }

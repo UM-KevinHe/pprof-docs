@@ -86,7 +86,7 @@ export function RiskSetSweep() {
           </div>
         </div>
       </div>
-      <p className="sweep-say" aria-live="polite">
+      <p className="fig-say sweep-say" aria-live="polite">
         {k === 0 ? 'The sweep starts at the latest exit time and moves to the earliest. Press Step or Play.'
           : st.events.length ? `At month ${st.t}, ${st.events.map((d) => d.id).join(' and ')} had the event: its share of the risk set is ${r(st.events[0]).toFixed(2)} ÷ ${st.s0.toFixed(2)}, read from the running sum without revisiting anyone.`
           : `At month ${st.t} nobody had the event; the rows leaving here simply join the running sum.`}

@@ -99,7 +99,7 @@ export function FollowUpTime() {
         <div className="readout"><span className="v">{fixed(now.years, 1)}</span><span className="k">Patient-years followed</span></div>
         <div className="readout"><span className="v">{fixed(now.rate, 2)}</span><span className="k">Deaths per patient-year</span></div>
       </div>
-      <p className="fu-say" aria-live="polite">
+      <p className="fig-say fu-say" aria-live="polite">
         {p === 0
           ? `No one leaves alive: ${now.deaths} of the ${N} patients die while followed, ${pct(now.share)}, over ${fixed(now.years, 1)} patient-years, ${fixed(now.rate, 2)} deaths per patient-year.`
           : `With ${p}% leaving alive each year, ${now.deaths} of the ${N} patients die while followed, ${pct(now.share)}, against ${pct(NONE.share)} if no one left. They are followed for ${fixed(now.years, 1)} patient-years, so the rate is ${fixed(now.rate, 2)} deaths per patient-year, against ${fixed(NONE.rate, 2)} if no one left.`}

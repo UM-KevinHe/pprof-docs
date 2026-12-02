@@ -118,7 +118,7 @@ export function RobustNullFit() {
           <tr key={l} className={l === method ? 'sel' : undefined}><th scope="row">{NAMES[l]}</th><td>{fixed(fits[l].location, 2)}</td><td>{fixed(fits[l].scale, 2)}</td><td>{all[l].found} of {worse}</td><td>{all[l].others} of {N - worse}</td></tr>
         ))}</tbody>
       </table></div>
-      <p className="nf-say" aria-live="polite">{say}</p>
+      <p className="fig-say nf-say" aria-live="polite">{say}</p>
     </div>
   );
 }

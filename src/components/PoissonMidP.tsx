@@ -103,7 +103,7 @@ export function PoissonMidP() {
         <div className={`readout ${tone(mid.flag)}`}><span className="v">{fmtP(mid.p)}</span><span className="k">Mid-p p</span></div>
         <div className={`readout ${tone(mid.flag)}`}><span className="v">{mid.z > 0 ? '+' : ''}{fixed(mid.z, 2)}</span><span className="k">Mid-p z</span></div>
       </div>
-      <p className="pm-say" aria-live="polite">{say}</p>
+      <p className="fig-say pm-say" aria-live="polite">{say}</p>
     </div>
   );
 }
