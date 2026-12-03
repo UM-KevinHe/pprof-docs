@@ -13,15 +13,19 @@ models:
     group: continuous
     name: Linear fixed effects
     summary: One intercept per provider, estimated within providers.
+    page: true
+    lede: A model for continuous outcomes, such as a lab value or a cost. Each provider gets its own intercept, and the risk factors act the same way at every provider. The fit has a closed form, with no iteration, and gives each provider's effect, its test and its standardized difference. Random and correlated random effects have sections of their own.
     equation: 'y_{ij} = \gamma_i + Z_{ij}^\top\beta + \varepsilon_{ij}'
     glyph: lines
     r: { status: available, api: fit_linear_fe(), ref: r/api/fit_linear_fe }
-    python: { status: available, api: LinearFixedEffectModel, ref: python/api/LinearFixedEffectModel }
+    python: { status: verified, api: LinearFixedEffectModel, reference: R's lm, ref: python/api/LinearFixedEffectModel }
     spark: { status: verified, api: LinearFE, lifecycle: experimental, ref: spark/api/LinearFE }
   - id: linear-re
     group: continuous
     name: Linear random effects
     summary: Provider intercepts drawn from a normal distribution, with REML or ML.
+    see: /models/linear-fe/#random
+    lesson: fixed-or-random-effects
     equation: '\gamma_i \sim N(0, \sigma^2)'
     glyph: shrink
     r: { status: available, api: fit_linear_re(), ref: r/api/fit_mixed }
@@ -31,6 +35,8 @@ models:
     group: continuous
     name: Linear correlated random effects
     summary: Random provider effects allowed to correlate with the case mix.
+    see: /models/linear-fe/#correlated
+    lesson: fixed-or-random-effects
     equation: '\gamma_i = \alpha + \bar Z_i^\top\delta + u_i'
     glyph: corr
     r: { status: available, api: fit_linear_cre(), ref: r/api/fit_mixed }

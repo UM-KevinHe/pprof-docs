@@ -709,3 +709,29 @@
 .bw-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .bw-say { min-height: 4.5em; }
 @media (max-width: 760px) { .bw-controls { grid-template-columns: minmax(0, 1fr); } }
+
+/* Model page: linear fixed effects */
+.pi-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin-bottom: 6px; }
+.pi-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.pi-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2px solid var(--ink); }
+.pi-legend .sw.mid { border-top: 1.6px dashed var(--ink-3); }
+.pi-legend .sw.pred { border-top: 2.4px solid var(--steel); }
+.pi-legend .sw.pred.above { border-top-color: var(--copper); }
+.pi-legend .sw.pred.below { border-top-color: var(--petrol); }
+.pi-legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); opacity: 0.6; vertical-align: middle; margin-right: 7px; }
+.pi .chart { user-select: none; }
+.pi .pi-band { fill: var(--ink); opacity: 0.08; }
+.pi .pi-mid { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.pi .pi-own { fill: none; stroke: var(--ink); stroke-width: 2; }
+.pi .pi-pred { fill: none; stroke: var(--steel); stroke-width: 2.4; }
+.pi .pi-pred.above { stroke: var(--copper); }
+.pi .pi-pred.below { stroke: var(--petrol); }
+.pi .pi-pt { fill: var(--ink-2); opacity: 0.55; }
+.pi-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.pi-say { min-height: 4.5em; }
+@media (max-width: 760px) { .pi-controls { grid-template-columns: minmax(0, 1fr); } }
+/* on a phone each label takes its own row, so that both tracks have the full width */
+@media (max-width: 560px) {
+  .pi-controls .slider { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .pi-controls .slider label { grid-column: 1 / -1; }
+}

@@ -101,7 +101,10 @@ button { font: inherit; color: inherit; }
 math { font-family: var(--f-math); font-size: 1.06em; }
 /* MathML Core ignores mtable's columnalign and columnspacing, which KaTeX sets for aligned and cases: restate them. */
 math mtable[columnalign^="right left"] > mtr > mtd { padding-left: 0; padding-right: 0; }
-math mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) { text-align: right; }
+/* Chromium sets a cell's content at the cell's inline start whatever text-align says, so the right-aligned cells
+   run right to left, which puts the content at the right, and their content runs left to right again. */
+math mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) { text-align: right; direction: rtl; }
+math mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) > * { direction: ltr; }
 math mtable[columnalign^="right left"] > mtr > mtd:nth-child(even) { text-align: left; }
 math mtable[columnalign^="left left"] > mtr > mtd { text-align: left; }
 math[display="block"] { font-size: 1.12em; }

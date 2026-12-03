@@ -2,7 +2,7 @@ import { generated } from '@/lib/data';
 import { PrecisionPlot } from './PrecisionPlot';
 
 type Q = { name: string; relDiff: number | null };
-type Case = { id: string; ties?: string; fit: string; quantities: Q[] };
+type Case = { id: string; ties?: string; fit: string; criterion?: string; quantities: Q[] };
 type Parity = { cases: Case[] };
 
 const worst = (c: Case | undefined, name: string) => {
@@ -10,13 +10,16 @@ const worst = (c: Case | undefined, name: string) => {
   return v.length ? Math.max(...v) : null;
 };
 
-/** Each model page's rows: a label and the largest relative difference of one quantity in one fixture case. */
+/**
+ * Each model page's rows: a label and the largest relative difference of one quantity in one fixture case, read from
+ * one parity file or more (`files`, passed to `rows` in order).
+ */
 const MODELS = {
   cox: {
-    file: 'parity/cox.json',
+    files: ['parity/cox.json'],
     label: 'Relative differences between pprof_py and R, on a log scale',
     band: { from: 1e-8, to: 1e-14, label: 'Reported range, all survival features' },
-    rows: (p: Parity) => {
+    rows: ([p]: Parity[]) => {
       const at = (ties: string) => p.cases.find((x) => x.ties === ties);
       return [
         ['Coefficients, Breslow ties', worst(at('breslow'), 'coefficient')],
@@ -27,10 +30,10 @@ const MODELS = {
     },
   },
   'logistic-fe': {
-    file: 'parity/logistic-fe.json',
+    files: ['parity/logistic-fe.json'],
     label: "Relative differences between pprof_py and R's glm, on a log scale",
     band: null,
-    rows: (p: Parity) => {
+    rows: ([p]: Parity[]) => {
       const at = (id: string) => p.cases.find((x) => x.id === id && x.fit === 'default');
       return [
         ['Coefficients, base case', worst(at('lfe-base'), 'coefficient')],
@@ -43,10 +46,10 @@ const MODELS = {
     },
   },
   'logistic-re': {
-    file: 'parity/logistic-re.json',
+    files: ['parity/logistic-re.json'],
     label: "Relative differences between pprof_py and lme4's glmer, on a log scale",
     band: null,
-    rows: (p: Parity) => {
+    rows: ([p]: Parity[]) => {
       const at = (id: string, fit: string) => p.cases.find((x) => x.id === id && x.fit === fit);
       const base = at('lgre-base', 'tight');
       return [
@@ -61,12 +64,32 @@ const MODELS = {
       ] as [string, number | null][];
     },
   },
+  linear: {
+    files: ['parity/linear-fe.json', 'parity/linear-re.json'],
+    label: "Relative differences between pprof_py and R's lm and lme4's lmer, on a log scale",
+    band: null,
+    rows: ([fe, re]: Parity[]) => {
+      const at = (id: string) => fe.cases.find((x) => x.id === id);
+      const reml = (id: string, fit: string) => re.cases.find((x) => x.id === id && x.criterion === 'reml' && x.fit === fit);
+      return [
+        ['Coefficients, base case', worst(at('lin-base'), 'coefficient')],
+        ['Provider effects, base case', worst(at('lin-base'), 'provider effect')],
+        ['Their variances, base case', worst(at('lin-base'), 'variance of a provider effect')],
+        ['Coefficients, shifted features', worst(at('lin-shifted'), 'coefficient')],
+        ['Provider effects, 2,000 providers', worst(at('lin-many'), 'provider effect')],
+        ['Random: σα, base case', worst(reml('lre-base', 'tight'), 'provider standard deviation σα')],
+        ['Random: coefficients', worst(reml('lre-base', 'tight'), 'coefficient')],
+        ['Random: predicted effects', worst(reml('lre-base', 'tight'), 'predicted effect')],
+        ['Random: σα, at defaults', worst(reml('lre-base', 'default'), 'provider standard deviation σα')],
+      ] as [string, number | null][];
+    },
+  },
 };
 
 /** The precision dot plot, with rows computed from a model's generated parity file. */
 export function PrecisionFromFixtures({ model = 'cox' }: { model?: keyof typeof MODELS }) {
   const m = MODELS[model];
-  const rows = m.rows(generated<Parity>(m.file))
+  const rows = m.rows(m.files.map((f) => generated<Parity>(f)))
     .filter((r): r is [string, number] => typeof r[1] === 'number')
     .map(([label, v]) => ({ label, value: v }));
   return <PrecisionPlot rows={rows} band={m.band} label={m.label} />;

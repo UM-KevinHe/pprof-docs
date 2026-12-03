@@ -1,0 +1,3037 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures/linear-re"
+  },
+  "references": {
+    "r": "R 4.3.3, lme4 1.1.35.1",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "id": "lre-base",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.44524110137425205,
+          "python": 0.44524110889387564,
+          "relDiff": 1.688888013091974e-8,
+          "absDiff": 7.519623590468427e-9
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.027611741485812,
+          "python": 1.0276117412199153,
+          "relDiff": 2.587520435066543e-10,
+          "absDiff": 2.658966380408856e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 1.0755544814638989,
+          "python": 1.075554482104821,
+          "relDiff": 5.958993386608875e-10,
+          "absDiff": 6.409222041980911e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.824476953368288,
+          "python": 0.8244769533723909,
+          "relDiff": 4.976415887724607e-12,
+          "absDiff": 4.1029402098047285e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47370246596196486,
+          "python": -0.4737024660058354,
+          "relDiff": 9.261196949888118e-11,
+          "absDiff": 4.387051832921429e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.29928258529895196,
+          "python": 0.29928258526066986,
+          "relDiff": 1.279128876617438e-10,
+          "absDiff": 3.8282099712461104e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5448743159610636,
+          "python": 0.5448743252974567,
+          "of": 40,
+          "scale": 1.0484768869692422,
+          "relDiff": 8.904719998229618e-9,
+          "absDiff": 9.336393103076546e-9
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3120.2834511141277,
+          "python": -3120.283451114131,
+          "relDiff": 1.0201738098725117e-15,
+          "absDiff": 3.183231456205249e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-base",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.44524109094329994,
+          "python": 0.4452410909432028,
+          "relDiff": 2.1818407292302732e-13,
+          "absDiff": 9.71445146547012e-14
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0276117418546569,
+          "python": 1.0276117418546595,
+          "relDiff": 2.5929396780649494e-15,
+          "absDiff": 2.6645352591003757e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 1.0755544805748536,
+          "python": 1.0755544805748363,
+          "relDiff": 1.610283764974478e-14,
+          "absDiff": 1.7319479184152442e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244769533625967,
+          "python": 0.8244769533625965,
+          "relDiff": 2.6931572073595406e-16,
+          "absDiff": 2.220446049250313e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47370246590110937,
+          "python": -0.4737024659011087,
+          "relDiff": 1.4062283030507946e-15,
+          "absDiff": 6.661338147750939e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.2992825853520554,
+          "python": 0.299282585352055,
+          "relDiff": 1.2983650824912128e-15,
+          "absDiff": 3.885780586188048e-16
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5448743030099437,
+          "python": 0.5448743030098283,
+          "of": 40,
+          "scale": 1.0484768821027433,
+          "relDiff": 1.1001880368331295e-13,
+          "absDiff": 1.1535217225855376e-13
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3120.2834511141327,
+          "python": -3120.2834511141314,
+          "relDiff": 4.372173470882186e-16,
+          "absDiff": 1.3642420526593924e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-base",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4382506162372227,
+          "python": 0.4382506016093535,
+          "relDiff": 3.3377863503789014e-8,
+          "absDiff": 1.462786924921744e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0268798321133146,
+          "python": 1.0268798326497481,
+          "relDiff": 5.223917613919014e-10,
+          "absDiff": 5.364335642354945e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 1.0749912235143593,
+          "python": 1.0749912222545386,
+          "relDiff": 1.1719357931997665e-9,
+          "absDiff": 1.259820692212088e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244733126055612,
+          "python": 0.8244733125973367,
+          "relDiff": 9.975498346248938e-12,
+          "absDiff": 8.22453216642316e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47366358714951207,
+          "python": -0.4736635870618187,
+          "relDiff": 1.851384716044058e-10,
+          "absDiff": 8.769335257952093e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.29931623900913207,
+          "python": 0.2993162390844246,
+          "relDiff": 2.51548496739662e-10,
+          "absDiff": 7.529254997251655e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5366458198616209,
+          "python": 0.5366458014045816,
+          "of": 40,
+          "scale": 1.0453547919775283,
+          "relDiff": 1.7656243958471958e-8,
+          "absDiff": 1.8457039230312944e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3110.754483160275,
+          "python": -3110.7544831602745,
+          "relDiff": 1.4618554866614788e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-base",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.43825061513682523,
+          "python": 0.43825061513969216,
+          "relDiff": 6.541756742530673e-12,
+          "absDiff": 2.8669289164895417e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.026879832153668,
+          "python": 1.0268798321535624,
+          "relDiff": 1.029265826777854e-13,
+          "absDiff": 1.056932319443149e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 1.0749912234196053,
+          "python": 1.074991223419853,
+          "relDiff": 2.3051516486624334e-13,
+          "absDiff": 2.4780177909633494e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244733126049426,
+          "python": 0.8244733126049443,
+          "relDiff": 2.019876824970928e-15,
+          "absDiff": 1.6653345369377348e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4736635871429153,
+          "python": -0.4736635871429325,
+          "relDiff": 3.633054629655907e-14,
+          "absDiff": 1.7208456881689926e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.29931623901479504,
+          "python": 0.2993162390147804,
+          "relDiff": 4.8961406081036853e-14,
+          "absDiff": 1.4654943925052066e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5366458184731624,
+          "python": 0.5366458184767794,
+          "of": 40,
+          "scale": 1.0453547914455785,
+          "relDiff": 3.460065062622903e-12,
+          "absDiff": 3.6169955919262975e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3110.754483160275,
+          "python": -3110.7544831602745,
+          "relDiff": 1.4618554866614788e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-weights",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": true,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3923988191639768,
+          "python": 0.3923988201912964,
+          "relDiff": 2.618049719037964e-9,
+          "absDiff": 1.0273196182630784e-9
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0060925169849284,
+          "python": 1.0060925169444535,
+          "relDiff": 4.0229855640756953e-11,
+          "absDiff": 4.047495671954948e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8793109407636206,
+          "python": 0.8793109407955232,
+          "relDiff": 3.6281354183772664e-11,
+          "absDiff": 3.190259167951126e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7961729369632402,
+          "python": 0.7961729369603345,
+          "relDiff": 3.649553464014711e-12,
+          "absDiff": 2.9056757000489597e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5114766260578985,
+          "python": -0.5114766260577689,
+          "relDiff": 2.533117260359214e-13,
+          "absDiff": 1.2956302697375577e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.26583053743618035,
+          "python": 0.26583053743954116,
+          "relDiff": 1.2642684551623022e-11,
+          "absDiff": 3.3608116289940426e-12
+        },
+        {
+          "name": "predicted effect",
+          "provider": "3",
+          "r": 0.29775799478296616,
+          "python": 0.2977579957542681,
+          "of": 40,
+          "scale": 0.7948225967253318,
+          "relDiff": 1.2220361270283433e-9,
+          "absDiff": 9.713019277768353e-10
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2913.773630908441,
+          "python": -2913.7736309084426,
+          "relDiff": 4.682045434785735e-16,
+          "absDiff": 1.3642420526593924e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-weights",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": true,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3923988132020063,
+          "python": 0.3923988132010806,
+          "relDiff": 2.3590895965730266e-12,
+          "absDiff": 9.257039579324555e-13
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0060925172198258,
+          "python": 1.0060925172198627,
+          "relDiff": 3.6636197751882904e-14,
+          "absDiff": 3.68594044175552e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8793109405784979,
+          "python": 0.8793109405784693,
+          "relDiff": 3.2575227616847733e-14,
+          "absDiff": 2.864375403532904e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7961729369801014,
+          "python": 0.7961729369801039,
+          "relDiff": 3.2072340543542987e-15,
+          "absDiff": 2.55351295663786e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5114766260586505,
+          "python": -0.5114766260586506,
+          "relDiff": 2.1706231879652862e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.26583053741667256,
+          "python": 0.2658305374166699,
+          "relDiff": 1.0023435550310328e-14,
+          "absDiff": 2.6645352591003757e-15
+        },
+        {
+          "name": "predicted effect",
+          "provider": "3",
+          "r": 0.2977579891460806,
+          "python": 0.2977579891452052,
+          "of": 40,
+          "scale": 0.7948225942196919,
+          "relDiff": 1.1013915070901585e-12,
+          "absDiff": 8.754108549169359e-13
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2913.7736309084407,
+          "python": -2913.7736309084426,
+          "relDiff": 6.242727246380981e-16,
+          "absDiff": 1.8189894035458565e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-weights",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": true,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.38657789414510263,
+          "python": 0.3865778589065708,
+          "relDiff": 9.11550617571657e-8,
+          "absDiff": 3.5238531814751894e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.005362909267087,
+          "python": 1.0053629107059288,
+          "relDiff": 1.4311664963760806e-9,
+          "absDiff": 1.4388417124422404e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8791403685369042,
+          "python": 0.8791403674267431,
+          "relDiff": 1.2627803533242974e-9,
+          "absDiff": 1.110161185202685e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7961887107463045,
+          "python": 0.7961887108505321,
+          "relDiff": 1.3090819440508e-10,
+          "absDiff": 1.0422762652950723e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5114773340104165,
+          "python": -0.5114773340151237,
+          "relDiff": 9.203212516182263e-12,
+          "absDiff": 4.707234602108201e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.265812199408672,
+          "python": 0.2658121992869318,
+          "relDiff": 4.579933851027813e-10,
+          "absDiff": 1.2174022900879322e-10
+        },
+        {
+          "name": "predicted effect",
+          "provider": "3",
+          "r": 0.29257958599324196,
+          "python": 0.29257955239135186,
+          "of": 40,
+          "scale": 0.792485020773618,
+          "relDiff": 4.240066275436381e-8,
+          "absDiff": 3.360189010370718e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2903.6603512669403,
+          "python": -2903.66035126694,
+          "relDiff": 1.566117575315055e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-weights",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": true,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.38657789039234935,
+          "python": 0.3865778903878638,
+          "relDiff": 1.1603298291811883e-11,
+          "absDiff": 4.485578575241789e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0053629094203171,
+          "python": 1.0053629094205003,
+          "relDiff": 1.8220962534690546e-13,
+          "absDiff": 1.8318679906315083e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.879140368418671,
+          "python": 0.8791403684185345,
+          "relDiff": 1.5533063539616897e-13,
+          "absDiff": 1.3655743202889425e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.796188710757404,
+          "python": 0.7961887107574172,
+          "relDiff": 1.6454179158248032e-14,
+          "absDiff": 1.3100631690576847e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5114773340109179,
+          "python": -0.5114773340109184,
+          "relDiff": 1.0853100917678768e-15,
+          "absDiff": 5.551115123125783e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.2658121993957075,
+          "python": 0.26581219939569173,
+          "relDiff": 5.930941839959738e-14,
+          "absDiff": 1.5765166949677223e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "3",
+          "r": 0.2925795824147862,
+          "python": 0.2925795824105073,
+          "of": 40,
+          "scale": 0.7924850191332264,
+          "relDiff": 5.399358291829714e-12,
+          "absDiff": 4.278910559207816e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2903.660351266941,
+          "python": -2903.66035126694,
+          "relDiff": 3.1322351506301095e-16,
+          "absDiff": 9.094947017729282e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-offset",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": true,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.48258359849329907,
+          "python": 0.4825836373621844,
+          "relDiff": 8.054332027426837e-8,
+          "absDiff": 3.8868885332554726e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9900347736376427,
+          "python": 0.9900347723787591,
+          "relDiff": 1.2715548852203842e-9,
+          "absDiff": 1.258883552957002e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8300040147989195,
+          "python": 0.8300040156610483,
+          "relDiff": 1.0387043886685277e-9,
+          "absDiff": 8.621288127841353e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8048221463726194,
+          "python": 0.8048221465535323,
+          "relDiff": 2.2478624886479744e-10,
+          "absDiff": 1.8091295128641605e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.46656322555539237,
+          "python": -0.46656322561287505,
+          "relDiff": 1.2320449218851387e-10,
+          "absDiff": 5.748268527838718e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.34608947402175166,
+          "python": 0.34608947395472006,
+          "relDiff": 1.9368286966934095e-10,
+          "absDiff": 6.703160249088569e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "17",
+          "r": 0.5699088510733731,
+          "python": 0.5699088856188043,
+          "of": 40,
+          "scale": 1.3454467041303702,
+          "relDiff": 2.5675807950072215e-8,
+          "absDiff": 3.4545431182309017e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3045.219063378025,
+          "python": -3045.219063378028,
+          "relDiff": 8.959894341039985e-16,
+          "absDiff": 2.7284841053187847e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-offset",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": true,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4825835973620815,
+          "python": 0.4825835973617156,
+          "relDiff": 7.582717500485111e-13,
+          "absDiff": 3.659295089164516e-13
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9900347736742808,
+          "python": 0.9900347736742933,
+          "relDiff": 1.2559657707429856e-14,
+          "absDiff": 1.2434497875801753e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8300040147738499,
+          "python": 0.830004014773828,
+          "relDiff": 2.6350949147004853e-14,
+          "absDiff": 2.1871393585115584e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8048221463673542,
+          "python": 0.8048221463673525,
+          "relDiff": 2.0691957154191022e-15,
+          "absDiff": 1.6653345369377348e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4665632255537192,
+          "python": -0.4665632255537187,
+          "relDiff": 1.0708095574579257e-15,
+          "absDiff": 4.996003610813204e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3460894740237016,
+          "python": 0.34608947402370216,
+          "relDiff": 1.6039537575608613e-15,
+          "absDiff": 5.551115123125783e-16
+        },
+        {
+          "name": "predicted effect",
+          "provider": "17",
+          "r": 0.5699088500679695,
+          "python": 0.569908850067653,
+          "of": 40,
+          "scale": 1.3454467036038562,
+          "relDiff": 2.352561297841103e-13,
+          "absDiff": 3.1652458432063213e-13
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3045.219063378025,
+          "python": -3045.2190633780287,
+          "relDiff": 1.1946525788053312e-15,
+          "absDiff": 3.637978807091713e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-offset",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": true,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4755603775226876,
+          "python": 0.4755603330050111,
+          "relDiff": 9.361098736087289e-8,
+          "absDiff": 4.451767648960825e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9893182389339052,
+          "python": 0.989318240428253,
+          "relDiff": 1.5104823684013975e-9,
+          "absDiff": 1.494347756647585e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8298565984355816,
+          "python": 0.8298565974255278,
+          "relDiff": 1.217142600620742e-9,
+          "absDiff": 1.0100538183621666e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8047909160553496,
+          "python": 0.8047909158393464,
+          "relDiff": 2.683966866487039e-10,
+          "absDiff": 2.1600321531423106e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.46655335448892116,
+          "python": -0.46655335442100276,
+          "relDiff": 1.4557476112502762e-10,
+          "absDiff": 6.791839313180503e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.34610090847179154,
+          "python": 0.3461009085499366,
+          "relDiff": 2.257868849138114e-10,
+          "absDiff": 7.814504598968597e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "17",
+          "r": 0.5640034205927907,
+          "python": 0.5640033801445902,
+          "of": 40,
+          "scale": 1.3423280703152218,
+          "relDiff": 3.01328724781879e-8,
+          "absDiff": 4.044820056670062e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3035.5951540583324,
+          "python": -3035.595154058334,
+          "relDiff": 5.992200248158989e-16,
+          "absDiff": 1.8189894035458565e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-offset",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": true,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.47556037221505687,
+          "python": 0.4755603722205668,
+          "relDiff": 1.158617532248987e-11,
+          "absDiff": 5.509925848912189e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9893182391120711,
+          "python": 0.989318239111885,
+          "relDiff": 1.8808243047674938e-13,
+          "absDiff": 1.8607337892717624e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.8298565983151521,
+          "python": 0.829856598315274,
+          "relDiff": 1.4689584724799362e-13,
+          "absDiff": 1.219024881038422e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8047909160295966,
+          "python": 0.8047909160296233,
+          "relDiff": 3.3108416186476764e-14,
+          "absDiff": 2.6645352591003757e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4665533544808237,
+          "python": -0.4665533544808319,
+          "relDiff": 1.7609240836706573e-14,
+          "absDiff": 8.215650382226158e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.34610090848110814,
+          "python": 0.3461009084810985,
+          "relDiff": 2.7907873332745366e-14,
+          "absDiff": 9.658940314238862e-15
+        },
+        {
+          "name": "predicted effect",
+          "provider": "17",
+          "r": 0.5640034157703473,
+          "python": 0.5640034157753561,
+          "of": 40,
+          "scale": 1.342328067747008,
+          "relDiff": 3.7314061263750686e-12,
+          "absDiff": 5.008771175596394e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3035.5951540583355,
+          "python": -3035.595154058334,
+          "relDiff": 4.494150186119237e-16,
+          "absDiff": 1.3642420526593924e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-nointercept",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": false,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.5656390637185801,
+          "python": 0.5656390781388415,
+          "relDiff": 2.5493750970084292e-8,
+          "absDiff": 1.4420261429393122e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0050501838091632,
+          "python": 1.0050501833811736,
+          "relDiff": 4.258390781077993e-10,
+          "absDiff": 4.279896437253683e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8072929385356683,
+          "python": 0.8072929385228745,
+          "relDiff": 1.5847736844789944e-11,
+          "absDiff": 1.2793766046570454e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5272917140552779,
+          "python": -0.5272917140645001,
+          "relDiff": 1.7489919437055638e-11,
+          "absDiff": 9.222289598653788e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.2699420907322183,
+          "python": 0.26994209011254583,
+          "relDiff": 2.2955756114756014e-9,
+          "absDiff": 6.196724799956144e-10
+        },
+        {
+          "name": "predicted effect",
+          "provider": "1",
+          "r": 0.3272792165496234,
+          "python": 0.327279229586988,
+          "of": 40,
+          "scale": 1.5542299341907373,
+          "relDiff": 8.388311372413638e-9,
+          "absDiff": 1.303736463231786e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3081.024546641867,
+          "python": -3081.024546641869,
+          "relDiff": 7.379807333604525e-16,
+          "absDiff": 2.2737367544323206e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-nointercept",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": false,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.5656390598276958,
+          "python": 0.5656390598276915,
+          "relDiff": 7.654828146693175e-15,
+          "absDiff": 4.3298697960381105e-15
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.005050183924646,
+          "python": 1.0050501839246453,
+          "relDiff": 6.62786620439082e-16,
+          "absDiff": 6.661338147750939e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8072929385391198,
+          "python": 0.8072929385391199,
+          "relDiff": 1.3752418380299723e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5272917140527894,
+          "python": -0.5272917140527895,
+          "relDiff": 2.1055195730119276e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.269942090899419,
+          "python": 0.26994209089941934,
+          "relDiff": 1.2338457714312081e-15,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "predicted effect",
+          "provider": "1",
+          "r": 0.32727921303187213,
+          "python": 0.32727921303186863,
+          "of": 40,
+          "scale": 1.5542299332172782,
+          "relDiff": 2.2501191444241352e-15,
+          "absDiff": 3.497202527569243e-15
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3081.024546641872,
+          "python": -3081.024546641869,
+          "relDiff": 8.855768800325416e-16,
+          "absDiff": 2.7284841053187847e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-nointercept",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": false,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.5653461228369858,
+          "python": 0.5653461217151934,
+          "relDiff": 1.98425776954277e-9,
+          "absDiff": 1.1217924367201704e-9
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0043366467252703,
+          "python": 1.0043366467585475,
+          "relDiff": 3.3133470649311487e-11,
+          "absDiff": 3.327715880629967e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8072928437025555,
+          "python": 0.8072928437035507,
+          "relDiff": 1.2327669284290969e-12,
+          "absDiff": 9.952039192739903e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5272917824468587,
+          "python": -0.5272917824461405,
+          "relDiff": 1.3620604351109822e-12,
+          "absDiff": 7.182032746300138e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.2699374969583213,
+          "python": 0.2699374970065379,
+          "relDiff": 1.7862133984615198e-10,
+          "absDiff": 4.821659738141193e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "1",
+          "r": 0.32737588938347506,
+          "python": 0.3273758883685385,
+          "of": 40,
+          "scale": 1.5542566788920322,
+          "relDiff": 6.530044831127738e-10,
+          "absDiff": 1.014936579224468e-9
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3072.997393197446,
+          "python": -3072.9973931974464,
+          "relDiff": 1.479816910659012e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-nointercept",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": false,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.5653461186027235,
+          "python": 0.5653461186039205,
+          "relDiff": 2.11716575645137e-12,
+          "absDiff": 1.1969314428483813e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0043366468508776,
+          "python": 1.004336646850842,
+          "relDiff": 3.559481923219916e-14,
+          "absDiff": 3.574918139293004e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8072928437063122,
+          "python": 0.807292843706311,
+          "relDiff": 1.3752419995798309e-15,
+          "absDiff": 1.1102230246251565e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5272917824441481,
+          "python": -0.5272917824441489,
+          "relDiff": 1.4738635099437144e-15,
+          "absDiff": 7.771561172376096e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.269937497140317,
+          "python": 0.26993749714026577,
+          "relDiff": 1.8980983794117876e-13,
+          "absDiff": 5.1236792586450974e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "1",
+          "r": 0.32737588555254504,
+          "python": 0.3273758855536279,
+          "of": 40,
+          "scale": 1.55425667783249,
+          "relDiff": 6.967034740865699e-13,
+          "absDiff": 1.0828560270681464e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3072.997393197447,
+          "python": -3072.997393197447,
+          "relDiff": 0,
+          "absDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lre-provider-level",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3",
+        "z"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4093625686234888,
+          "python": 0.40936256344794114,
+          "relDiff": 1.2642943087135227e-8,
+          "absDiff": 5.175547657110258e-9
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9947943386643602,
+          "python": 0.9947943388492302,
+          "relDiff": 1.858374148359116e-10,
+          "absDiff": 1.8487000819078503e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9679496361719847,
+          "python": 0.967949636216708,
+          "relDiff": 4.620419748536761e-11,
+          "absDiff": 4.4723336145580106e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.817473568996955,
+          "python": 0.8174735689696796,
+          "relDiff": 3.336548751165817e-11,
+          "absDiff": 2.7275404157478533e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5195556278018395,
+          "python": -0.5195556277754754,
+          "relDiff": 5.0743619524263117e-11,
+          "absDiff": 2.6364133098866205e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3580746907538458,
+          "python": 0.35807469071574355,
+          "relDiff": 1.064086475987904e-10,
+          "absDiff": 3.810224358247183e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "z",
+          "r": 0.6150729230191291,
+          "python": 0.6150729229702818,
+          "relDiff": 7.941702153100808e-11,
+          "absDiff": 4.884725957055025e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "2",
+          "r": -0.23797447786178713,
+          "python": -0.2379744733029092,
+          "of": 40,
+          "scale": 1.0809433347991841,
+          "relDiff": 4.217499470187432e-9,
+          "absDiff": 4.558877941818196e-9
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3051.039588248889,
+          "python": -3051.0395882488892,
+          "relDiff": 1.4904668973746796e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-provider-level",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3",
+        "z"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4093625671700802,
+          "python": 0.4093625671792204,
+          "relDiff": 2.232799198109494e-11,
+          "absDiff": 9.140244117133989e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.994794338716276,
+          "python": 0.9947943387159494,
+          "relDiff": 3.2833682413815795e-13,
+          "absDiff": 3.2662761384472105e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9679496361845396,
+          "python": 0.9679496361844753,
+          "relDiff": 6.641039029590711e-14,
+          "absDiff": 6.428191312579656e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8174735689892955,
+          "python": 0.8174735689893436,
+          "relDiff": 5.894218614102096e-14,
+          "absDiff": 4.8183679268731794e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.519555627794436,
+          "python": -0.5195556277944823,
+          "relDiff": 8.910749427044282e-14,
+          "absDiff": 4.629630012686903e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.35807469074314546,
+          "python": 0.358074690743213,
+          "relDiff": 1.8866754002700763e-13,
+          "absDiff": 6.755707104844078e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "z",
+          "r": 0.615072923005404,
+          "python": 0.615072923005495,
+          "relDiff": 1.4801218622082473e-13,
+          "absDiff": 9.103828801926284e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "2",
+          "r": -0.2379744765815505,
+          "python": -0.23797447658960627,
+          "of": 40,
+          "scale": 1.0809433340771213,
+          "relDiff": 7.45254446992629e-12,
+          "absDiff": 8.055778266680136e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3051.0395882488892,
+          "python": -3051.0395882488897,
+          "relDiff": 1.4904668973746793e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-provider-level",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3",
+        "z"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3973329906103422,
+          "python": 0.3973329555873332,
+          "relDiff": 8.8145232891791e-8,
+          "absDiff": 3.502300899294042e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9940500491202638,
+          "python": 0.9940500504661183,
+          "relDiff": 1.3539101266524072e-9,
+          "absDiff": 1.345854427903248e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9680504330419624,
+          "python": 0.9680504333508783,
+          "relDiff": 3.1911136271613843e-10,
+          "absDiff": 3.0891589286596854e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.817410311383684,
+          "python": 0.8174103111845237,
+          "relDiff": 2.4364796002807745e-10,
+          "absDiff": 1.991603548745502e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.519495508437724,
+          "python": -0.5194955082515746,
+          "relDiff": 3.5832709842259547e-10,
+          "absDiff": 1.861493181820606e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3579863686925406,
+          "python": 0.35798636841463877,
+          "relDiff": 7.762916048676227e-10,
+          "absDiff": 2.779018126730648e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "z",
+          "r": 0.6149492882880799,
+          "python": 0.614949287867505,
+          "relDiff": 6.839180339632878e-10,
+          "absDiff": 4.205749082331067e-10
+        },
+        {
+          "name": "predicted effect",
+          "provider": "17",
+          "r": 0.37754809627459057,
+          "python": 0.3775480644701728,
+          "of": 40,
+          "scale": 1.0749839844826958,
+          "relDiff": 2.95859456746912e-8,
+          "absDiff": 3.180441776606813e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3039.6484445850506,
+          "python": -3039.6484445850488,
+          "relDiff": 5.984209808164743e-16,
+          "absDiff": 1.8189894035458565e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-provider-level",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3",
+        "z"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3973329721687182,
+          "python": 0.3973329721673005,
+          "relDiff": 3.5680383723430346e-12,
+          "absDiff": 1.4176992912950936e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9940500498289335,
+          "python": 0.9940500498289878,
+          "relDiff": 5.4614861609345454e-14,
+          "absDiff": 5.4289905904170155e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.968050433204642,
+          "python": 0.9680504332046402,
+          "relDiff": 1.83498377612392e-15,
+          "absDiff": 1.7763568394002505e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8174103112788146,
+          "python": 0.8174103112788066,
+          "relDiff": 9.779183926362959e-15,
+          "absDiff": 7.993605777301127e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5194955083397056,
+          "python": -0.5194955083396982,
+          "relDiff": 1.4318688315057403e-14,
+          "absDiff": 7.438494264988549e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3579863685462087,
+          "python": 0.3579863685461975,
+          "relDiff": 3.13231271745105e-14,
+          "absDiff": 1.1213252548714081e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "z",
+          "r": 0.6149492880666251,
+          "python": 0.614949288066607,
+          "relDiff": 2.942784982853646e-14,
+          "absDiff": 1.8096635301390052e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "17",
+          "r": 0.377548079527729,
+          "python": 0.37754807952645,
+          "of": 40,
+          "scale": 1.0749839746093341,
+          "relDiff": 1.1898153514188264e-12,
+          "absDiff": 1.2790324355194116e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3039.64844458505,
+          "python": -3039.648444585049,
+          "relDiff": 2.992104904082372e-16,
+          "absDiff": 9.094947017729282e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-boundary",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": true,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0,
+          "python": 1.9524641603201638e-8,
+          "relDiff": null,
+          "absDiff": 1.9524641603201638e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9784627251530026,
+          "python": 0.9784627251530029,
+          "relDiff": 3.4039815603140645e-16,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9749674813855393,
+          "python": 0.9749674813855392,
+          "relDiff": 1.1387282610158482e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7842184396079849,
+          "python": 0.7842184396079848,
+          "relDiff": 1.4157063498534093e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5000218526718864,
+          "python": -0.5000218526718863,
+          "relDiff": 2.220349008133617e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3630370488865957,
+          "python": 0.3630370488865958,
+          "relDiff": 3.058153508106453e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2975.1885184145553,
+          "python": -2975.1885184145567,
+          "relDiff": 4.585397006662225e-16,
+          "absDiff": 1.3642420526593924e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-boundary",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": true,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0,
+          "python": 0,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9784627251530026,
+          "python": 0.9784627251530029,
+          "relDiff": 3.4039815603140645e-16,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9749674813855393,
+          "python": 0.9749674813855393,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7842184396079849,
+          "python": 0.7842184396079849,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5000218526718864,
+          "python": -0.5000218526718863,
+          "relDiff": 2.220349008133617e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3630370488865957,
+          "python": 0.3630370488865958,
+          "relDiff": 3.058153508106453e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2975.1885184145553,
+          "python": -2975.1885184145563,
+          "relDiff": 3.056931337774817e-16,
+          "absDiff": 9.094947017729282e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-boundary",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": true,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0,
+          "python": 1.4300933618381158e-8,
+          "relDiff": null,
+          "absDiff": 1.4300933618381158e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9775405169130851,
+          "python": 0.9775405169130854,
+          "relDiff": 3.4071928643870275e-16,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9749674813855393,
+          "python": 0.9749674813855393,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7842184396079849,
+          "python": 0.7842184396079849,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5000218526718864,
+          "python": -0.5000218526718863,
+          "relDiff": 2.220349008133617e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3630370488865957,
+          "python": 0.36303704888659577,
+          "relDiff": 1.5290767540532265e-16,
+          "absDiff": 5.551115123125783e-17
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2964.1814178553145,
+          "python": -2964.181417855315,
+          "relDiff": 1.5341414265240527e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-boundary",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": true,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0,
+          "python": 0,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9775405169130851,
+          "python": 0.9775405169130854,
+          "relDiff": 3.4071928643870275e-16,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9749674813855393,
+          "python": 0.9749674813855393,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7842184396079849,
+          "python": 0.7842184396079849,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5000218526718864,
+          "python": -0.5000218526718863,
+          "relDiff": 2.220349008133617e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3630370488865957,
+          "python": 0.3630370488865958,
+          "relDiff": 3.058153508106453e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2964.1814178553145,
+          "python": -2964.181417855315,
+          "relDiff": 1.5341414265240527e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-shifted",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.44524145687973793,
+          "python": 0.4452417505943895,
+          "relDiff": 6.596749853507946e-7,
+          "absDiff": 2.9371465154470755e-7
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0276117289149582,
+          "python": 1.027611718529112,
+          "relDiff": 1.0106780499708758e-8,
+          "absDiff": 1.0385846183069702e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -12980.717959267624,
+          "python": -12980.719411324484,
+          "relDiff": 1.1186259995579394e-7,
+          "absDiff": 0.001452056860216544
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244768848226751,
+          "python": 0.8244769964167432,
+          "relDiff": 1.3535136054342493e-7,
+          "absDiff": 1.1159406809735373e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4737024665550307,
+          "python": -0.4737025001695605,
+          "relDiff": 7.096127252781368e-8,
+          "absDiff": 3.361452982630908e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 306.4653666175568,
+          "python": 306.4653618537025,
+          "relDiff": 1.5544511097473187e-8,
+          "absDiff": 0.0000047638542923778004
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5448747652358183,
+          "python": 0.5448751153845081,
+          "of": 40,
+          "scale": 1.0484770593247144,
+          "relDiff": 3.33959323759572e-7,
+          "absDiff": 3.501486897095063e-7
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3113.3519793108258,
+          "python": -3113.351979275717,
+          "relDiff": 1.127683906557882e-11,
+          "absDiff": 3.510876922518946e-8
+        }
+      ]
+    },
+    {
+      "id": "lre-shifted",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.44524100011180073,
+          "python": 0.44524107403684304,
+          "relDiff": 1.66033771129096e-7,
+          "absDiff": 7.392504230985253e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0276117450664901,
+          "python": 1.027611742452496,
+          "relDiff": 2.5437565742225144e-9,
+          "absDiff": 2.613994132261155e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -12980.718175324553,
+          "python": -12980.718796869343,
+          "relDiff": 4.78821573504144e-8,
+          "absDiff": 0.0006215447901922744
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244769188053293,
+          "python": 0.8244769643038912,
+          "relDiff": 5.5184761247134026e-8,
+          "absDiff": 4.54985619180448e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47370245417428386,
+          "python": -0.4737024708309985,
+          "relDiff": 3.516282103232046e-8,
+          "absDiff": 1.665671461870133e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 306.46536894157555,
+          "python": 306.4653670817686,
+          "relDiff": 6.068571348698749e-9,
+          "absDiff": 0.0000018598069573272369
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5448741947980765,
+          "python": 0.5448742804775144,
+          "of": 40,
+          "scale": 1.0484768423178785,
+          "relDiff": 8.17180069408475e-8,
+          "absDiff": 8.567943787785026e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3113.3519793380474,
+          "python": -3113.3519793056466,
+          "relDiff": 1.040703041791938e-11,
+          "absDiff": 3.240074875066057e-8
+        }
+      ]
+    },
+    {
+      "id": "lre-shifted",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4382506131568493,
+          "python": 0.4382505511527762,
+          "relDiff": 1.4148085875215047e-7,
+          "absDiff": 6.200407309808753e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0268798322263053,
+          "python": 1.026879834500059,
+          "relDiff": 2.214235354971118e-9,
+          "absDiff": 2.273753629822295e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -12980.293301737673,
+          "python": -12980.293888877046,
+          "relDiff": 4.5233136077066336e-8,
+          "absDiff": 0.0005871393732377328
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244732711520691,
+          "python": 0.8244733040349385,
+          "relDiff": 3.9883487393599125e-8,
+          "absDiff": 3.288286931635298e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47366355814387084,
+          "python": -0.47366358397452635,
+          "relDiff": 5.4533761483901105e-8,
+          "absDiff": 2.5830655503433775e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 306.4998307896377,
+          "python": 306.49982935294855,
+          "relDiff": 4.6874060479132934e-9,
+          "absDiff": 0.0000014366891605277488
+        },
+        {
+          "name": "predicted effect",
+          "provider": "10",
+          "r": 0.5366458222133225,
+          "python": 0.536645738849698,
+          "of": 40,
+          "scale": 1.0453547927347058,
+          "relDiff": 7.97467281226663e-8,
+          "absDiff": 8.336362444794077e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3110.7544831603295,
+          "python": -3110.754483160201,
+          "relDiff": 4.1370510272519126e-14,
+          "absDiff": 1.2869350030086935e-10
+        }
+      ]
+    },
+    {
+      "id": "lre-shifted",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.43825061507787894,
+          "python": 0.43825061516731595,
+          "relDiff": 2.0407732533347991e-10,
+          "absDiff": 8.943701335084597e-11
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.026879832155825,
+          "python": 1.0268798321525474,
+          "relDiff": 3.1918052245873928e-12,
+          "absDiff": 3.277600413298387e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -12980.294753453814,
+          "python": -12980.29421520512,
+          "relDiff": 4.1466600297371564e-8,
+          "absDiff": 0.0005382486942835385
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8244733228566952,
+          "python": 0.8244733253135444,
+          "relDiff": 2.9799014855477118e-9,
+          "absDiff": 2.456849279575124e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4736636516111401,
+          "python": -0.47366359532936203,
+          "relDiff": 1.1882224418094397e-7,
+          "absDiff": 5.6281778071376465e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 306.4998255125903,
+          "python": 306.49982816262116,
+          "relDiff": 8.64610888615765e-9,
+          "absDiff": 0.0000026500308649701765
+        },
+        {
+          "name": "predicted effect",
+          "provider": "24",
+          "r": -0.6156324807724718,
+          "python": -0.6156324572771852,
+          "of": 40,
+          "scale": 1.0453547947640756,
+          "relDiff": 2.247589691351743e-8,
+          "absDiff": 2.349528660516853e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3110.754483160265,
+          "python": -3110.75448316027,
+          "relDiff": 1.608041035327632e-15,
+          "absDiff": 5.002220859751105e-12
+        }
+      ]
+    },
+    {
+      "id": "lre-text",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 715,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": true,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3493124436371339,
+          "python": 0.3493123943995427,
+          "relDiff": 1.4095573194659324e-7,
+          "absDiff": 4.92375911709253e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0039000612282925,
+          "python": 1.0039000653568366,
+          "relDiff": 4.112505151306869e-9,
+          "absDiff": 4.128544173198634e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.953364560777618,
+          "python": 0.9533645625487069,
+          "relDiff": 1.857724751931314e-9,
+          "absDiff": 1.7710889421707066e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7739825771561822,
+          "python": 0.7739825762490367,
+          "relDiff": 1.1720490972913342e-9,
+          "absDiff": 9.071455808751239e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4819244349309028,
+          "python": -0.4819244344008197,
+          "relDiff": 1.099929885502985e-9,
+          "absDiff": 5.300830885346386e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.33112030905487666,
+          "python": 0.3311203118210993,
+          "relDiff": 8.354131607735188e-9,
+          "absDiff": 2.7662226398383893e-9
+        },
+        {
+          "name": "predicted effect",
+          "provider": "prov-30",
+          "r": -0.5291600052585457,
+          "python": -0.529159928237266,
+          "of": 30,
+          "scale": 0.7147933993296531,
+          "relDiff": 1.0775320499557263e-7,
+          "absDiff": 7.702127968745032e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1042.452777158365,
+          "python": -1042.452777158365,
+          "relDiff": 0,
+          "absDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lre-text",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 715,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": true,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3493124007121374,
+          "python": 0.34931240070974306,
+          "relDiff": 6.854501818934846e-12,
+          "absDiff": 2.394362486057844e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0039000648275285,
+          "python": 1.0039000648277296,
+          "relDiff": 2.00390874660059e-13,
+          "absDiff": 2.0117241206207837e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9533645623216417,
+          "python": 0.9533645623217274,
+          "relDiff": 8.990182862717517e-14,
+          "absDiff": 8.570921750106208e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7739825763653391,
+          "python": 0.7739825763652949,
+          "relDiff": 5.709027273919397e-14,
+          "absDiff": 4.418687638008123e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4819244344687799,
+          "python": -0.4819244344687541,
+          "relDiff": 5.3561686182166575e-14,
+          "absDiff": 2.581268532253489e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3311203114664508,
+          "python": 0.3311203114665854,
+          "relDiff": 4.0637504231812284e-13,
+          "absDiff": 1.3455903058456897e-13
+        },
+        {
+          "name": "predicted effect",
+          "provider": "prov-30",
+          "r": -0.5291599381119204,
+          "python": -0.5291599381081741,
+          "of": 30,
+          "scale": 0.7147933550152636,
+          "relDiff": 5.241146336922969e-12,
+          "absDiff": 3.746336574295128e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1042.4527771583644,
+          "python": -1042.4527771583648,
+          "relDiff": 4.3622825019092555e-16,
+          "absDiff": 4.547473508864641e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-text",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 715,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": true,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3402106845545008,
+          "python": 0.34021068213994765,
+          "relDiff": 7.097229094021372e-9,
+          "absDiff": 2.4145531685171306e-9
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0017835322846285,
+          "python": 1.0017835324957074,
+          "relDiff": 2.1070313626480787e-10,
+          "absDiff": 2.1107893211080864e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9536632042251115,
+          "python": 0.9536632043155677,
+          "relDiff": 9.485130356995481e-11,
+          "absDiff": 9.045619808745187e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.773829394131229,
+          "python": 0.7738293940847609,
+          "relDiff": 6.0049478581707e-11,
+          "absDiff": 4.646805162877854e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.48183449236234216,
+          "python": -0.48183449233492975,
+          "relDiff": 5.6891746259840194e-11,
+          "absDiff": 2.7412405678717278e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.33158791784104846,
+          "python": 0.33158791798304577,
+          "relDiff": 4.282342484897809e-10,
+          "absDiff": 1.419973028049526e-10
+        },
+        {
+          "name": "predicted effect",
+          "provider": "prov-30",
+          "r": -0.5162678285661305,
+          "python": -0.5162678246897392,
+          "of": 30,
+          "scale": 0.7061783822020524,
+          "relDiff": 5.489252314633123e-9,
+          "absDiff": 3.8763913190464905e-9
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1034.5056564811566,
+          "python": -1034.5056564811568,
+          "relDiff": 2.1978968797197065e-16,
+          "absDiff": 2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "id": "lre-text",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 715,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": true,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.3402106839485541,
+          "python": 0.3402106839500459,
+          "relDiff": 4.384949528552756e-12,
+          "absDiff": 1.4918066781888228e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0017835323376003,
+          "python": 1.0017835323374702,
+          "relDiff": 1.2988648174565784e-13,
+          "absDiff": 1.3011813848606835e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9536632042478097,
+          "python": 0.9536632042477549,
+          "relDiff": 5.750983908385254e-14,
+          "absDiff": 5.484501741648273e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7738293941195676,
+          "python": 0.7738293941195962,
+          "relDiff": 3.687212187814335e-14,
+          "absDiff": 2.853273173286652e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.48183449235546283,
+          "python": -0.4818344923554797,
+          "relDiff": 3.502320867857864e-14,
+          "absDiff": 1.687538997430238e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3315879178766833,
+          "python": 0.3315879178765961,
+          "relDiff": 2.6300119480450576e-13,
+          "absDiff": 8.720801858430605e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "prov-30",
+          "r": -0.5162678275933252,
+          "python": -0.5162678275957208,
+          "of": 30,
+          "scale": 0.7061783815438428,
+          "relDiff": 3.392242360912566e-12,
+          "absDiff": 2.3955282202337003e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1034.505656481157,
+          "python": -1034.505656481157,
+          "relDiff": 0,
+          "absDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lre-many",
+      "criterion": "reml",
+      "fit": "default",
+      "rows": 10996,
+      "providers": 2000,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4811179599558282,
+          "python": 0.4811179391858796,
+          "relDiff": 4.3170179297095214e-8,
+          "absDiff": 2.0769948594345777e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0001228329171823,
+          "python": 1.000122837674847,
+          "relDiff": 4.7570803805845416e-9,
+          "absDiff": 4.7576647066449596e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9958951698311461,
+          "python": 0.9958951697122815,
+          "relDiff": 1.193545148549258e-10,
+          "absDiff": 1.1886458484156037e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7975669741745628,
+          "python": 0.797566974193777,
+          "relDiff": 2.409099977824852e-11,
+          "absDiff": 1.9214185797977734e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4855811185643548,
+          "python": -0.485581118296528,
+          "relDiff": 5.515593709083896e-10,
+          "absDiff": 2.6782681628034766e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.30352460199602005,
+          "python": 0.30352460231173395,
+          "relDiff": 1.0401591745508347e-9,
+          "absDiff": 3.1571389946805084e-10
+        },
+        {
+          "name": "predicted effect",
+          "provider": "549",
+          "r": 1.3315563212362715,
+          "python": 1.3315562620660295,
+          "of": 2000,
+          "scale": 1.3315563212362715,
+          "relDiff": 4.443690521813582e-8,
+          "absDiff": 5.917024203938581e-8
+        },
+        {
+          "name": "log-likelihood",
+          "r": -16420.913006783536,
+          "python": -16420.91300678355,
+          "relDiff": 8.861818598244449e-16,
+          "absDiff": 1.4551915228366852e-11
+        }
+      ]
+    },
+    {
+      "id": "lre-many",
+      "criterion": "reml",
+      "fit": "tight",
+      "rows": 10996,
+      "providers": 2000,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.48111795561135057,
+          "python": 0.481117955614052,
+          "relDiff": 5.614943577062019e-12,
+          "absDiff": 2.701450174669162e-12
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0001228339123538,
+          "python": 1.0001228339117312,
+          "relDiff": 6.225366036031838e-13,
+          "absDiff": 6.226130722097878e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9958951698062783,
+          "python": 0.9958951698062901,
+          "relDiff": 1.1816870307058365e-14,
+          "absDiff": 1.176836406102666e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7975669741785821,
+          "python": 0.7975669741785796,
+          "relDiff": 3.2016282510540695e-15,
+          "absDiff": 2.55351295663786e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.485581118508333,
+          "python": -0.4855811185083678,
+          "relDiff": 7.167801731854481e-14,
+          "absDiff": 3.480549182199866e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.3035246020620552,
+          "python": 0.30352460206201776,
+          "relDiff": 1.2344971981361279e-13,
+          "absDiff": 3.7470027081099033e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "549",
+          "r": 1.3315563088595517,
+          "python": 1.3315563088672535,
+          "of": 2000,
+          "scale": 1.3315563088595517,
+          "relDiff": 5.78408822457241e-12,
+          "absDiff": 7.701839166429636e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -16420.913006783594,
+          "python": -16420.913006783554,
+          "relDiff": 2.437000114517215e-15,
+          "absDiff": 4.001776687800884e-11
+        }
+      ]
+    },
+    {
+      "id": "lre-many",
+      "criterion": "ml",
+      "fit": "default",
+      "rows": 10996,
+      "providers": 2000,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4808948505455539,
+          "python": 0.48089480544188623,
+          "relDiff": 9.379112219323723e-8,
+          "absDiff": 4.51036676896166e-8
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.999971974464758,
+          "python": 0.9999719847997656,
+          "relDiff": 1.033529716869492e-8,
+          "absDiff": 1.0335007516459882e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9958943936218038,
+          "python": 0.9958943933635559,
+          "relDiff": 2.593125025996522e-10,
+          "absDiff": 2.5824786753503304e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7975670996626356,
+          "python": 0.797567099704387,
+          "relDiff": 5.234842328453809e-11,
+          "absDiff": 4.1751380130961024e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4855793695872815,
+          "python": -0.4855793690054411,
+          "relDiff": 1.1982395579958858e-9,
+          "absDiff": 5.818404091861851e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.30352666376704157,
+          "python": 0.30352666445296683,
+          "relDiff": 2.2598517458788302e-9,
+          "absDiff": 6.859252610347255e-10
+        },
+        {
+          "name": "predicted effect",
+          "provider": "549",
+          "r": 1.3311699030287651,
+          "python": 1.3311697744700701,
+          "of": 2000,
+          "scale": 1.3311699030287651,
+          "relDiff": 9.657572240050856e-8,
+          "absDiff": 1.2855869502281791e-7
+        },
+        {
+          "name": "log-likelihood",
+          "r": -16407.26371581836,
+          "python": -16407.26371581835,
+          "relDiff": 6.651893094613293e-16,
+          "absDiff": 1.0913936421275139e-11
+        }
+      ]
+    },
+    {
+      "id": "lre-many",
+      "criterion": "ml",
+      "fit": "tight",
+      "rows": 10996,
+      "providers": 2000,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "intercept": true,
+      "offset": false,
+      "weights": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "provider standard deviation σα",
+          "r": 0.4808948145821781,
+          "python": 0.4808948145830025,
+          "relDiff": 1.714296103715904e-12,
+          "absDiff": 8.2439610693541e-13
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9999719827053691,
+          "python": 0.9999719827051795,
+          "relDiff": 1.8963140556493772e-13,
+          "absDiff": 1.8962609260597674e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": 0.9958943934158875,
+          "python": 0.995894393415894,
+          "relDiff": 6.577319732487939e-15,
+          "absDiff": 6.5503158452884236e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7975670996959261,
+          "python": 0.7975670996959254,
+          "relDiff": 8.352072383992001e-16,
+          "absDiff": 6.661338147750939e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.48557936912335137,
+          "python": -0.485579369123362,
+          "relDiff": 2.1949328398451837e-14,
+          "absDiff": 1.0658141036401503e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.30352666431396536,
+          "python": 0.3035266643139511,
+          "relDiff": 4.700201841798076e-14,
+          "absDiff": 1.426636586643326e-14
+        },
+        {
+          "name": "predicted effect",
+          "provider": "549",
+          "r": 1.3311698005225872,
+          "python": 1.331169800524937,
+          "of": 2000,
+          "scale": 1.3311698005225872,
+          "relDiff": 1.7652879842970368e-12,
+          "absDiff": 2.3498980539216063e-12
+        },
+        {
+          "name": "log-likelihood",
+          "r": -16407.26371581836,
+          "python": -16407.263715818353,
+          "relDiff": 4.434595396408862e-16,
+          "absDiff": 7.275957614183426e-12
+        }
+      ]
+    }
+  ]
+}

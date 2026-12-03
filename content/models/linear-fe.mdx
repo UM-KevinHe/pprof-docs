@@ -1,0 +1,295 @@
+<Depth id="idea" n={1}>One intercept per provider</Depth>
+
+For a continuous outcome, each provider gets its own intercept, and the risk factors shift every patient's outcome the same way at every provider. Plotted against the part of the outcome that their risk factors explain, a provider's patients scatter around a line, and every provider's line has the same slope. Providers differ only in where their line sits, and a provider's effect is how far its line sits from the population's middle: the average of its patients' residuals.
+
+<Figure n={1} caption="One simulated facility whose true effect is 0.5 above the population's middle, with its patients' outcomes scattered around its line with standard deviation 1. The horizontal axis is each patient's risk factors' part of the outcome, Zβ, with the coefficients taken as known, as they are once the model has been fitted to every facility; on it every facility's line has slope 1. The band is the facility's own estimate give or take 1.96 standard errors. Change the facility's size and σα, how much facilities differ, with the sliders.">
+  <ProviderIntercept />
+</Figure>
+
+With 10 patients, the facility's own estimate is 0.53 above the middle, give or take 0.62. Random effects, a section below, would keep 71% of it and predict 0.38; with 200 patients they keep 98%. In the linear model that share is exact: $\sigma_\alpha^2 / (\sigma_\alpha^2 + \sigma^2/n)$, the reliability of the facility's mean.
+
+<Depth id="model" n={2}>The model</Depth>
+
+For record $j$ of provider $i$, with risk factors $Z_{ij}$,
+
+<Equation n={1}>
+
+$$
+\begin{aligned}
+Y_{ij} &= \gamma_i + Z_{ij}^{\top}\beta + \varepsilon_{ij}, \\
+\varepsilon_{ij} &\sim N(0, \sigma^2), \text{ independent}.
+\end{aligned}
+$$
+
+</Equation>
+
+The $\gamma_i$ are the providers' effects and $\beta$ the risk factors' coefficients, the same at every provider. A characteristic of the provider itself, such as its size, cannot be a risk factor: $\gamma_i$ absorbs everything that a provider's records share.
+
+The least-squares fit has a closed form. $\hat\beta$ comes from each record's deviations from its provider's means, $\tilde Z_{ij} = Z_{ij} - \bar Z_i$ and $\tilde Y_{ij} = Y_{ij} - \bar Y_i$, and each provider's effect is its mean residual:
+
+<Equation n={2}>
+
+$$
+\begin{aligned}
+\hat\beta &= \Big(\sum_{i,j} \tilde Z_{ij}\tilde Z_{ij}^{\top}\Big)^{-1} \sum_{i,j} \tilde Z_{ij}\tilde Y_{ij}, \\
+\hat\gamma_i &= \bar Y_i - \bar Z_i^{\top}\hat\beta,
+\end{aligned}
+$$
+
+</Equation>
+
+with $\hat\sigma^2$ the residual sum of squares over $n - m - p$, for $n$ records, $m$ providers and $p$ risk factors; [the within estimator](/algorithms/within/) derives it. The variance of a provider's effect has two parts, its own patients' noise and $\hat\beta$'s:
+
+<Equation n={3}>
+
+$$
+\begin{aligned}
+\operatorname{Var}(\hat\gamma_i) &= \hat\sigma^2\Big(\frac{1}{n_i} + \bar Z_i^{\top} V \bar Z_i\Big), \\
+V &= \Big(\sum_{i,j} \tilde Z_{ij}\tilde Z_{ij}^{\top}\Big)^{-1}.
+\end{aligned}
+$$
+
+</Equation>
+
+This is the complete variance; $\hat\sigma^2/n_i$ alone is the simplified one. So the fit gives:
+
+- the coefficients $\hat\beta$, with standard errors and t tests on $n - m - p$ degrees of freedom, and $\hat\sigma$;
+- an effect $\hat\gamma_i$ for every provider, with its variance;
+- each provider's standardized differences: the indirect one, $(O_i - E_i)/n_i$, with $O_i$ the sum of its outcomes and $E_i$ the sum expected at the median provider's effect, which equals $\hat\gamma_i$ minus that median, and the direct one;
+- a t test of each provider against the median effect, with a flag of −1, 0 or 1.
+
+### When to use it
+
+- **For continuous outcomes,** such as a lab value or a cost, when each provider should be judged on its own patients. Because $\hat\beta$ comes from comparisons within providers, it stays right when providers' effects follow their case mix, as [the within estimator's Figure 1](/algorithms/within/#problem) shows.
+- **Small providers** have noisy effects. Random effects, below, pull them toward the middle.
+- **Several records per patient** break the independence of Equation 1. R's tests take a patient-clustered variance (`variance = "robust"`); pprof_py and pprof_spark have none for this model.
+- **Yes-or-no outcomes** call for [the logistic model](/models/logistic-fe/), times to an event for [the Cox model](/models/cox/).
+
+<h3 id="random">Random effects</h3>
+
+The random-effects model treats the providers' effects as draws from one normal distribution:
+
+<Equation n={4}>
+
+$$
+Y_{ij} = \mu + \alpha_i + Z_{ij}^{\top}\beta + \varepsilon_{ij}, \qquad \alpha_i \sim N(0, \sigma_\alpha^2).
+$$
+
+</Equation>
+
+$\mu$, $\beta$, $\sigma$ and $\sigma_\alpha$ are estimated by restricted maximum likelihood (REML), the default in all three packages, or by maximum likelihood. Given them, each provider's predicted effect and its conditional variance have closed forms:
+
+<Equation n={5}>
+
+$$
+\begin{aligned}
+\hat\alpha_i &= w_i\,\big(\bar Y_i - \hat\mu - \bar Z_i^{\top}\hat\beta\big), \\
+w_i &= \frac{\hat\sigma_\alpha^2}{\hat\sigma_\alpha^2 + \hat\sigma^2/n_i}, \\
+\operatorname{Var}(\alpha_i \mid Y) &= w_i\,\hat\sigma^2/n_i.
+\end{aligned}
+$$
+
+</Equation>
+
+$w_i$ is Figure 1's share kept. Nothing here is approximated: unlike [the logistic random-effects model](/models/logistic-re/), whose integrals have no closed form, the normal effects integrate exactly. The packages test each predicted effect against a reference with its conditional standard deviation. Random effects give each provider a more accurate effect on average, most of all a small one, and they assume that the effects are unrelated to the risk factors; [Fixed or random effects](/learn/fixed-or-random-effects/) weighs the two views.
+
+<h3 id="correlated">Correlated random effects</h3>
+
+When effects may follow case mix, the correlated random-effects model (Mundlak, 1978) lets each effect depend on the provider's means of the risk factors, $\bar Z_i$:
+
+<Equation n={6}>
+
+$$
+\alpha_i = \bar Z_i^{\top}\delta + u_i, \qquad u_i \sim N(0, \sigma_\alpha^2).
+$$
+
+</Equation>
+
+In the linear model its coefficients of the deviations from the provider means are exactly the fixed-effects $\hat\beta$: the means take up all of the risk factors' variation between providers, so $\beta$ is learned from within them, while the $u_i$ are still pooled. R's `fit_linear_cre()` splits each risk factor into its provider mean, `x1_between`, and the deviation from it, `x1_within`, as `fit_logistic_cre()` does; the between coefficients are $\beta + \delta$. pprof_py and pprof_spark fit the model once the same columns are added, as [the code below](#correlated-code) shows.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+**[The within estimator](/algorithms/within/)** fits the fixed-effects model in all three packages: each provider's means, the deviations from them, one $p \times p$ solve, then the effects from the means. Nothing iterates, and no system as large as the number of providers is formed. pprof_spark computes each provider's centred sums in one pass over its block of records, adds them in a fixed order, solves on the driver and computes the effects and residuals in a second pass.
+
+**Random effects** need one search. With $\theta = \sigma_\alpha/\sigma$ fixed, $\mu$, $\beta$ and $\sigma$ have closed forms by generalized least squares, so the REML or ML criterion is profiled down to $\theta$ alone. lme4's `lmer` searches it by BOBYQA and pprof_py by Powell's method; pprof_spark evaluates $\tau = \theta^2$ on a grid of 18 points and then finds the root of the criterion's exact derivative by Brent's method. Each evaluation needs only per-provider sums, which pprof_spark computes in one pass over the records.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The same fit, provider effects, tests and standardized differences in each package. Switch the language here or at the top of the page. Full references: [R](/packages/r/api/fit_linear_fe/), [Python](/packages/python/api/LinearFixedEffectModel/), [Spark](/packages/spark/api/LinearFE/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d  <- sim_kecc(n_providers = 200, type = "continuous", seed = 1)
+pd <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+              patient = "patient")
+
+fit <- fit_linear_fe(pd)                    # the within estimator
+summary(fit)                                # beta, with standard errors and t tests
+head(coef(fit)$gamma)                       # one effect per provider
+tst <- test(fit)                            # t tests against the median effect
+sm  <- standardize(fit)                     # (O - E) / n at the median effect
+```
+
+```python
+from pprof_py import LinearFixedEffectModel
+
+model = LinearFixedEffectModel()              # the within estimator
+model.fit(df, y_var="outcome", x_vars=["x1", "x2", "x3"], provider_var="facility")
+model.summary()                               # beta, with standard errors and t tests
+model.coefficients_["gamma"][:6]              # one effect per facility
+tst = model.test()                            # t tests against the median effect
+sm  = model.calculate_standardized_measures()["indirect"]   # (O - E) / n at the median
+```
+
+```scala
+import pprof.spark.engine.linear.{LinearFE, LinearProviderTests}
+import pprof.spark.engine.linear.{LinearSpec, LinearStandardization}
+
+val spec = LinearSpec(outcome = "outcome", features = Seq("x1", "x2", "x3"),
+                      provider = "facility")
+val fit  = LinearFE.fit(df, spec)                        // the within estimator
+LinearFE.summary(fit)                                    // beta, with standard errors and t tests
+fit.providers                                            // one effect per facility, with its variance
+val tst = LinearProviderTests.test(fit)                  // t tests against the median effect
+val sm  = LinearStandardization.measures(df, fit)("indirect")   // (O - E) / n at the median
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, the coefficients are 0.506, −0.374 and 0.301, against the simulation's 0.5, −0.4 and 0.3, and $\hat\sigma = 1.112$. R and pprof_py agree to $2 \times 10^{-14}$ in the coefficients and $4 \times 10^{-15}$ in the providers' effects, relative to the largest, and they flag the same 136 providers: 69 below the median and 67 above. The simulated patients have several records each that share the patient's own effect, so the independence of Equation 1 fails. R's patient-clustered standard errors are a median 1.24 times the default ones, and with them R flags 115.
+
+<h3 id="random-code">Random effects in code</h3>
+
+<CodeTabs>
+
+```r
+re <- fit_linear_re(pd)                     # lme4's lmer, REML
+sqrt(re$variance$alpha)                     # sigma_alpha, how much providers differ
+summary(re)                                 # beta, with standard errors and tests
+head(coef(re)$alpha)                        # each provider's predicted effect
+tst <- test(re)                             # Wald tests against the median effect
+```
+
+```python
+from pprof_py import LinearRandomEffectModel
+
+re = LinearRandomEffectModel(verbose=False)   # REML
+re.fit(df, y_var="outcome", x_vars=["x1", "x2", "x3"], provider_var="facility")
+re.get_random_effect_sd()                     # sigma_alpha, how much facilities differ
+re.summary()                                  # beta, with standard errors and tests
+re.get_random_effects().head(6)               # each facility's predicted effect
+tst = re.test(reference="median")             # Wald tests against the median effect
+```
+
+```scala
+import pprof.spark.engine.linear.{LinearRE, LinearREInference, LinearRESpec}
+import pprof.spark.engine.logistic.EffectReference
+
+val reFit = LinearRE.fit(df, LinearRESpec(outcome = "outcome", features = Seq("x1", "x2", "x3"),
+                                          provider = "facility"))         // REML
+reFit.sigmaAlpha                                         // sigma_alpha, how much facilities differ
+LinearREInference.summary(reFit)                         // beta, with standard errors and tests
+reFit.providers                                          // each facility's predicted effect (blup) and se
+val reTst = LinearREInference.test(reFit, reference = EffectReference.Median)   // Wald tests
+```
+
+</CodeTabs>
+
+On the same data, $\hat\sigma_\alpha = 0.519$ (the simulation's 0.5) and $\hat\sigma = 1.112$. R and pprof_py agree to $3 \times 10^{-8}$ in $\hat\sigma_\alpha$ and $3 \times 10^{-10}$ in the coefficients, and they flag the same providers, 67 below the median effect and 67 above. Every predicted effect equals Equation 5, with $w_i$ from 0.90 to 0.98 for providers of 41 to 244 records.
+
+<h3 id="correlated-code">Correlated random effects in code</h3>
+
+R splits the risk factors itself; in Python and Spark, add each risk factor's provider mean and the deviation from it, then fit as above.
+
+<CodeTabs>
+
+```r
+cre <- fit_linear_cre(pd)                   # every risk factor split into _within and _between
+summary(cre)                                # within: beta; between: beta + delta
+```
+
+```python
+risk = ["x1", "x2", "x3"]
+for x in risk:                                # each risk factor's facility mean, and the deviation from it
+    df[x + "_between"] = df.groupby("facility")[x].transform("mean")
+    df[x + "_within"] = df[x] - df[x + "_between"]
+cre = LinearRandomEffectModel(verbose=False)
+cre.fit(df, y_var="outcome", provider_var="facility",
+        x_vars=[x + "_within" for x in risk] + [x + "_between" for x in risk])
+cre.summary()                                 # within: beta; between: beta + delta
+```
+
+```scala
+import org.apache.spark.sql.expressions.Window
+import org.apache.spark.sql.functions.{avg, col}
+
+val risk = Seq("x1", "x2", "x3")
+val byFacility = Window.partitionBy("facility")
+val split = risk.foldLeft(df) { (d, x) =>        // each risk factor's facility mean, and the deviation from it
+  d.withColumn(s"${x}_between", avg(col(x)).over(byFacility))
+    .withColumn(s"${x}_within", col(x) - col(s"${x}_between"))
+}
+val cre = LinearRE.fit(split, LinearRESpec("outcome",
+  risk.map(_ + "_within") ++ risk.map(_ + "_between"), "facility"))
+LinearREInference.summary(cre)                  // within: beta; between: beta + delta
+```
+
+</CodeTabs>
+
+The within slopes equal the fixed-effects coefficients to $6 \times 10^{-15}$ in R, as they must. The simulated effects do not follow case mix, and the between slopes, 0.79, −1.04 and 0.41, lie within 1.7 standard errors of the within ones. pprof_py, given the same columns, agrees with `fit_linear_cre()` to $5 \times 10^{-10}$ in the coefficients and $8 \times 10^{-8}$ in $\hat\sigma_\alpha$.
+
+### Where the packages differ
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Providers fitted | at least `cutoff` patients, 10 by default | all | all |
+| Variance of a provider's effect, by default | simplified, $\hat\sigma^2/n_i$ (`"case_mix"`) | complete | complete |
+| Patient-clustered variance in provider tests | `variance = "robust"` | none | none |
+| Direct standardized difference | $\hat\gamma_i$ minus the row-weighted mean effect | $\hat\gamma_i$ minus the reference effect | as pprof_py |
+| Random effects: search | lme4's `lmer`, BOBYQA | Powell's method | a grid, then Brent's method |
+| Random effects: default test reference | the median effect | 0 | 0 |
+| Random effects: coefficient tests | normal | $t$ on $n - m - p - 1$ | as pprof_py |
+| Random effects: prior weights, offset | `lmer`'s, passed through | `weights_var`, `offset_var` | `weights`, `offset` |
+| Correlated random effects | `fit_linear_cre()` | add the columns | add the columns |
+
+R fits only the providers that `pp_data()` includes, those with at least 10 patients by default, or 10 records without a patient column, and so does `fit_linear_re()`. On the fixture with 30 providers of one record, 20 of two and 10 of thirty, R's default fits the 10 largest; with `cutoff = 0` it fits all 60, as pprof_py and pprof_spark do, and its coefficients match pprof_py's.
+
+The variance defaults differ in the second term of Equation 3, which grows with the distance of a provider's mean risk factors from zero. On the code section's data the term is small next to the first: the complete standard errors are at most 0.6% larger, and the flags are the same. Set `wald_variance = "full"` in R, or `gamma_var_option="simplified"` in pprof_py and `varianceOption = "simplified"` in pprof_spark, to match them.
+
+The direct differences answer the same question from different baselines: R's measures each provider from the row-weighted mean of the effects, pprof_py's and pprof_spark's from the reference effect, so that they equal the indirect differences. On the code section's data the two differ by 0.023 for every provider.
+
+R's `fit_linear_re()` has no arguments of its own for prior weights or an offset, but it passes `lmer`'s through, as vectors in the order of `pp_data()`'s included rows. On the fixtures with weights and with an offset, its REML fits then match `lmer`'s to $10^{-9}$.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's `LinearFixedEffectModel` is compared with R's `lm` fitted with one indicator per provider, a least-squares fit that shares no code with pprof, and `LinearRandomEffectModel` with lme4's `lmer`, the fit R pprof wraps, by REML and ML, each at its defaults and tightened. pprof_spark's fixtures hold six fixed-effect cases: 40 providers of 1 to 113 records; many providers of one or two records; risk factors near ±10⁴; text keys; 2,000 providers of 3 to 8 records; and one provider whose outcomes sit 60 above the rest. They hold nine random-effect cases: the base design, with prior weights, with an offset, without an intercept, with a risk factor of the provider itself, with no provider variance, with risk factors near ±10⁴, with text keys, and with 2,000 providers. pprof_spark's fixed-effects model is verified against both packages; its random-effects model, in progress, is tested on the same cases. The numbers below are read from the fixtures when the site is built. [How every package is validated](/validation/)
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and R 4.3.3 on pprof_spark's linear fixtures: fixed effects against lm, and random effects (REML) against lme4 1.1.35.1's lmer, tightened except in the last row. The largest over the coefficients and over the providers' variances, and over the providers' effects relative to the largest effect. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <PrecisionFromFixtures model="linear" />
+</Figure>
+
+<div className="parity">
+  <ParityDigits model="linear-fe" id="lin-base" name="coefficient" feature="x1" />
+  <ParityDigits model="linear-re" id="lre-base" criterion="reml" fit="tight" name="provider standard deviation σα" />
+</div>
+
+The fixed-effects fits are exact up to rounding, and they agree in all but the last few digits: the coefficients to $6 \times 10^{-13}$ at worst, where the risk factors sit near ±10⁴. The random-effects searches are one-dimensional and smooth. Tightened, they agree to $2 \times 10^{-13}$ in $\hat\sigma_\alpha$ on the base case and to $2 \times 10^{-7}$ at worst, again with risk factors near ±10⁴; at their defaults, both stop within about $10^{-7}$ of their tightened fits, and within $2 \times 10^{-6}$ with risk factors near ±10⁴.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Fixed effects: estimation, variances, coefficient tests | stats::lm | Verified against R | Verified |
+| Provider tests, intervals, standardized differences | R pprof | Verified against R pprof | Verified |
+| Random effects: estimation by REML and ML, predicted effects | lme4's `lmer` | Verified against lme4 | In progress |
+| Random effects: tests and standardized differences | R pprof | Verified against R pprof | In progress |
+
+### Known limitations
+
+- A risk factor constant within every provider, such as a characteristic of the provider, has no within-provider information. When its deviations from the provider means come out exactly zero, as they do for whole numbers, R stops, pprof_py warns and sets its coefficient to 0, and pprof_spark fails and names it. For other values the computed provider means can differ from the constant in the last digits, and then R and pprof_py both return an arbitrary coefficient with a standard error near $10^{14}$, without a warning. Leave such risk factors out of fixed-effects fits.
+- pprof_py leaves a provider untested when its t statistic is so large that its tail probability underflows: on the fixture with one provider 60 above the rest (t&nbsp;=&nbsp;131), R flags it and pprof_py reports no p-value or flag.
+- Coefficient p-values below about $10^{-16}$ print as 0 in R (for negative statistics) and in pprof_py; pprof_spark computes the tails directly.
+- pprof_spark's random-effects model is in progress: its checks pass in its own test environment, and its continuous integration has yet to report.
+
+<Note kind="review">For this page, R pprof 2.0.12's `fit_linear_fe()` was also run on the fixtures' records with `cutoff = 0`: its coefficients, effects and complete variances match `lm`'s to $3 \times 10^{-14}$ on every case but the one with risk factors near ±10⁴, where they agree to $6 \times 10^{-13}$ at worst. On the code section's data, the closed forms of Equation 5 were checked against `lmer`'s output: the predicted effects to $6 \times 10^{-15}$ and their conditional variances to a relative $5 \times 10^{-15}$.</Note>

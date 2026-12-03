@@ -1,0 +1,487 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures/linear"
+  },
+  "references": {
+    "r": "R 4.3.3, stats::lm",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "id": "lin-base",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8101923955742178,
+          "python": 0.8101923955742167,
+          "relDiff": 1.3703202235541772e-15,
+          "absDiff": 1.1102230246251565e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47426683296815325,
+          "python": -0.47426683296815275,
+          "relDiff": 1.0534161917978108e-15,
+          "absDiff": 4.996003610813204e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.2986537382752755,
+          "python": 0.2986537382752755,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "provider effect",
+          "provider": "10",
+          "r": -0.3692689933644637,
+          "python": -0.3692689933644645,
+          "of": 40,
+          "scale": 1.083273091877231,
+          "relDiff": 7.174147710905071e-16,
+          "absDiff": 7.771561172376096e-16
+        },
+        {
+          "name": "variance of a provider effect",
+          "provider": "2",
+          "r": 0.5204399680870926,
+          "python": 0.5204399680870929,
+          "relDiff": 6.399718081064254e-16,
+          "absDiff": 3.3306690738754696e-16,
+          "of": 40
+        },
+        {
+          "name": "simplified variance",
+          "provider": "1",
+          "r": 1.040578519437261,
+          "python": 1.040578519437261,
+          "relDiff": 0,
+          "absDiff": 0,
+          "of": 40
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.02008750577451,
+          "python": 1.02008750577451,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3032.9088882662695,
+          "python": -3032.9088882662695,
+          "relDiff": 0,
+          "absDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-singletons",
+      "fit": "default",
+      "rows": 370,
+      "providers": 60,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7899847019784456,
+          "python": 0.7899847019784475,
+          "relDiff": 2.389133785927746e-15,
+          "absDiff": 1.887379141862766e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4941302539073081,
+          "python": -0.4941302539073084,
+          "relDiff": 6.740467817014613e-16,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.28672991782063334,
+          "python": 0.2867299178206335,
+          "relDiff": 5.808025020882198e-16,
+          "absDiff": 1.6653345369377348e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "10",
+          "r": -0.9349817649546681,
+          "python": -0.9349817649546719,
+          "of": 60,
+          "scale": 2.725740265981166,
+          "relDiff": 1.3848561914855664e-15,
+          "absDiff": 3.774758283725532e-15
+        },
+        {
+          "name": "variance of a provider effect",
+          "provider": "46",
+          "r": 0.48609480998872895,
+          "python": 0.48609480998872917,
+          "relDiff": 4.567927909581669e-16,
+          "absDiff": 2.220446049250313e-16,
+          "of": 60
+        },
+        {
+          "name": "simplified variance",
+          "provider": "1",
+          "r": 0.967589366557543,
+          "python": 0.967589366557543,
+          "relDiff": 0,
+          "absDiff": 0,
+          "of": 60
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9836612051705318,
+          "python": 0.9836612051705318,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "log-likelihood",
+          "r": -484.38074893161877,
+          "python": -484.38074893161865,
+          "relDiff": 2.3470552447092705e-16,
+          "absDiff": 1.1368683772161603e-13
+        }
+      ]
+    },
+    {
+      "id": "lin-shifted",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8101923955743571,
+          "python": 0.810192395574219,
+          "relDiff": 1.7046783581011034e-13,
+          "absDiff": 1.3811174426336947e-13
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47426683296808525,
+          "python": -0.474266832968153,
+          "relDiff": 1.4279641711039038e-13,
+          "absDiff": 6.772360450213455e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 305.82142799368717,
+          "python": 305.8214279938821,
+          "relDiff": 6.373526032902253e-13,
+          "absDiff": 1.9491608327371068e-10
+        },
+        {
+          "name": "provider effect",
+          "provider": "18",
+          "r": -12845.354451285471,
+          "python": -12845.35445128476,
+          "of": 40,
+          "scale": 12845.675558516297,
+          "relDiff": 5.536687062868478e-14,
+          "absDiff": 7.112248567864299e-10
+        },
+        {
+          "name": "variance of a provider effect",
+          "provider": "8",
+          "r": 92344.09773965037,
+          "python": 92344.09773965388,
+          "relDiff": 3.797764725498621e-14,
+          "absDiff": 3.5070115700364113e-9,
+          "of": 40
+        },
+        {
+          "name": "simplified variance",
+          "provider": "28",
+          "r": 0.013514006745937565,
+          "python": 0.013514006745939043,
+          "relDiff": 1.0936685391077929e-13,
+          "absDiff": 1.4779844015322396e-15,
+          "of": 40
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.0200875057744765,
+          "python": 1.0200875057745322,
+          "relDiff": 5.4635700879277794e-14,
+          "absDiff": 5.573319583618286e-14
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3032.9088882662,
+          "python": -3032.908888266316,
+          "relDiff": 3.82341107986065e-14,
+          "absDiff": 1.1596057447604835e-10
+        }
+      ]
+    },
+    {
+      "id": "lin-text",
+      "fit": "default",
+      "rows": 715,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7828169356455246,
+          "python": 0.7828169356455249,
+          "relDiff": 4.2547228122101643e-16,
+          "absDiff": 3.3306690738754696e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4456019654418486,
+          "python": -0.44560196544184816,
+          "relDiff": 9.966051415633098e-16,
+          "absDiff": 4.440892098500626e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.33134662289469474,
+          "python": 0.3313466228946939,
+          "relDiff": 2.5129794931801596e-15,
+          "absDiff": 8.326672684688674e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "prov-25",
+          "r": -1.0314052438207275,
+          "python": -1.0314052438207266,
+          "of": 30,
+          "scale": 1.3432257411016808,
+          "relDiff": 6.61227962301901e-16,
+          "absDiff": 8.881784197001252e-16
+        },
+        {
+          "name": "variance of a provider effect",
+          "provider": "prov-3",
+          "r": 0.051746266282374255,
+          "python": 0.051746266282374415,
+          "relDiff": 3.0841753667593046e-15,
+          "absDiff": 1.5959455978986625e-16,
+          "of": 30
+        },
+        {
+          "name": "simplified variance",
+          "provider": "prov-1",
+          "r": 0.19272199638779675,
+          "python": 0.19272199638779675,
+          "relDiff": 0,
+          "absDiff": 0,
+          "of": 30
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9816363796941227,
+          "python": 0.9816363796941227,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "log-likelihood",
+          "r": -984.3961027867244,
+          "python": -984.3961027867242,
+          "relDiff": 2.309778297573106e-16,
+          "absDiff": 2.2737367544323206e-13
+        }
+      ]
+    },
+    {
+      "id": "lin-many",
+      "fit": "default",
+      "rows": 10996,
+      "providers": 2000,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7944826465239531,
+          "python": 0.7944826465239541,
+          "relDiff": 1.2576746975335172e-15,
+          "absDiff": 9.992007221626409e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4867127294669871,
+          "python": -0.4867127294669867,
+          "relDiff": 9.12425714314884e-16,
+          "absDiff": 4.440892098500626e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.25667726003512,
+          "python": 0.2566772600351201,
+          "relDiff": 4.3253657315542863e-16,
+          "absDiff": 1.1102230246251565e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "607",
+          "r": 0.9526034085042889,
+          "python": 0.9526034085042865,
+          "of": 2000,
+          "scale": 2.2561213565958607,
+          "relDiff": 1.0826060606334963e-15,
+          "absDiff": 2.4424906541753444e-15
+        },
+        {
+          "name": "variance of a provider effect",
+          "provider": "379",
+          "r": 0.33283273544995745,
+          "python": 0.3328327354499573,
+          "relDiff": 5.003517862166907e-16,
+          "absDiff": 1.6653345369377348e-16,
+          "of": 2000
+        },
+        {
+          "name": "simplified variance",
+          "provider": "1",
+          "r": 0.33282221173736143,
+          "python": 0.33282221173736143,
+          "relDiff": 0,
+          "absDiff": 0,
+          "of": 2000
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 0.9992330234795507,
+          "python": 0.9992330234795507,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "log-likelihood",
+          "r": -14488.64546803848,
+          "python": -14488.645468038485,
+          "relDiff": 3.766375692383031e-16,
+          "absDiff": 5.4569682106375694e-12
+        }
+      ]
+    },
+    {
+      "id": "lin-extreme",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.8101923955742178,
+          "python": 0.8101923955742167,
+          "relDiff": 1.3703202235541772e-15,
+          "absDiff": 1.1102230246251565e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.47426683296815325,
+          "python": -0.47426683296815275,
+          "relDiff": 1.0534161917978108e-15,
+          "absDiff": 4.996003610813204e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.2986537382752755,
+          "python": 0.2986537382752755,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "provider effect",
+          "provider": "10",
+          "r": 59.63073100663553,
+          "python": 59.630731006635536,
+          "of": 40,
+          "scale": 59.63073100663553,
+          "relDiff": 1.1915713991180707e-16,
+          "absDiff": 7.105427357601002e-15
+        },
+        {
+          "name": "variance of a provider effect",
+          "provider": "2",
+          "r": 0.5204399680870926,
+          "python": 0.5204399680870929,
+          "relDiff": 6.399718081064254e-16,
+          "absDiff": 3.3306690738754696e-16,
+          "of": 40
+        },
+        {
+          "name": "simplified variance",
+          "provider": "1",
+          "r": 1.040578519437261,
+          "python": 1.040578519437261,
+          "relDiff": 0,
+          "absDiff": 0,
+          "of": 40
+        },
+        {
+          "name": "residual standard deviation σ",
+          "r": 1.02008750577451,
+          "python": 1.02008750577451,
+          "relDiff": 0,
+          "absDiff": 0
+        },
+        {
+          "name": "log-likelihood",
+          "r": -3032.9088882662695,
+          "python": -3032.9088882662695,
+          "relDiff": 0,
+          "absDiff": 0
+        }
+      ]
+    }
+  ]
+}

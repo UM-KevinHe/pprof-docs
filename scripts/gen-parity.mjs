@@ -139,3 +139,95 @@ for (const id of LGRE) {
   }
 }
 write('parity/logistic-re.json', lgre);
+
+// Linear fixed effects: pprof_py's closed-form fit against R's lm(y ~ 0 + factor(provider) + x1 + x2 + x3) on
+// pprof_spark's linear fixtures. Both are exact up to rounding, so there is one fit each. The provider effects
+// scatter around 0, so they are compared relative to the largest; their variances (the complete variance, the
+// diagonal of lm's covariance for the provider indicators) element by element.
+const relScaled = (a, b) => {
+  const largest = Math.max(...a.map(Math.abs));
+  let j = 0;
+  a.forEach((v, k) => { if (Math.abs(v - b[k]) > Math.abs(a[j] - b[j])) j = k; });
+  return { j, largest, relDiff: largest === 0 ? null : Math.abs(a[j] - b[j]) / largest, absDiff: Math.abs(a[j] - b[j]) };
+};
+const worstOf = (name, a, b, labels) => {
+  let worst = null;
+  a.forEach((v, k) => {
+    const d = rel(v, b[k]);
+    if (!worst || d > worst.relDiff) worst = { name, provider: labels[k], r: v, python: b[k], relDiff: d, absDiff: Math.abs(v - b[k]), of: a.length };
+  });
+  return worst;
+};
+const LINEAR = ['lin-base', 'lin-singletons', 'lin-shifted', 'lin-text', 'lin-many', 'lin-extreme'];
+const lin = {
+  source: { repo: 'pprof_spark', commit: commit('pprof_spark'), path: 'fixtures/linear' },
+  references: { r: 'R 4.3.3, stats::lm', python: 'pprof_py 0.7.0' },
+  cases: [],
+};
+for (const id of LINEAR) {
+  const dir = `fixtures/linear/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_linear.json`));
+  const P = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`)), py = P.complete;
+  const labels = py.providers.map(String), quantities = [];
+  if (R.gamma.length !== labels.length) throw new Error(`${id}: ${R.gamma.length} providers against ${labels.length}`);
+  R.beta.forEach((h, i) => {
+    const a = hexFloat(h), b = hexFloat(py.beta[i]);
+    quantities.push({ name: 'coefficient', feature: meta.features[i], r: a, python: b, relDiff: rel(a, b), absDiff: Math.abs(a - b) });
+  });
+  const g = R.gamma.map(hexFloat), gp = py.gamma.map(hexFloat), s = relScaled(g, gp);
+  quantities.push({ name: 'provider effect', provider: labels[s.j], r: g[s.j], python: gp[s.j], of: g.length, scale: s.largest, relDiff: s.relDiff, absDiff: s.absDiff });
+  quantities.push(worstOf('variance of a provider effect', R.var_gamma.map(hexFloat), py.var_gamma.map(hexFloat), labels));
+  quantities.push(worstOf('simplified variance', R.var_gamma_simplified.map(hexFloat), P.simplified.var_gamma.map(hexFloat), labels));
+  for (const [key, name] of [['sigma', 'residual standard deviation σ'], ['loglik', 'log-likelihood']]) {
+    const a = hexFloat(R[key][0]), b = hexFloat(py[key][0]);
+    quantities.push({ name, r: a, python: b, relDiff: rel(a, b), absDiff: Math.abs(a - b) });
+  }
+  lin.cases.push({ id, fit: 'default', rows: meta.rows, providers: meta.providers, features: meta.features, quantities });
+}
+write('parity/linear-fe.json', lin);
+
+// Linear random effects: pprof_py against lme4's lmer, by REML and ML, each at its defaults and with its search's
+// tolerance tightened, on pprof_spark's linear-re fixtures. lre-boundary's provider SD is 0 in both, so only its
+// coefficients, σ and log-likelihood are compared.
+const LINEAR_RE = ['lre-base', 'lre-weights', 'lre-offset', 'lre-nointercept', 'lre-provider-level', 'lre-boundary',
+  'lre-shifted', 'lre-text', 'lre-many'];
+const lre = {
+  source: { repo: 'pprof_spark', commit: commit('pprof_spark'), path: 'fixtures/linear-re' },
+  references: { r: 'R 4.3.3, lme4 1.1.35.1', python: 'pprof_py 0.7.0' },
+  cases: [],
+};
+for (const id of LINEAR_RE) {
+  const dir = `fixtures/linear-re/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_lme4.json`));
+  const P = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`));
+  const terms = [...(meta.intercept === false ? [] : ['(Intercept)']), ...meta.features];
+  for (const criterion of ['reml', 'ml']) {
+    for (const fit of ['default', 'tight']) {
+      const g = R[criterion][fit], py = P[criterion][fit], quantities = [];
+      const one = (name, key) => {
+        const a = hexFloat(g[key][0]), b = hexFloat(py[key][0]);
+        quantities.push({ name, r: a, python: b, relDiff: relOrNull(a, b), absDiff: Math.abs(a - b) });
+      };
+      one('provider standard deviation σα', 'sigma_alpha');
+      one('residual standard deviation σ', 'sigma');
+      if (g.beta.length !== terms.length) throw new Error(`${id}: ${g.beta.length} coefficients against ${terms.length} terms`);
+      g.beta.forEach((h, i) => {
+        const a = hexFloat(h), b = hexFloat(py.beta[i]);
+        quantities.push({ name: 'coefficient', feature: terms[i], r: a, python: b, relDiff: rel(a, b), absDiff: Math.abs(a - b) });
+      });
+      const a = g.blups.map(hexFloat), b = py.blups.map(hexFloat), s = relScaled(a, b);
+      if (s.relDiff !== null) {
+        quantities.push({ name: 'predicted effect', provider: String(py.providers[s.j]), r: a[s.j], python: b[s.j], of: a.length, scale: s.largest, relDiff: s.relDiff, absDiff: s.absDiff });
+      }
+      one('log-likelihood', 'loglik');
+      lre.cases.push({
+        id, criterion, fit, rows: meta.rows, providers: meta.providers, features: meta.features,
+        intercept: meta.intercept !== false, offset: !!meta.offset, weights: !!meta.weights, text: !!meta.text,
+        boundary: hexFloat(g.sigma_alpha[0]) === 0, converged: { python: !!py.converged }, quantities,
+      });
+    }
+  }
+}
+write('parity/linear-re.json', lre);
