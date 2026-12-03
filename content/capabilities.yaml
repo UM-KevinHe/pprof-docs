@@ -33,7 +33,7 @@ models:
     summary: Random provider effects allowed to correlate with the case mix.
     equation: '\gamma_i = \alpha + \bar Z_i^\top\delta + u_i'
     glyph: corr
-    r: { status: available, api: fit_linear_cre() }
+    r: { status: available, api: fit_linear_cre(), ref: r/api/fit_mixed }
     python: { status: none }
     spark: { status: none }
   - id: penalized-linear
@@ -61,6 +61,9 @@ models:
     group: binary
     name: Logistic random effects
     summary: Random provider intercepts, by Laplace or adaptive quadrature.
+    page: true
+    lesson: fixed-or-random-effects
+    lede: A model for yes-or-no outcomes in which the providers' effects are draws from one normal distribution. It estimates how much providers differ, and predicts each provider's effect from its own patients and that distribution together, so that small providers are pulled toward the middle. Correlated random effects, for effects that follow case mix, have a section of their own.
     equation: '\gamma_i \sim N(0, \sigma^2)'
     glyph: sigshrink
     r: { status: available, api: fit_logistic_re(), ref: r/api/fit_mixed }
@@ -70,9 +73,11 @@ models:
     group: binary
     name: Logistic correlated random effects
     summary: Random provider effects allowed to correlate with the case mix.
+    see: /models/logistic-re/#correlated
+    lesson: fixed-or-random-effects
     equation: '\gamma_i = \alpha + \bar Z_i^\top\delta + u_i'
     glyph: corr
-    r: { status: available, api: fit_logistic_cre() }
+    r: { status: available, api: fit_logistic_cre(), ref: r/api/fit_mixed }
     python: { status: none }
     spark: { status: none }
   - id: fe-random-cluster

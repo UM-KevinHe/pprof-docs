@@ -18,7 +18,10 @@ function signature(src, name) {
 function caseClass(src, name) {
   const i = src.indexOf(`final case class ${name}(`);
   if (i < 0) throw new Error(`case class ${name} not found`);
-  const doc = /\/\*\*([\s\S]*?)\*\/\s*$/.exec(src.slice(0, i));
+  // The doc comment that ends right before the class: searched from the last opening, so that an earlier class's
+  // comment and code are not taken with it.
+  const head = src.slice(0, i), open = head.lastIndexOf('/**');
+  const doc = open < 0 ? null : /^\/\*\*([\s\S]*?)\*\/\s*$/.exec(head.slice(open));
   const body = src.slice(i).split('\n) {')[0].split('\n)\n')[0];
   const fields = body.split('\n').slice(1)
     .map((l) => /^\s*(\w+):\s*(.+?)(?:\s*=\s*(.+?))?,?\s*$/.exec(l))

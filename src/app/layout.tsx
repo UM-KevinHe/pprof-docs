@@ -8,7 +8,7 @@ import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-sans/400-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/stix-two-math/400.css';
+import '@/styles/math-font.css';
 import '@/styles/base.css';
 import '@/styles/components.css';
 import '@/styles/pages.css';

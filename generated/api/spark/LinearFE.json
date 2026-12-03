@@ -45,7 +45,7 @@
     },
     {
       "title": "options: LinearOptions",
-      "intro": "Column roles of the linear fixed-effect model (docs/spec/linear/fixed-effect-estimation.md §5). */ final case class LinearSpec( outcome: String, features: Seq[String], provider: String, rowId: Option[String] = None ) /** `varianceOption`: `complete` (the exact Var(γ̂ⱼ), the default) or `simplified` (σ̂²/nⱼ), as pprof_py's `gamma_var_option` (§3).",
+      "intro": "`varianceOption`: `complete` (the exact Var(γ̂ⱼ), the default) or `simplified` (σ̂²/nⱼ), as pprof_py's `gamma_var_option` (§3).",
       "params": [
         {
           "name": "varianceOption",

@@ -8,7 +8,7 @@ type Parity = { references: { r: string; python: string }; cases: Case[] };
 const show = (x: number) => x.toPrecision(17).replace('-', '\u2212');
 function split(a: string, b: string) { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; }
 
-const FILES = { cox: 'parity/cox.json', 'logistic-fe': 'parity/logistic-fe.json' };
+const FILES = { cox: 'parity/cox.json', 'logistic-fe': 'parity/logistic-fe.json', 'logistic-re': 'parity/logistic-re.json' };
 
 /** Two implementations' values for one quantity, read from pprof_spark's fixtures at build time. */
 export function ParityDigits({ model = 'cox', id, ties = 'breslow', fit = 'default', name, feature }:

@@ -51,7 +51,7 @@
     },
     {
       "title": "options: LogisticREOptions",
-      "intro": "Column roles of the logistic random-intercept model (docs/spec/logistic/random-effect-estimation.md §5). */ final case class LogisticRESpec( outcome: String, features: Seq[String], provider: String, offset: Option[String] = None, rowId: Option[String] = None ) /** Options (§6, §9): `nagq1` is pprof_py's `stage2`; σ ≤ `sigmaUpper`; `maxIterations` caps the quasi-Newton.",
+      "intro": "Options (§6, §9): `nagq1` is pprof_py's `stage2`; σ ≤ `sigmaUpper`; `maxIterations` caps the quasi-Newton.",
       "params": [
         {
           "name": "nagq1",

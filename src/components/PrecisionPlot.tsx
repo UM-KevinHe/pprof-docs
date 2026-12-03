@@ -37,7 +37,12 @@ export function PrecisionPlot({ rows, band = SURVIVAL, label = 'Relative differe
         const v = Math.max(r.value, 1e-17);
         el('line', { x1: X(1e-2), x2: X(v), y1: cy, y2: cy, style: 'stroke:var(--plate-line);stroke-width:1.5' }, s);
         el('circle', { cx: X(v), cy, r: 6, class: 'mk' }, s);
-        text(s, X(v) - 12, cy + 4, r.value === 0 ? 'identical' : sci(r.value), { 'text-anchor': 'end', class: 'mk-l' });
+        // the value sits left of its dot, or right of it when it would run into the row's label or off the plate
+        const value = text(s, X(v) - 12, cy + 4, r.value === 0 ? 'identical' : sci(r.value), { 'text-anchor': 'end', class: 'mk-l' });
+        const room = X(v) - 12 - (narrow ? 0 : L - 8);
+        if ((value as SVGTextElement).getComputedTextLength() > room) {
+          value.setAttribute('x', String(X(v) + 12)); value.setAttribute('text-anchor', 'start');
+        }
       });
     };
     draw();

@@ -131,6 +131,7 @@ On 200 providers simulated by `sim_kecc()` with seed 1, R at its default toleran
 | Providers left out | fewer than 10 patients, kept in the data and marked | 10 or fewer records | 10 or fewer records |
 | An effect without a finite estimate is held | within 10 of the median | within 10 of the median | within 10 of the median |
 | Default provider test | exact Poisson-binomial, two-sided, against the median | the same | the same |
+| Standardized rates | proportions | percentages | percentages |
 
 The tolerances differ more than the results do. SerBIN's steps converge quadratically, so on the fixtures' base case R's default leaves the coefficients within $3.5 \times 10^{-11}$ of the maximum. It stops earlier on effects that the data barely determine. The effect of a provider with no events ends wherever the iterations stop: −7.74 in R on the fixture with such a provider, against the bound, −10.42, in Python. pprof_py's validation report found that the same default in R pprof 1.0.3 left the effects of providers with two events off by up to 0.11, on a million records from 7,000 providers. To compare R with the others, set `tol = 1e-8`.
 

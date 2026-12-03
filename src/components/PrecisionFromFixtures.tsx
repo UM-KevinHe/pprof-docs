@@ -1,12 +1,12 @@
 import { generated } from '@/lib/data';
 import { PrecisionPlot } from './PrecisionPlot';
 
-type Q = { name: string; relDiff: number };
+type Q = { name: string; relDiff: number | null };
 type Case = { id: string; ties?: string; fit: string; quantities: Q[] };
 type Parity = { cases: Case[] };
 
 const worst = (c: Case | undefined, name: string) => {
-  const v = c?.quantities.filter((q) => q.name === name).map((q) => q.relDiff) ?? [];
+  const v = c?.quantities.filter((q) => q.name === name && typeof q.relDiff === 'number').map((q) => q.relDiff as number) ?? [];
   return v.length ? Math.max(...v) : null;
 };
 
@@ -39,6 +39,25 @@ const MODELS = {
         ['Coefficients, shifted covariates', worst(at('lfe-shifted'), 'coefficient')],
         ['Provider effects, 500 providers', worst(at('lfe-many'), 'provider effect')],
         ['Coefficients, two at the bound', worst(at('lfe-degenerate'), 'coefficient')],
+      ] as [string, number | null][];
+    },
+  },
+  'logistic-re': {
+    file: 'parity/logistic-re.json',
+    label: "Relative differences between pprof_py and lme4's glmer, on a log scale",
+    band: null,
+    rows: (p: Parity) => {
+      const at = (id: string, fit: string) => p.cases.find((x) => x.id === id && x.fit === fit);
+      const base = at('lgre-base', 'tight');
+      return [
+        ['σ, base case', worst(base, 'standard deviation σ')],
+        ['Coefficients, base case', worst(base, 'coefficient')],
+        ['Predicted effects, base case', worst(base, 'predicted effect')],
+        ['Conditional variances, base case', worst(base, 'conditional variance')],
+        ['Log-likelihood, base case', worst(base, 'log-likelihood')],
+        ['Coefficients, 500 providers', worst(at('lgre-many', 'tight'), 'coefficient')],
+        ['σ, base case, at defaults', worst(at('lgre-base', 'default'), 'standard deviation σ')],
+        ['σ, 500 providers, at defaults', worst(at('lgre-many', 'default'), 'standard deviation σ')],
       ] as [string, number | null][];
     },
   },

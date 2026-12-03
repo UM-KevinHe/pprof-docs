@@ -99,6 +99,11 @@ button { font: inherit; color: inherit; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 math { font-family: var(--f-math); font-size: 1.06em; }
+/* MathML Core ignores mtable's columnalign and columnspacing, which KaTeX sets for aligned and cases: restate them. */
+math mtable[columnalign^="right left"] > mtr > mtd { padding-left: 0; padding-right: 0; }
+math mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) { text-align: right; }
+math mtable[columnalign^="right left"] > mtr > mtd:nth-child(even) { text-align: left; }
+math mtable[columnalign^="left left"] > mtr > mtd { text-align: left; }
 math[display="block"] { font-size: 1.12em; }
 .katex { font-size: inherit; }
 

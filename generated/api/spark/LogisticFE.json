@@ -57,7 +57,7 @@
     },
     {
       "title": "options: LogisticOptions",
-      "intro": "Column roles of the logistic fixed-effect model (Phase 2a specification §4): an outcome of events, optional binomial trials (1 per row without them), the features and the provider. / final case class LogisticSpec( outcome: String, features: Seq[String], provider: String, trials: Option[String] = None, rowId: Option[String] = None, cluster: Option[String] = None ) /** Options of the fit (specification §5); the defaults are pprof_py v0.7.0's.",
+      "intro": "Options of the fit (specification §5); the defaults are pprof_py v0.7.0's.",
       "params": [
         {
           "name": "tol",

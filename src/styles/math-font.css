@@ -1,0 +1,11 @@
+/* STIX Two Math for every equation. The package's one file holds the whole font, every glyph and the MATH table,
+   but its own CSS limits it to Latin characters, so Greek and italic letters, sums, integrals and square roots fell
+   back to other fonts, and the browser drew square roots from mismatched fonts, sometimes without the radical sign. */
+@font-face {
+  font-family: 'STIX Two Math';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../../node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2') format('woff2'),
+    url('../../node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff') format('woff');
+}

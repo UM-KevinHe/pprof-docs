@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Status } from '@/components/Status';
 import { Tex } from '@/components/Tex';
-import { apiHref, capabilities, LANG_NAME, LANGS } from '@/lib/data';
+import { apiHref, capabilities, LANG_NAME, LANGS, modelHref } from '@/lib/data';
 import { miniGlyph } from '@/lib/glyphs';
 
 export const metadata = { title: 'Models: pprof' };
@@ -42,7 +42,7 @@ export default function Models() {
                   <div className={`cat-row${m.page ? ' is-designed' : ''}`} key={m.id}>
                     <span className="glyph" dangerouslySetInnerHTML={{ __html: miniGlyph(m.glyph) }} />
                     <div className="what">
-                      <h3>{m.page ? <Link href={`/models/${m.id}/`}>{m.name}</Link> : m.name}</h3>
+                      <h3>{modelHref(m) ? <Link href={modelHref(m)!}>{m.name}</Link> : m.name}</h3>
                       <p>{m.summary}{m.lesson && <> <Link href={`/learn/${m.lesson}/`}>Lesson</Link></>}</p>
                       <div className="eqline">{m.equation ? <Tex tex={m.equation} /> : m.note}</div>
                     </div>
@@ -65,7 +65,7 @@ export default function Models() {
             );
           })}
         </div>
-        <p className="cat-note">Statuses live in content/capabilities.yaml, the single place they are edited. Rows with a linked name have a model page; linked function names have an API page.</p>
+        <p className="cat-note">Statuses live in content/capabilities.yaml, the single place they are edited. Rows with a linked name have a model page, or a section of one; linked function names have an API page.</p>
       </div>
     </>
   );

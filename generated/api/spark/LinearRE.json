@@ -55,7 +55,7 @@
     },
     {
       "title": "options: LinearREOptions",
-      "intro": "Column roles of the linear random-intercept model (docs/spec/linear/random-effect-estimation.md §5). */ final case class LinearRESpec( outcome: String, features: Seq[String], provider: String, offset: Option[String] = None, weights: Option[String] = None, rowId: Option[String] = None ) /** The criterion (REML by default), the intercept, θ's upper bound and the search's evaluation cap (§3, §6).",
+      "intro": "The criterion (REML by default), the intercept, θ's upper bound and the search's evaluation cap (§3, §6).",
       "params": [
         {
           "name": "reml",

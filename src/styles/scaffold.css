@@ -22,7 +22,8 @@
 .prose table { width: 100%; border-collapse: collapse; font-family: var(--f-sans); font-size: 14px; margin: 6px 0 24px; }
 .prose th, .prose td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .prose th { font-weight: 600; color: var(--ink-2); font-size: 13px; border-bottom-color: var(--ink); }
-.flow > table, .flow > .parity { grid-column: 1 / -1; }
+.flow > table, .flow > .table-scroll, .flow > .parity { grid-column: 1 / -1; }
+.flow h3[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
 .flow > .parity { margin: 0 0 26px; }
 .flow > ul { padding-left: 22px; }
 .start { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -678,3 +679,33 @@
 .ec .ec-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
 .ec-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .ec-say { min-height: 4.5em; }
+
+/* Model page: logistic random effects */
+.bw-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin-bottom: 6px; }
+.bw-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.bw-legend .sw { display: inline-block; width: 24px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.2px solid var(--ink); }
+.bw-legend .sw.lik { border-top: 1.8px dashed var(--ink-2); }
+.bw-legend .sw.prior { border-top: 2px dotted var(--ink-3); }
+.bw-legend .mk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; vertical-align: middle; margin-right: 7px; }
+.bw-legend .mk.own { background: var(--plate); border: 1.5px solid var(--ink); }
+.bw-legend .mk.pred { background: var(--steel); }
+.bw-legend .mk.pred.above { background: var(--copper); }
+.bw-legend .mk.pred.below { background: var(--petrol); }
+.bw .chart { user-select: none; }
+.bw .bw-axis { stroke: var(--ink-3); stroke-width: 1; }
+.bw .bw-zero { stroke: var(--plate-line); stroke-width: 1; stroke-dasharray: 3 3; }
+.bw .bw-post { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.bw .bw-lik { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.bw .bw-prior { fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.bw .bw-mode { stroke: var(--steel); stroke-width: 1.5; }
+.bw .bw-mode.above { stroke: var(--copper); }
+.bw .bw-mode.below { stroke: var(--petrol); }
+.bw .bw-dot { fill: var(--steel); stroke: var(--paper); stroke-width: 1.5; }
+.bw .bw-dot.above { fill: var(--copper); }
+.bw .bw-dot.below { fill: var(--petrol); }
+.bw .bw-own { fill: var(--plate); stroke: var(--ink); stroke-width: 1.5; }
+.bw .bw-pull { stroke: var(--ink-2); stroke-width: 1.5; }
+.bw .bw-head { fill: var(--ink-2); }
+.bw-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.bw-say { min-height: 4.5em; }
+@media (max-width: 760px) { .bw-controls { grid-template-columns: minmax(0, 1fr); } }

@@ -9,7 +9,7 @@ export type StatusKey = 'none' | 'planned' | 'in-progress' | 'available' | 'veri
 export type Impl = { status: StatusKey; api?: string; ref?: string; reference?: string; lifecycle?: 'experimental' | 'superseded' | 'deprecated' };
 export type Model = {
   id: string; group: string; name: string; summary: string; equation?: string; note?: string; glyph: string;
-  effects?: string[]; page?: boolean; lesson?: string; lede?: string; r: Impl; python: Impl; spark: Impl;
+  effects?: string[]; page?: boolean; see?: string; lesson?: string; lede?: string; r: Impl; python: Impl; spark: Impl;
 };
 export type Capabilities = { groups: { id: string; title: string }[]; models: Model[] };
 
@@ -20,6 +20,8 @@ export function capabilities(): Capabilities {
 export function model(id: string): Model | undefined {
   return capabilities().models.find((m) => m.id === id);
 }
+/** A model's own page, or the section of another model's page that covers it (`see`); undefined when neither exists. */
+export const modelHref = (m: Model) => (m.page ? `/models/${m.id}/` : m.see);
 
 export type ApiParam = { name: string; type?: string; default?: string | null; description?: string };
 export type ApiDoc = {

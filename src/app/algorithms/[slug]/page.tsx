@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DepthRail } from '@/components/DepthRail';
 import { Status } from '@/components/Status';
-import { algorithms, capabilities, LANG_NAME, LANGS } from '@/lib/data';
+import { algorithms, capabilities, LANG_NAME, LANGS, modelHref } from '@/lib/data';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -42,7 +42,7 @@ export default async function AlgorithmPage({ params }: P) {
               {model && <Status impl={model[l]} long />}
             </div>
           ))}
-          {model && <div><span className="lang">Used by</span><Link href={model.page ? `/models/${model.id}/` : '/models/'}>{model.name}</Link></div>}
+          {model && <div><span className="lang">Used by</span><Link href={modelHref(model) ?? '/models/'}>{model.name}</Link></div>}
         </div>
       </div>
       <div className="wrap reading">

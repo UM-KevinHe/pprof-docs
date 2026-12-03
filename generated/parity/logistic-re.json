@@ -1,0 +1,1374 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures/logistic-re"
+  },
+  "references": {
+    "r": "R 4.3.3, lme4 1.1.35.1",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "id": "lgre-base",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5567312356972797,
+          "python": 0.556748229560197,
+          "relDiff": 0.00003052435686679201,
+          "absDiff": 0.000016993862917313862
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -0.8902529701316007,
+          "python": -0.8902789538195519,
+          "relDiff": 0.000029186859042343554,
+          "absDiff": 0.000025983687951258716
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6376709941221474,
+          "python": 0.6376930613759206,
+          "relDiff": 0.000034606017800076693,
+          "absDiff": 0.000022067253773183637
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.40166178525020024,
+          "python": -0.40167690990532384,
+          "relDiff": 0.0000376552006663471,
+          "absDiff": 0.000015124655123599506
+        },
+        {
+          "name": "predicted effect",
+          "provider": "37",
+          "r": 0.9909335138373309,
+          "python": 0.990971930924945,
+          "of": 40,
+          "scale": 1.2488212295829628,
+          "relDiff": 0.00003076267980079474,
+          "absDiff": 0.00003841708761409546
+        },
+        {
+          "name": "conditional variance",
+          "provider": "26",
+          "r": 0.14121724583443002,
+          "python": 0.14122320834800753,
+          "relDiff": 0.00004222227633941281,
+          "absDiff": 0.000005962513577512096,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1859.330375645089,
+          "python": -1859.3303265863954,
+          "relDiff": 2.6385140688841196e-8,
+          "absDiff": 0.00004905869354843162
+        }
+      ]
+    },
+    {
+      "id": "lgre-base",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5567480190239843,
+          "python": 0.5567482041079781,
+          "relDiff": 3.3243763331616513e-7,
+          "absDiff": 1.850839937977966e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -0.8902783933327236,
+          "python": -0.8902789657924013,
+          "relDiff": 6.430119858556876e-7,
+          "absDiff": 5.724596776612856e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6376931568780997,
+          "python": 0.6376930553266114,
+          "relDiff": 1.5924820148099678e-7,
+          "absDiff": 1.015514883295765e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4016770186600554,
+          "python": -0.4016769562624573,
+          "relDiff": 1.5534271364742273e-7,
+          "absDiff": 6.239759808845946e-8
+        },
+        {
+          "name": "predicted effect",
+          "provider": "7",
+          "r": 1.2488567591425332,
+          "python": 1.2488573425400546,
+          "of": 40,
+          "scale": 1.2488567591425332,
+          "relDiff": 4.6714526476494383e-7,
+          "absDiff": 5.833975214031284e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "26",
+          "r": 0.14122313981064005,
+          "python": 0.14122320202688404,
+          "relDiff": 4.405527597918957e-7,
+          "absDiff": 6.221624399005421e-8,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1859.3303265864895,
+          "python": -1859.3303265863951,
+          "relDiff": 5.074949510567885e-14,
+          "absDiff": 9.43600753089413e-11
+        }
+      ]
+    },
+    {
+      "id": "lgre-offset",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": true,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5572737350447368,
+          "python": 0.5572984940034307,
+          "relDiff": 0.00004442871992150868,
+          "absDiff": 0.000024758958693915645
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0411090974241246,
+          "python": -1.041151538483787,
+          "relDiff": 0.000040765237540860984,
+          "absDiff": 0.000042441059662445824
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6885364573837813,
+          "python": 0.6885619016186,
+          "relDiff": 0.000036954085068102375,
+          "absDiff": 0.000025444234818650102
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.3840892652728005,
+          "python": -0.38410619820444264,
+          "relDiff": 0.00004408592786391772,
+          "absDiff": 0.00001693293164212184
+        },
+        {
+          "name": "predicted effect",
+          "provider": "21",
+          "r": 0.9090073199364416,
+          "python": 0.9090605012967925,
+          "of": 40,
+          "scale": 1.1026023640075693,
+          "relDiff": 0.000048232583283817386,
+          "absDiff": 0.00005318136035092902
+        },
+        {
+          "name": "conditional variance",
+          "provider": "26",
+          "r": 0.14915985711091867,
+          "python": 0.1491692840563823,
+          "relDiff": 0.00006320028489046342,
+          "absDiff": 0.000009426945463630876,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1785.9859525695233,
+          "python": -1785.985888822064,
+          "relDiff": 3.569314709110197e-8,
+          "absDiff": 0.00006374745930770587
+        }
+      ]
+    },
+    {
+      "id": "lgre-offset",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": true,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5572985827550222,
+          "python": 0.5572984842994395,
+          "relDiff": 1.7666576900285724e-7,
+          "absDiff": 9.845558268661847e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0411517622329223,
+          "python": -1.0411515434759175,
+          "relDiff": 2.1011058394002956e-7,
+          "absDiff": 2.1875700473295012e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.688561916147285,
+          "python": 0.6885618963297679,
+          "relDiff": 2.8781024054731966e-8,
+          "absDiff": 1.9817517071807345e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.38410603046629216,
+          "python": -0.3841062380580459,
+          "relDiff": 5.404542945587394e-7,
+          "absDiff": 2.0759175373141758e-7
+        },
+        {
+          "name": "predicted effect",
+          "provider": "32",
+          "r": 0.785746805209971,
+          "python": 0.7857466249297886,
+          "of": 40,
+          "scale": 1.1026165988295975,
+          "relDiff": 1.6350214800813767e-7,
+          "absDiff": 1.802801823380662e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "2",
+          "r": 0.11436138276760775,
+          "python": 0.11436135796438932,
+          "relDiff": 2.1688456222897172e-7,
+          "absDiff": 2.480321843745248e-8,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1785.9858888222043,
+          "python": -1785.9858888220638,
+          "relDiff": 7.867751492515064e-14,
+          "absDiff": 1.405169314239174e-10
+        }
+      ]
+    },
+    {
+      "id": "lgre-nointercept",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": false,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5076692287584452,
+          "python": 0.5076718826919584,
+          "relDiff": 0.0000052276824413117014,
+          "absDiff": 0.0000026539335131747777
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7091408945390936,
+          "python": 0.7091423653441769,
+          "relDiff": 0.0000020740660912486017,
+          "absDiff": 0.0000014708050832812347
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.39719973008660786,
+          "python": -0.3972033373052778,
+          "relDiff": 0.000009081624172165317,
+          "absDiff": 0.0000036072186699320774
+        },
+        {
+          "name": "predicted effect",
+          "provider": "3",
+          "r": 0.9075815186764362,
+          "python": 0.9075842511508115,
+          "of": 40,
+          "scale": 1.0026930058841235,
+          "relDiff": 0.000002725135569199204,
+          "absDiff": 0.0000027324743753220915
+        },
+        {
+          "name": "conditional variance",
+          "provider": "1",
+          "r": 0.11901673609808196,
+          "python": 0.11901734180174811,
+          "relDiff": 0.000005089231027598552,
+          "absDiff": 6.057036661538673e-7,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2059.9226535281155,
+          "python": -2059.922645861967,
+          "relDiff": 3.7215710809629498e-9,
+          "absDiff": 0.000007666148576390697
+        }
+      ]
+    },
+    {
+      "id": "lgre-nointercept",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": false,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5076719938806558,
+          "python": 0.5076718731794516,
+          "relDiff": 2.377543090766253e-7,
+          "absDiff": 1.2070120414264807e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7091423834908546,
+          "python": 0.7091423985713199,
+          "relDiff": 2.1265779160897626e-8,
+          "absDiff": 1.5080465320949088e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.3972035752951537,
+          "python": -0.397203371575425,
+          "relDiff": 5.128849319800368e-7,
+          "absDiff": 2.0371972869748234e-7
+        },
+        {
+          "name": "predicted effect",
+          "provider": "3",
+          "r": 0.9075843813171782,
+          "python": 0.9075842585403294,
+          "of": 40,
+          "scale": 1.0026942371501772,
+          "relDiff": 1.2244694768342563e-7,
+          "absDiff": 1.2277684879880013e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "1",
+          "r": 0.11901736667033014,
+          "python": 0.11901734031543904,
+          "relDiff": 2.2143735691792012e-7,
+          "absDiff": 2.6354891102808864e-8,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2059.9226458619705,
+          "python": -2059.9226458619664,
+          "relDiff": 1.986834877610457e-15,
+          "absDiff": 4.092726157978177e-12
+        }
+      ]
+    },
+    {
+      "id": "lgre-provider-level",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "z"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.553185059778756,
+          "python": 0.5532107257383264,
+          "relDiff": 0.000046396696940253875,
+          "absDiff": 0.000025665959570431163
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -0.9554874029742267,
+          "python": -0.9555155068517736,
+          "relDiff": 0.000029413132459238305,
+          "absDiff": 0.000028103877546814537
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6389096757006218,
+          "python": 0.6389373858287475,
+          "relDiff": 0.000043370963345090514,
+          "absDiff": 0.000027710128125635336
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5335919362053587,
+          "python": -0.5336178395368362,
+          "relDiff": 0.000048545207901120165,
+          "absDiff": 0.000025903331477450386
+        },
+        {
+          "name": "coefficient",
+          "feature": "z",
+          "r": 0.4335418193290299,
+          "python": 0.4335603344641785,
+          "relDiff": 0.000042706687851396116,
+          "absDiff": 0.00001851513514861125
+        },
+        {
+          "name": "predicted effect",
+          "provider": "22",
+          "r": 0.4366244650465123,
+          "python": 0.43668847420669543,
+          "of": 40,
+          "scale": 0.9336023724188118,
+          "relDiff": 0.00006856147978425034,
+          "absDiff": 0.00006400916018312053
+        },
+        {
+          "name": "conditional variance",
+          "provider": "6",
+          "r": 0.11980113514930221,
+          "python": 0.11981015378307683,
+          "relDiff": 0.00007528003606456793,
+          "absDiff": 0.000009018633774615648,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1742.6430023695398,
+          "python": -1742.642926483219,
+          "relDiff": 4.354668202145603e-8,
+          "absDiff": 0.0000758863207011018
+        }
+      ]
+    },
+    {
+      "id": "lgre-provider-level",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2",
+        "z"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5532105301436273,
+          "python": 0.5532107101028945,
+          "relDiff": 3.252997861556036e-7,
+          "absDiff": 1.7995926715475008e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -0.955515240599637,
+          "python": -0.9555154807645795,
+          "relDiff": 2.513460092358967e-7,
+          "absDiff": 2.401649424887964e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6389373807258146,
+          "python": 0.6389373847136399,
+          "relDiff": 6.2413397814923295e-9,
+          "absDiff": 3.987825292206537e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.5336178732092062,
+          "python": -0.5336178446584842,
+          "relDiff": 5.350405869484206e-8,
+          "absDiff": 2.8550722008802154e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "z",
+          "r": 0.43356015008283794,
+          "python": 0.43356030737136647,
+          "relDiff": 3.627836379911172e-7,
+          "absDiff": 1.5728852853502673e-7
+        },
+        {
+          "name": "predicted effect",
+          "provider": "22",
+          "r": 0.4366878717957993,
+          "python": 0.4366883999364562,
+          "of": 40,
+          "scale": 0.933595355383032,
+          "relDiff": 5.657061743393019e-7,
+          "absDiff": 5.28140656874676e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "6",
+          "r": 0.11981009532123602,
+          "python": 0.11981014859767573,
+          "relDiff": 4.446740449988957e-7,
+          "absDiff": 5.327643971819729e-8,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1742.6429264834578,
+          "python": -1742.6429264832186,
+          "relDiff": 1.3726111237771734e-13,
+          "absDiff": 2.3919710656628013e-10
+        }
+      ]
+    },
+    {
+      "id": "lgre-extreme",
+      "fit": "default",
+      "rows": 3057,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.8657546478481936,
+          "python": 0.8658761826280948,
+          "relDiff": 0.00014038016452277773,
+          "absDiff": 0.00012153477990128891
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0391951344943005,
+          "python": -1.0392729690747742,
+          "relDiff": 0.00007489890771245753,
+          "absDiff": 0.00007783458047372349
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7044865226693868,
+          "python": 0.7045344257396697,
+          "relDiff": 0.00006799714223260898,
+          "absDiff": 0.00004790307028290641
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.4046013584100524,
+          "python": -0.4046214996499843,
+          "relDiff": 0.00004978045553536827,
+          "absDiff": 0.000020141239931881216
+        },
+        {
+          "name": "predicted effect",
+          "provider": "1",
+          "r": 1.707850678647908,
+          "python": 1.7081421239305004,
+          "of": 40,
+          "scale": 1.8512153141753456,
+          "relDiff": 0.00015743456763819195,
+          "absDiff": 0.0002914452825923952
+        },
+        {
+          "name": "conditional variance",
+          "provider": "3",
+          "r": 0.4533399684057321,
+          "python": 0.4534430069737649,
+          "relDiff": 0.00022728763227108475,
+          "absDiff": 0.00010303856803278721,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1581.9114622980958,
+          "python": -1581.911337526071,
+          "relDiff": 7.887421495639009e-8,
+          "absDiff": 0.0001247720247192774
+        }
+      ]
+    },
+    {
+      "id": "lgre-extreme",
+      "fit": "tight",
+      "rows": 3057,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.8658765216728281,
+          "python": 0.8658761662825876,
+          "relDiff": 4.104398625833212e-7,
+          "absDiff": 3.5539024056951973e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0392735261042048,
+          "python": -1.0392730123133083,
+          "relDiff": 4.943750452498388e-7,
+          "absDiff": 5.137908964947258e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7045344011767737,
+          "python": 0.7045344280845163,
+          "relDiff": 3.8192233828011446e-8,
+          "absDiff": 2.6907742589621364e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.40462164155019664,
+          "python": -0.4046215010661835,
+          "relDiff": 3.471984657233803e-7,
+          "absDiff": 1.4048401314470382e-7
+        },
+        {
+          "name": "predicted effect",
+          "provider": "1",
+          "r": 1.7081431022443363,
+          "python": 1.7081421123041245,
+          "of": 40,
+          "scale": 1.8512620607988628,
+          "relDiff": 5.347380215726533e-7,
+          "absDiff": 9.899402118040967e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "3",
+          "r": 0.4534433075933286,
+          "python": 0.45344299759022927,
+          "relDiff": 6.836645158637927e-7,
+          "absDiff": 3.1000309935746984e-7,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1581.9113375266122,
+          "python": -1581.9113375260708,
+          "relDiff": 3.4222949693046756e-13,
+          "absDiff": 5.413767212303355e-10
+        }
+      ]
+    },
+    {
+      "id": "lgre-text",
+      "fit": "default",
+      "rows": 1275,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": true,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5508401128895672,
+          "python": 0.5509085458255789,
+          "relDiff": 0.0001242337556948829,
+          "absDiff": 0.00006843293601166422
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -0.9278850117453248,
+          "python": -0.9279720200114108,
+          "relDiff": 0.00009377052650341456,
+          "absDiff": 0.00008700826608598611
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6079597157589467,
+          "python": 0.6080261819443222,
+          "relDiff": 0.00010932662749301148,
+          "absDiff": 0.0000664661853755355
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.7454410031682656,
+          "python": -0.7455137613570716,
+          "relDiff": 0.00009760422152363014,
+          "absDiff": 0.00007275818880603246
+        },
+        {
+          "name": "predicted effect",
+          "provider": "prov-28",
+          "r": 0.9397336430243393,
+          "python": 0.9398681263990571,
+          "of": 30,
+          "scale": 0.9397336430243393,
+          "relDiff": 0.00014310797077039762,
+          "absDiff": 0.0001344833747178864
+        },
+        {
+          "name": "conditional variance",
+          "provider": "prov-24",
+          "r": 0.1581437493636312,
+          "python": 0.15817495278757326,
+          "relDiff": 0.00019731051064375167,
+          "absDiff": 0.00003120342394205555,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -691.2256501919605,
+          "python": -691.2255327050153,
+          "relDiff": 1.6996901833962375e-7,
+          "absDiff": 0.0001174869452142957
+        }
+      ]
+    },
+    {
+      "id": "lgre-text",
+      "fit": "tight",
+      "rows": 1275,
+      "providers": 30,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": true,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5509086718781333,
+          "python": 0.5509085290475507,
+          "relDiff": 2.592636309327506e-7,
+          "absDiff": 1.4283058258346415e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -0.9279721361465866,
+          "python": -0.9279720155913558,
+          "relDiff": 1.2991255459321418e-7,
+          "absDiff": 1.2055523079812502e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6080262148675305,
+          "python": 0.6080261321502651,
+          "relDiff": 1.3604226815876718e-7,
+          "absDiff": 8.271726537056878e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.7455139363740543,
+          "python": -0.7455137461681993,
+          "relDiff": 2.551338689660426e-7,
+          "absDiff": 1.9020585495521658e-7
+        },
+        {
+          "name": "predicted effect",
+          "provider": "prov-28",
+          "r": 0.9398683402077026,
+          "python": 0.9398681054851655,
+          "of": 30,
+          "scale": 0.9398683402077026,
+          "relDiff": 2.497398061325283e-7,
+          "absDiff": 2.3472253707357282e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "prov-24",
+          "r": 0.15817500515958494,
+          "python": 0.1581749460084625,
+          "relDiff": 3.7395998429025595e-7,
+          "absDiff": 5.915112244458953e-8,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -691.2255327055965,
+          "python": -691.2255327050152,
+          "relDiff": 8.40942317329298e-13,
+          "absDiff": 5.812808012706228e-10
+        }
+      ]
+    },
+    {
+      "id": "lgre-many",
+      "fit": "default",
+      "rows": 3990,
+      "providers": 500,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.6729607182172834,
+          "python": 0.6737839252697089,
+          "relDiff": 0.0012232616706160417,
+          "absDiff": 0.0008232070524254453
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0872923971271173,
+          "python": -1.0880629333308838,
+          "relDiff": 0.0007086743233028895,
+          "absDiff": 0.0007705362037664365
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7792571915497014,
+          "python": 0.7798327536534635,
+          "relDiff": 0.000738603518842693,
+          "absDiff": 0.0005755621037620839
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.3904446419666573,
+          "python": -0.390727144434761,
+          "relDiff": 0.0007235403889287064,
+          "absDiff": 0.00028250246810368473
+        },
+        {
+          "name": "predicted effect",
+          "provider": "310",
+          "r": 1.3203521788052182,
+          "python": 1.322557089233205,
+          "of": 500,
+          "scale": 1.3203521788052182,
+          "relDiff": 0.0016699411440227166,
+          "absDiff": 0.0022049104279868725
+        },
+        {
+          "name": "conditional variance",
+          "provider": "1",
+          "r": 0.3873052174495345,
+          "python": 0.3881998060147379,
+          "relDiff": 0.0023097766952235223,
+          "absDiff": 0.0008945885652034136,
+          "of": 500
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2110.5395294674668,
+          "python": -2110.5283479021305,
+          "relDiff": 0.000005297965368657338,
+          "absDiff": 0.011181565336300991
+        }
+      ]
+    },
+    {
+      "id": "lgre-many",
+      "fit": "tight",
+      "rows": 3990,
+      "providers": 500,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.6737839568797228,
+          "python": 0.6737838708575054,
+          "relDiff": 1.2767032604740732e-7,
+          "absDiff": 8.602221746034644e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0880628826375094,
+          "python": -1.0880629157019117,
+          "relDiff": 3.038831932861194e-8,
+          "absDiff": 3.306440232719865e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.77983269275077,
+          "python": 0.7798326995618214,
+          "relDiff": 8.733990576272886e-9,
+          "absDiff": 6.811051389554734e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.39072731247441395,
+          "python": -0.39072711632047036,
+          "relDiff": 5.020226058571398e-7,
+          "absDiff": 1.9615394358796223e-7
+        },
+        {
+          "name": "predicted effect",
+          "provider": "310",
+          "r": 1.322557155656591,
+          "python": 1.3225569574711644,
+          "of": 500,
+          "scale": 1.322557155656591,
+          "relDiff": 1.4985017900106967e-7,
+          "absDiff": 1.9818542651428572e-7
+        },
+        {
+          "name": "conditional variance",
+          "provider": "361",
+          "r": 0.3805020549503584,
+          "python": 0.38050196938436665,
+          "relDiff": 2.2487655617955498e-7,
+          "absDiff": 8.556599173648038e-8,
+          "of": 500
+        },
+        {
+          "name": "log-likelihood",
+          "r": -2110.528348288974,
+          "python": -2110.5283479021305,
+          "relDiff": 1.8329228663098194e-10,
+          "absDiff": 3.868435669573955e-7
+        }
+      ]
+    },
+    {
+      "id": "lgre-shifted",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": false
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5567292003916866,
+          "python": 0.5567482212556744,
+          "relDiff": 0.00003416537874135004,
+          "absDiff": 0.000019020863987750936
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -638.5622528494538,
+          "python": -638.5832921523904,
+          "relDiff": 0.00003294792769654815,
+          "absDiff": 0.0210393029366287
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6376719988869466,
+          "python": 0.6376930132266858,
+          "relDiff": 0.00003295477890812682,
+          "absDiff": 0.00002101433973922262
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.40166083856516505,
+          "python": -0.4016769113482597,
+          "relDiff": 0.000040015808242830894,
+          "absDiff": 0.0000160727830946783
+        },
+        {
+          "name": "predicted effect",
+          "provider": "37",
+          "r": 0.9909323280159249,
+          "python": 0.9909718999093329,
+          "of": 40,
+          "scale": 1.2488208907037988,
+          "relDiff": 0.000031687405057480406,
+          "absDiff": 0.000039571893407974734
+        },
+        {
+          "name": "conditional variance",
+          "provider": "26",
+          "r": 0.1412167033938398,
+          "python": 0.1412232053056512,
+          "relDiff": 0.00004604208748070721,
+          "absDiff": 0.000006501911811396255,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1859.3303756407863,
+          "python": -1859.3303265863963,
+          "relDiff": 2.6382826145122677e-8,
+          "absDiff": 0.000049054390046876506
+        }
+      ]
+    },
+    {
+      "id": "lgre-shifted",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0.5558199765140527,
+          "python": 0.5567482119362865,
+          "relDiff": 0.0016700288968660162,
+          "absDiff": 0.0009282354222338585
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -632.4168621213139,
+          "python": -638.5833591355926,
+          "relDiff": 0.009750684056074026,
+          "absDiff": 6.1664970142786615
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.6315281192755688,
+          "python": 0.6376930801876494,
+          "relDiff": 0.009761973733097423,
+          "absDiff": 0.006164960912080519
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.40117818539639677,
+          "python": -0.40167694040174295,
+          "relDiff": 0.0012432256376387332,
+          "absDiff": 0.0004987550053461853
+        },
+        {
+          "name": "predicted effect",
+          "provider": "37",
+          "r": 0.9885553777340526,
+          "python": 0.990971916663621,
+          "of": 40,
+          "scale": 1.2466511174510064,
+          "relDiff": 0.0019384243881395884,
+          "absDiff": 0.0024165389295685014
+        },
+        {
+          "name": "conditional variance",
+          "provider": "1",
+          "r": 0.14257694496050347,
+          "python": 0.1429199905500584,
+          "relDiff": 0.00240603829497102,
+          "absDiff": 0.0003430455895549467,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1859.3407223688512,
+          "python": -1859.3303265863935,
+          "relDiff": 0.000005591112125157455,
+          "absDiff": 0.010395782457635505
+        }
+      ]
+    },
+    {
+      "id": "lgre-small-sigma",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": false,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 2.1320754716981206e-7,
+          "python": 6.213701871532531e-8,
+          "relDiff": 0.708560885671484,
+          "absDiff": 1.5107052845448675e-7
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.080947285775405,
+          "python": -1.0809472880674207,
+          "relDiff": 2.1203769309714333e-9,
+          "absDiff": 2.292015688354354e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7267469168249888,
+          "python": 0.7267469196801573,
+          "relDiff": 3.928697004296416e-9,
+          "absDiff": 2.85516843501199e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.28705315585271785,
+          "python": -0.28705315756254873,
+          "relDiff": 5.956495698180778e-9,
+          "absDiff": 1.7098308879859303e-9
+        },
+        {
+          "name": "predicted effect",
+          "provider": "14",
+          "r": 4.599167672868805e-13,
+          "python": 3.906383899916483e-14,
+          "of": 40,
+          "scale": 4.599167672868805e-13,
+          "relDiff": 0.9150632423566368,
+          "absDiff": 4.208529282877157e-13
+        },
+        {
+          "name": "conditional variance",
+          "provider": "1",
+          "r": 4.545745817016023e-14,
+          "python": 3.861009094828636e-15,
+          "relDiff": 0.9150632426393975,
+          "absDiff": 4.1596449075331593e-14,
+          "of": 40
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1761.5584298419976,
+          "python": -1761.558429841995,
+          "relDiff": 1.5489035498887851e-15,
+          "absDiff": 2.7284841053187847e-12
+        }
+      ]
+    },
+    {
+      "id": "lgre-small-sigma",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "features": [
+        "x1",
+        "x2"
+      ],
+      "intercept": true,
+      "offset": false,
+      "text": false,
+      "boundary": true,
+      "converged": {
+        "python": true
+      },
+      "quantities": [
+        {
+          "name": "standard deviation σ",
+          "r": 0,
+          "python": 1.7100380864863298e-8,
+          "relDiff": null,
+          "absDiff": 1.7100380864863298e-8
+        },
+        {
+          "name": "coefficient",
+          "feature": "(Intercept)",
+          "r": -1.0809472880143618,
+          "python": -1.0809472880674196,
+          "relDiff": 4.908452149309265e-11,
+          "absDiff": 5.3057780391441156e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.7267469196508706,
+          "python": 0.7267469196801575,
+          "relDiff": 4.0298631396420406e-11,
+          "absDiff": 2.928690623349439e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.28705315748300336,
+          "python": -0.28705315756254823,
+          "relDiff": 2.7710850278661197e-10,
+          "absDiff": 7.95448706902846e-11
+        },
+        {
+          "name": "predicted effect",
+          "provider": "14",
+          "r": 0,
+          "python": 2.958595982539238e-15,
+          "of": 40,
+          "scale": 0,
+          "relDiff": null,
+          "absDiff": 2.958595982539238e-15
+        },
+        {
+          "name": "log-likelihood",
+          "r": -1761.5584298419883,
+          "python": -1761.5584298419944,
+          "relDiff": 3.485032987249785e-15,
+          "absDiff": 6.139089236967266e-12
+        }
+      ]
+    }
+  ]
+}

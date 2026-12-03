@@ -1,6 +1,6 @@
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
-import type { AnchorHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, TableHTMLAttributes } from 'react';
 import { CodeTabs } from '@/components/CodeTabs';
 import { ArrowheadCost } from '@/components/ArrowheadCost';
 import { BacktrackLadder } from '@/components/BacktrackLadder';
@@ -50,6 +50,7 @@ import { ReplayFacility } from '@/components/ReplayFacility';
 import { SmrLimits } from '@/components/SmrLimits';
 import { FrailtyShrinkage } from '@/components/FrailtyShrinkage';
 import { EffectAndCount } from '@/components/EffectAndCount';
+import { BorrowedStrength } from '@/components/BorrowedStrength';
 import { RecurrentReplay } from '@/components/RecurrentReplay';
 import { DispersionFunnel } from '@/components/DispersionFunnel';
 import { ObservedTrue } from '@/components/ObservedTrue';
@@ -59,11 +60,15 @@ import { RowsOrPatients } from '@/components/RowsOrPatients';
 function A({ href = '', ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />;
 }
+/** A Markdown table, in a box that scrolls sideways when its columns cannot fit a phone's width. */
+function Table(props: TableHTMLAttributes<HTMLTableElement>) {
+  return <div className="table-scroll"><table {...props} /></div>;
+}
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    ...components, a: A, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected, CaseMixSlopes, HiddenVariationFunnel, RobustNullFit, ShrinkagePlot, PatientByPatient, TestsBySize,
+    ...components, a: A, table: Table, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected, CaseMixSlopes, HiddenVariationFunnel, RobustNullFit, ShrinkagePlot, PatientByPatient, TestsBySize,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
-    FollowUpTime, HazardCurves, HazardRatioLab, SharedDeaths, SmrFunnel, ReplayFacility, SmrLimits, FrailtyShrinkage, RecurrentReplay, DispersionFunnel, ObservedTrue, SplitHalf, RowsOrPatients, EffectAndCount,
+    FollowUpTime, HazardCurves, HazardRatioLab, SharedDeaths, SmrFunnel, ReplayFacility, SmrLimits, FrailtyShrinkage, RecurrentReplay, DispersionFunnel, ObservedTrue, SplitHalf, RowsOrPatients, EffectAndCount, BorrowedStrength,
   };
 }

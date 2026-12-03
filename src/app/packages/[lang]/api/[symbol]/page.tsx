@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LensSync } from '@/components/LensSync';
 import { Status } from '@/components/Status';
-import { apiDoc, apiHref, apiIndex, capabilities, LANG_NAME, LANGS, type Lang } from '@/lib/data';
+import { apiDoc, apiHref, apiIndex, capabilities, LANG_NAME, LANGS, modelHref, type Lang } from '@/lib/data';
 import { highlight } from '@/lib/highlight';
 import { inline } from '@/lib/inline';
 
@@ -56,7 +56,7 @@ export default async function ApiPage({ params }: P) {
         <h1>{d.title}</h1>
         <p className="lede">{d.summary}</p>
         {impl && m && (
-          <div className="callout"><Status impl={impl} long /> <span style={{ marginLeft: 12 }}>Model: <Link href={m.page ? `/models/${m.id}/` : '/models/'}>{m.name}</Link></span></div>
+          <div className="callout"><Status impl={impl} long /> <span style={{ marginLeft: 12 }}>Model: <Link href={modelHref(m) ?? '/models/'}>{m.name}</Link></span></div>
         )}
         {listed(d.description).map((p, i) => typeof p === 'string'
           ? <p key={i} style={TEXT} dangerouslySetInnerHTML={{ __html: inline(p) }} />

@@ -80,3 +80,62 @@ for (const id of LOGISTIC) {
   }
 }
 write('parity/logistic-fe.json', lfe);
+
+// Logistic random effects: pprof_py's Laplace fits (nAGQ = 1) against lme4's glmer, each at its defaults and with its
+// optimizer's tolerances tightened, on pprof_spark's logistic-re fixtures. Both stop where their searches' tolerances
+// let them, so the tightened fits compare the optima. lgre-fractional is left out: glmer fits another model to
+// fractional outcomes. Predicted effects scatter around 0, so their differences are taken relative to the largest
+// effect; a reference value of exactly 0 (σ̂ on the boundary) has no relative difference.
+const LGRE = ['lgre-base', 'lgre-offset', 'lgre-nointercept', 'lgre-provider-level', 'lgre-extreme', 'lgre-text',
+  'lgre-many', 'lgre-shifted', 'lgre-small-sigma'];
+const lgre = {
+  source: { repo: 'pprof_spark', commit: commit('pprof_spark'), path: 'fixtures/logistic-re' },
+  references: { r: 'R 4.3.3, lme4 1.1.35.1', python: 'pprof_py 0.7.0' },
+  cases: [],
+};
+const relOrNull = (a, b) => (a === 0 && b !== 0 ? null : rel(a, b));
+for (const id of LGRE) {
+  const dir = `fixtures/logistic-re/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_lme4.json`)).nagq1;
+  const P = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`)).nagq1;
+  const terms = [...(meta.intercept === false ? [] : ['(Intercept)']), ...meta.features];
+  for (const fit of ['default', 'tight']) {
+    const g = R[fit], py = P[fit], quantities = [];
+    const one = (name, key) => {
+      const a = hexFloat(g[key][0]), b = hexFloat(py[key][0]);
+      quantities.push({ name, r: a, python: b, relDiff: relOrNull(a, b), absDiff: Math.abs(a - b) });
+    };
+    one('standard deviation σ', 'sigma');
+    if (g.beta.length !== terms.length) throw new Error(`${id}: ${g.beta.length} coefficients against ${terms.length} terms`);
+    g.beta.forEach((h, i) => {
+      const a = hexFloat(h), b = hexFloat(py.beta[i]);
+      quantities.push({ name: 'coefficient', feature: terms[i], r: a, python: b, relDiff: rel(a, b), absDiff: Math.abs(a - b) });
+    });
+    // both list the providers in sorted order (glmer's factor levels in the C locale, pprof_py's categories)
+    const a = g.blups.map(hexFloat), b = py.blups.map(hexFloat), largest = Math.max(...a.map(Math.abs));
+    if (a.length !== b.length || a.length !== py.providers.length) throw new Error(`${id}: provider counts differ`);
+    let j = 0;
+    a.forEach((v, k) => { if (Math.abs(v - b[k]) > Math.abs(a[j] - b[j])) j = k; });
+    quantities.push({
+      name: 'predicted effect', provider: String(py.providers[j]), r: a[j], python: b[j], of: a.length, scale: largest,
+      relDiff: largest === 0 ? null : Math.abs(a[j] - b[j]) / largest, absDiff: Math.abs(a[j] - b[j]),
+    });
+    const u = g.condvar.map(hexFloat), w = py.condvar.map(hexFloat);
+    let worst = null;
+    u.forEach((v, k) => {
+      const d = relOrNull(v, w[k]);
+      if (d !== null && (!worst || d > worst.relDiff)) {
+        worst = { name: 'conditional variance', provider: String(py.providers[k]), r: v, python: w[k], relDiff: d, absDiff: Math.abs(v - w[k]), of: u.length };
+      }
+    });
+    if (worst) quantities.push(worst);
+    one('log-likelihood', 'loglik');
+    lgre.cases.push({
+      id, fit, rows: meta.rows, providers: meta.providers, features: meta.features, intercept: meta.intercept !== false,
+      offset: !!meta.offset, text: !!meta.text, boundary: hexFloat(g.sigma[0]) === 0,
+      converged: { python: !!py.converged }, quantities,
+    });
+  }
+}
+write('parity/logistic-re.json', lgre);

@@ -27,7 +27,7 @@
 .rungs b { font-size: 17px; }
 .rungs span:not(.ladder) { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
 .rungs em { margin-top: auto; font-style: normal; font-size: 13px; color: var(--ink-3); }
-.rungs .ladder { transform: scale(1.35); transform-origin: left bottom; margin-bottom: 6px; }
+.rungs .ladder { align-self: flex-start; transform: scale(1.35); transform-origin: left bottom; margin-bottom: 6px; }
 .lifecycle h3 { margin: 0 0 4px; font-size: 21px; }
 .lifecycle > p { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
 .lifecycle dl { margin: 0; display: grid; gap: 10px; }

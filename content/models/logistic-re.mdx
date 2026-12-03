@@ -1,0 +1,242 @@
+<Depth id="idea" n={1}>Effects drawn from one population</Depth>
+
+As in the fixed-effects model, each provider has its own effect on the log-odds of the outcome, and the risk factors act the same way at every provider. Here the effects are also treated as draws from one normal distribution, whose spread $\sigma$ is estimated from all the providers together. A provider's effect is then predicted rather than estimated: what its own patients say is weighed against what the population of providers says.
+
+<Figure n={1} caption="One simulated facility whose true effect is 0.5 above the population's middle on the log-odds scale: at 40 patients, the facility of the fixed-effects page, with further patients drawn the same way up to 400. The risk factors' coefficients and the middle are taken as known, as they are once the model has been fitted to every facility. Dashed, the likelihood of its patients' outcomes; dotted, the population of effects, normal with standard deviation σ; solid, their product, whose peak is the facility's predicted effect. Each curve is scaled to a peak of 1. Change the facility's size and σ with the sliders.">
+  <BorrowedStrength />
+</Figure>
+
+With 40 patients, 12 of them readmitted, the facility's own estimate is 0.52 above the middle, as on [the fixed-effects page](/models/logistic-fe/#idea). With facilities spread by $\sigma = 0.5$, its predicted effect is 0.33: it keeps 64% of its own difference from the middle. A facility keeps more when its patients say more, or when facilities differ more: with 400 patients it keeps 95%, and at 40 patients with $\sigma = 1$, 88%. None of its first 15 patients was readmitted. From them alone the facility has no finite estimate, yet its predicted effect is finite: 0.40 below the middle.
+
+The share kept is close to $\sigma^2 V / (1 + \sigma^2 V)$, where $V = \sum_j p_{ij}(1 - p_{ij})$ measures how much the facility's outcomes say: 0.65 at 40 patients, with $V = 7.5$. That fraction is the reliability of the facility's own estimate, the share of its variance that comes from real differences between facilities rather than from chance, which [the reliability lesson](/learn/reliability/#use) measures directly.
+
+<Depth id="model" n={2}>The model</Depth>
+
+For record $j$ of provider $i$, with risk factors $Z_{ij}$,
+
+<Equation n={1}>
+
+$$
+\begin{aligned}
+\operatorname{logit}\, p_{ij} &= \mu + \alpha_i + Z_{ij}^{\top}\beta, \\
+\alpha_i &\sim N(0, \sigma^2), \\
+Y_{ij} &\sim \operatorname{Bernoulli}(p_{ij}).
+\end{aligned}
+$$
+
+</Equation>
+
+$\mu$ is the log-odds at the population's middle and $\sigma$ how much providers differ. The model assumes that the effects $\alpha_i$ are independent of each other and of the risk factors, and that records are independent given their provider's effect and their risk factors. Unlike under fixed effects, a characteristic of the provider itself, such as its size, can be a risk factor: $\alpha_i$ no longer absorbs everything that a provider's records share.
+
+$\mu$, $\beta$ and $\sigma$ maximize the likelihood with every provider's effect integrated out:
+
+<Equation n={2}>
+
+$$
+\begin{aligned}
+L(\mu, \beta, \sigma) &= \prod_i \int f_i(\alpha)\, d\alpha, \\
+f_i(\alpha) &= \phi_\sigma(\alpha) \prod_j p_{ij}^{Y_{ij}} (1 - p_{ij})^{1 - Y_{ij}},
+\end{aligned}
+$$
+
+</Equation>
+
+with $\phi_\sigma$ the normal density of mean 0 and standard deviation $\sigma$, and each $p_{ij}$ taken at $\alpha_i = \alpha$. The integrand $f_i$ is Figure 1's solid curve before scaling. Its peak is the provider's predicted effect $\hat\alpha_i$, where
+
+<Equation n={3}>
+
+$$
+\sum_j \bigl(Y_{ij} - \hat p_{ij}\bigr) = \frac{\hat\alpha_i}{\hat\sigma^2}.
+$$
+
+</Equation>
+
+Under fixed effects the right side is 0: at its own effect, a provider's expected count equals its observed count. Under random effects, the count expected at the predicted effect falls short of the observed count by $\hat\alpha_i / \hat\sigma^2$, and that gap is the pull toward the middle. In Figure 1, the 40 patients would expect 10.7 readmissions at the predicted effect, against the 12 they had: $12 - 0.33/0.5^2$. The predicted effect's conditional variance, given the data, is $v_i = 1 / \bigl(\sum_j \hat p_{ij}(1 - \hat p_{ij}) + 1/\hat\sigma^2\bigr)$.
+
+So the fit gives:
+
+- the coefficients $\hat\mu$ and $\hat\beta$, with standard errors, intervals and tests, and $\hat\sigma$, with a profile-likelihood interval;
+- a predicted effect $\hat\alpha_i$ for every provider, with its conditional variance $v_i$;
+- each provider's expected count at a reference effect $\alpha_0$, by default the median of the $\hat\alpha_i$, $E_i = \sum_j \operatorname{expit}(\hat\mu + \alpha_0 + Z_{ij}^{\top}\hat\beta)$, and from it the indirect standardized ratio $O_i / E_i$, as well as the direct one;
+- a Wald test of each provider against the reference, $z_i = (\hat\alpha_i - \alpha_0)/\sqrt{v_i}$, with a flag of −1, 0 or 1.
+
+R can also put the count expected at the predicted effect, $\sum_j \hat p_{ij}$, in the ratio's numerator instead of the observed count (`numerator = "predicted"`): the ratio is then pulled toward 1 as the effect is toward the middle.
+
+### When to use it
+
+- **To predict each provider's effect as accurately as possible.** Small providers are pulled toward the middle, which on average brings their predictions closer to the truth than their own estimates, as [Fixed or random effects](/learn/fixed-or-random-effects/#trade) shows. A provider with no events, or only events, needs no special treatment.
+- **To measure how much providers differ.** $\hat\sigma$ is that spread on the log-odds scale, beyond what the risk factors explain.
+- **To judge each provider on its own patients,** use [fixed effects](/models/logistic-fe/) and their exact tests instead: random effects make a small provider with a real problem look typical, by construction.
+- **When effects may follow case mix,** the risk factors' coefficients borrow from comparisons between providers and inherit their bias. Correlated random effects, below, avoid it; so do fixed effects.
+
+<h3 id="correlated">Correlated random effects</h3>
+
+Random effects assume that a provider's effect is unrelated to its patients' risk factors. If providers whose patients are sicker also give different care, $\hat\beta$ takes up part of that difference, as [the lesson shows](/learn/fixed-or-random-effects/#case-mix). The correlated random-effects model (Mundlak, 1978) lets the effect depend on the provider's means of the risk factors, $\bar Z_i$:
+
+<Equation n={4}>
+
+$$
+\alpha_i = \bar Z_i^{\top}\delta + u_i, \qquad u_i \sim N(0, \sigma^2).
+$$
+
+</Equation>
+
+$\beta$ is then learned from differences within providers, much as under fixed effects, while the $u_i$ are still pooled. R's `fit_logistic_cre()` fits the same model in another form: it splits each risk factor into its provider mean, `x1_between`, and the deviation from that mean, `x1_within`. The deviation's coefficient is $\beta$ and the mean's is $\beta + \delta$, so a between coefficient far from its within one is a sign that effects follow case mix. `decompose` names the risk factors to split; by default, all of them. pprof_py and pprof_spark fit the model once the same columns are added, as [the code below](#correlated-code) shows.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+Equation 2 has one integral per provider, and with yes-or-no outcomes none has a closed form. All three packages approximate them as lme4's `glmer` does.
+
+**[PIRLS with the Laplace approximation](/algorithms/pirls/)**, the default in all three, replaces each provider's integrand by the normal curve with the same peak and curvature. The peak is the provider's predicted effect, found by penalized iteratively reweighted least squares (PIRLS), and an outer search moves $\sigma$ and $\beta$. A first stage with the cheaper criterion nAGQ = 0, in which $\beta$ is estimated alongside the effects, gives the search its start.
+
+**Adaptive Gauss–Hermite quadrature** evaluates each integrand at several points around its peak instead of one, in R only: `fit_logistic_re(pd, nAGQ = 11)`. On the code section's data it moves $\hat\sigma$ from 0.4966 to 0.4972 and the coefficients by less than $10^{-4}$; those providers have 41 to 244 records each. The approximation errs most for small providers whose outcomes are all alike.
+
+**The searches differ.** R's `glmer` and pprof_py search without derivatives: BOBYQA in the first stage, then Nelder–Mead. pprof_spark computes the exact gradient of the Laplace criterion and searches by a bounded quasi-Newton method; each evaluation reads the records once, and every provider's peak is found inside its block of records. The searches stop where their tolerances let them, so the packages agree to those tolerances rather than to the last digit, as the next section shows.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The same fit, predicted effects, tests and standardized ratios in each package. Switch the language here or at the top of the page. Full references: [R](/packages/r/api/fit_mixed/), [Python](/packages/python/api/LogisticRandomEffectModel/), [Spark](/packages/spark/api/LogisticRE/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d  <- sim_kecc(n_providers = 200, seed = 1)
+pd <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+              patient = "patient")
+
+fit <- fit_logistic_re(pd)                  # lme4's glmer, Laplace approximation
+sqrt(fit$variance$alpha)                    # sigma, how much providers differ
+summary(fit)                                # beta, with standard errors and tests
+head(coef(fit)$alpha)                       # each provider's predicted effect
+tst <- test(fit)                            # Wald tests against the median effect
+sm  <- standardize(fit)                     # O / E at the median effect
+```
+
+```python
+from pprof_py import LogisticRandomEffectModel
+
+model = LogisticRandomEffectModel(max_iter_outer=2000)   # the default, 200, can stop early
+model.fit(df, y_var="readmitted", x_vars=["x1", "x2", "x3"], provider_var="facility")
+model.converged_                              # True once both stages have finished
+model.get_sigma()                             # sigma, how much facilities differ
+model.summary()                               # beta, with standard errors and tests
+model.get_random_effects().head(6)            # each facility's predicted effect
+tst = model.test(reference="median")          # Wald tests against the median effect
+sm  = model.calculate_standardized_measures()["indirect"]   # O / E at the median effect
+```
+
+```scala
+import pprof.spark.engine.logistic.{EffectReference, LogisticRE}
+import pprof.spark.engine.logistic.{LogisticREInference, LogisticRESpec}
+
+val spec = LogisticRESpec(outcome = "readmitted", features = Seq("x1", "x2", "x3"),
+                          provider = "facility")
+val fit  = LogisticRE.fit(df, spec)              // Laplace, by quasi-Newton with the exact gradient
+fit.search.converged                             // true once the search has finished
+fit.sigma                                        // sigma, how much facilities differ
+LogisticREInference.summary(fit)                 // beta, with standard errors and tests
+fit.providers                                    // each facility's predicted effect (blup) and se
+val tst = LogisticREInference.test(df, fit, reference = EffectReference.Median)   // Wald tests
+val sm  = LogisticREInference.measures(df, fit)("indirect")                       // O / E at the median
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, $\hat\sigma = 0.497$, with a 95% profile interval from 0.44 to 0.56 both in R, by lme4's `confint()` on `fit$model`, and in Python, by `profile_sigma()`. R at `glmer`'s defaults and pprof_py agree to $1.7 \times 10^{-5}$ in $\hat\sigma$ and $2.4 \times 10^{-5}$ in the coefficients, and they flag the same 67 providers: 32 below the median effect and 35 above. With the control below, R comes within $2.5 \times 10^{-6}$ of pprof_py in $\hat\sigma$ and $4.2 \times 10^{-6}$ in the coefficients.
+
+<h3 id="correlated-code">Correlated random effects in code</h3>
+
+R splits the risk factors itself; in Python and Spark, add each risk factor's provider mean and the deviation from it, then fit as above.
+
+<CodeTabs>
+
+```r
+cre <- fit_logistic_cre(pd)                 # every risk factor split into _within and _between
+summary(cre)                                # within: beta; between: beta + delta
+```
+
+```python
+risk = ["x1", "x2", "x3"]
+for x in risk:                                # each risk factor's facility mean, and the deviation from it
+    df[x + "_between"] = df.groupby("facility")[x].transform("mean")
+    df[x + "_within"] = df[x] - df[x + "_between"]
+cre = LogisticRandomEffectModel(max_iter_outer=2000)
+cre.fit(df, y_var="readmitted", provider_var="facility",
+        x_vars=[x + "_within" for x in risk] + [x + "_between" for x in risk])
+cre.summary()                                 # within: beta; between: beta + delta
+```
+
+```scala
+import org.apache.spark.sql.expressions.Window
+import org.apache.spark.sql.functions.{avg, col}
+
+val risk = Seq("x1", "x2", "x3")
+val byFacility = Window.partitionBy("facility")
+val split = risk.foldLeft(df) { (d, x) =>        // each risk factor's facility mean, and the deviation from it
+  d.withColumn(s"${x}_between", avg(col(x)).over(byFacility))
+    .withColumn(s"${x}_within", col(x) - col(s"${x}_between"))
+}
+val cre = LogisticRE.fit(split, LogisticRESpec("readmitted",
+  risk.map(_ + "_within") ++ risk.map(_ + "_between"), "facility"))
+LogisticREInference.summary(cre)                 // within: beta; between: beta + delta
+```
+
+</CodeTabs>
+
+The simulated providers' effects do not follow their case mix, and the fit is consistent with that: the within slopes, 0.501, −0.395 and 0.297, are close to the random-effects ones, and the between slopes, 0.59, −0.55 and 0.46, differ from them by less than their standard errors, 0.23 to 0.42. pprof_py, given the same columns, agrees with `fit_logistic_cre()` to $1.0 \times 10^{-4}$, the largest difference being in a between slope, which the data determine least well.
+
+### Where the packages differ
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Search for $\sigma$ and $\beta$ | lme4's `glmer`: BOBYQA, then Nelder–Mead | BOBYQA (Powell without nlopt), then Nelder–Mead | Newton with Brent's method on $\sigma$, then quasi-Newton with the exact gradient |
+| Default stopping | `glmer`'s defaults | 200 Nelder–Mead iterations, or changes below $10^{-7}$ | a gradient below $10^{-8}$ of the criterion's size |
+| Providers fitted | at least `cutoff` patients, 10 by default | all | all |
+| Outcomes | 0 or 1, or events out of trials | between 0 and 1 | between 0 and 1 |
+| Offset, or no intercept | no | yes | yes |
+| Integral over each effect | Laplace, or adaptive quadrature with `nAGQ` | Laplace | Laplace |
+| Standard errors of $\hat\beta$ | `glmer`'s default, from a numerical Hessian | given the predicted effects, as lme4's `use.hessian = FALSE` | as pprof_py |
+| Interval for $\sigma$ | lme4's profile, on `fit$model` | `profile_sigma()` | `profileSigma()` |
+| Default reference of the provider test | the median effect | 0 | 0 |
+| Standardized rates | proportions | percentages | percentages |
+| Correlated random effects | `fit_logistic_cre()` | add the columns | add the columns |
+
+The searches stop where their tolerances let them. R pprof calls `glmer` at its defaults, whose inner iterations stop at a relative change of $10^{-7}$: $\hat\sigma$ then lands $1.7 \times 10^{-5}$ from the optimum on the code section's data, and 0.12% from it on a fixture of 500 small providers. lme4's `glmerControl(tolPwrss = 1e-13)`, passed to `fit_logistic_re()` as its `control`, brings it within $5 \times 10^{-6}$ on every fixture case that R can fit. pprof_py's second stage stops after 200 Nelder–Mead iterations by default. With three risk factors it needs 210: `converged_` is False, although the estimates are within $2 \times 10^{-7}$ of the converged ones. With ten risk factors, they stop up to $6 \times 10^{-4}$ away. Set `max_iter_outer=2000` and check `converged_`.
+
+R fits only the providers that `pp_data()` includes, those with at least 10 patients by default. Random effects need no such rule, since a small provider's prediction is pulled toward the middle rather than left noisy: set `cutoff = 0` to fit every provider, as pprof_py and pprof_spark do. On the fixture of 500 providers with 4 to 12 records each, the default keeps 165 of them and puts $\hat\sigma$ at 0.646, against 0.674 with all 500.
+
+R pprof reports `glmer`'s default standard errors of $\hat\beta$, from a numerical Hessian of the criterion; pprof_py and pprof_spark use the information given the predicted effects. On the code section's data, R's are 0.06% to 0.17% larger.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's `LogisticRandomEffectModel` is compared with lme4's `glmer` with the Laplace approximation, the fit R pprof wraps, at both packages' defaults and with their searches' tolerances tightened. pprof_spark's fixtures hold ten synthetic cases: 40 providers of 20 to 148 records; the same with an offset, without an intercept, and with a risk factor of the provider itself; four providers of 6 to 9 records whose outcomes are all alike; providers that barely differ; a risk factor 1000 from zero; 30 providers with text keys; 500 providers of 4 to 12 records; and outcomes in eighths, to which `glmer` fits another model. pprof_spark's implementation, in progress, is tested against both packages on these cases. The numbers below are read from the fixtures when the site is built. [How every package is validated](/validation/)
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and lme4 1.1.35.1's glmer, in R 4.3.3, on pprof_spark's logistic random-effect fixtures: the largest over the coefficients and over the providers' conditional variances, and over the predicted effects relative to the largest effect. Both fits are tightened, except in the last two rows, which compare the two packages' defaults. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <PrecisionFromFixtures model="logistic-re" />
+</Figure>
+
+<div className="parity">
+  <ParityDigits model="logistic-re" id="lgre-base" fit="tight" name="standard deviation σ" />
+  <ParityDigits model="logistic-re" id="lgre-base" fit="tight" name="log-likelihood" />
+</div>
+
+The comparison is of two searches for the same optimum. Tightened, they agree to within $7 \times 10^{-7}$ in $\hat\sigma$, the coefficients, the predicted effects and their variances, and to within $2 \times 10^{-10}$ in the log-likelihood, which near its maximum changes with the square of a parameter's error. That holds on every case but three. Outcomes in eighths are another model to `glmer`. Where providers barely differ, both put $\hat\sigma$ on the boundary, `glmer` at 0 and pprof_py at $2 \times 10^{-8}$, and their coefficients agree to $3 \times 10^{-10}$. With a risk factor 1000 from zero, the tightened `glmer` fit, BOBYQA throughout, stops 0.17% from $\hat\sigma$. At the defaults, the difference is mostly `glmer`'s: on the 500-provider case its $\hat\sigma$ is 0.12% below the optimum, while pprof_py's default is within $10^{-7}$ of its tightened fit.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Estimation with the Laplace approximation, nAGQ 1 and 0 | lme4's `glmer` | Verified against lme4 | In progress |
+| Predicted effects and their conditional variances | lme4's `glmer` | Verified against lme4 | In progress |
+| Wald tests of providers, intervals, direct standardized measures | R pprof | Verified against R pprof | In progress |
+| Profile interval for $\sigma$ | lme4's profile | Verified against lme4 | In progress |
+
+### Known limitations
+
+- At their defaults, R stops $10^{-5}$ to $10^{-3}$ from the optimum and pprof_py may end its search after 200 iterations; use the settings above to compare them.
+- The Laplace approximation errs most for small providers whose outcomes are all alike; adaptive quadrature is in R only.
+- When providers differ no more than chance allows, $\hat\sigma$ is at or near 0 and the Wald tests say nothing: R reports them as missing and pprof_spark leaves the providers untested, while pprof_py's z-statistics are near 0 and it flags none.
+- Correlated random effects have a function of their own in R only.
+- pprof_spark's implementation is in progress: its checks pass in its own test environment, and its continuous integration has yet to report.
+
+<Note kind="review">For this page, R pprof 2.0.12's `fit_logistic_re()` was also run on the fixtures' records, with `cutoff = 0`. At `glmer`'s defaults its $\hat\sigma$ is up to 0.12% from pprof_py's tightened fit; with `glmerControl(tolPwrss = 1e-13)` as its control, within $5 \times 10^{-6}$ on every case R can fit, with log-likelihoods within $4 \times 10^{-7}$. That control keeps `glmer`'s default optimizers, and on the case with a risk factor 1000 from zero it stays within $1.1 \times 10^{-6}$, where the fixtures' tightened fit, BOBYQA throughout, does not.</Note>
