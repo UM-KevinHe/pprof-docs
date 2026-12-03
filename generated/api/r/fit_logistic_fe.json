@@ -7,8 +7,8 @@
   "model": "logistic-fe",
   "summary": "Fit the logistic model with fixed provider effects",
   "description": [
-    "Fits $\\mathrm{logit$\\, p_{ij} = \\gamma_i + Z_{ij}^\\top\\beta} with a binary or binomial outcome ($Y_{ij$ \\sim \\mathrm{Bin}(N_{ij}, p_{ij})}) by the serial blockwise inversion Newton (SerBIN) or block ascent Newton (BAN) algorithm, on the providers that `pp_data()` marked as included, optionally with Firth's penalty.",
-    "SerBIN updates provider effects and covariate coefficients jointly using the block structure of the information matrix; BAN alternates between the two blocks. Providers with no or all events are fitted (their effects sit at the bound); the tests treat them as the data allow. With `penalty = \"firth\"` the penalized log-likelihood $\\ell(\\gamma, \\beta) + \\frac12 \\log\\det I(\\gamma, \\beta)$ is maximized by a joint Newton step through the same block structure; the modified score adds $h_{ij$(\\frac12 - p_{ij})} to each row's residual, with $h_{ij$} the row's leverage $N_{ij$ p_{ij}(1 - p_{ij})\\, x_{ij}^\\top I^{-1} x_{ij}}. The estimates stay finite when a provider has no or all events. The computation follows ParaFLR (Shao and He, the `paraflr` package in UM-KevinHe/hpc-flr): the provider is the unit of parallel work, so the per-provider information blocks, leverages and scores are spread over `threads`; the results do not depend on the number of threads. `loglik`, `aic` and `bic` report the unpenalized log-likelihood at the penalized estimate; the penalized value is `penalized_loglik`."
+    "Fits $\\mathrm{logit}\\, p_{ij} = \\gamma_i + Z_{ij}^\\top\\beta$ with a binary or binomial outcome ($Y_{ij} \\sim \\mathrm{Bin}(N_{ij}, p_{ij})$) by the serial blockwise inversion Newton (SerBIN) or block ascent Newton (BAN) algorithm, on the providers that `pp_data()` marked as included, optionally with Firth's penalty.",
+    "SerBIN updates provider effects and covariate coefficients jointly using the block structure of the information matrix; BAN alternates between the two blocks. Providers with no or all events are fitted (their effects sit at the bound); the tests treat them as the data allow. With `penalty = \"firth\"` the penalized log-likelihood $\\ell(\\gamma, \\beta) + \\frac12 \\log\\det I(\\gamma, \\beta)$ is maximized by a joint Newton step through the same block structure; the modified score adds $h_{ij}(\\frac12 - p_{ij})$ to each row's residual, with $h_{ij}$ the row's leverage $N_{ij} p_{ij}(1 - p_{ij})\\, x_{ij}^\\top I^{-1} x_{ij}$. The estimates stay finite when a provider has no or all events. The computation follows ParaFLR (Shao and He, the `paraflr` package in UM-KevinHe/hpc-flr): the provider is the unit of parallel work, so the per-provider information blocks, leverages and scores are spread over `threads`; the results do not depend on the number of threads. `loglik`, `aic` and `bic` report the unpenalized log-likelihood at the penalized estimate; the penalized value is `penalized_loglik`."
   ],
   "signatures": [
     "fit_logistic_fe(\n  data,\n  algorithm = c(\"SerBIN\", \"BAN\"),\n  penalty = c(\"none\", \"firth\"),\n  max_iter = 10000,\n  tol = 1e-05,\n  bound = 10,\n  backtrack = TRUE,\n  threads = 1,\n  stop = c(\"beta\", \"relch\", \"ratch\", \"all\", \"or\"),\n  auc = FALSE,\n  message = FALSE\n)"
@@ -39,7 +39,7 @@
         },
         {
           "name": "bound",
-          "description": "provider effects are kept within \\verb{median(gamma) +/- bound} during the iterations. Default 10."
+          "description": "provider effects are kept within `median(gamma) +/- bound` during the iterations. Default 10."
         },
         {
           "name": "backtrack",
@@ -81,7 +81,7 @@
       },
       {
         "name": "loglik, aic, bic",
-        "description": "binomial log-likelihood (without the constant $\\log\\binom{N${Y}}) and the information criteria."
+        "description": "binomial log-likelihood (without the constant $\\log\\binom{N}{Y}$) and the information criteria."
       },
       {
         "name": "penalized_loglik",

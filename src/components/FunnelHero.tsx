@@ -45,7 +45,9 @@ function status(p: Provider, level: Level): Status {
   const [lo, hi] = limits(p.E, Z[level]);
   return p.ratio > hi ? 'above' : p.ratio < lo ? 'below' : 'nd';
 }
-const size = (p: Provider) => 2.3 + 0.42 * Math.sqrt(p.E);
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const size = (p: Provider) => r2(2.3 + 0.42 * Math.sqrt(p.E));
 function shape(p: Provider, view: View, st: Status): { d: string; cls: string } {
   const s = size(p);
   if (view === 'ranked') {
@@ -79,9 +81,9 @@ export function FunnelHero() {
 
   const H = W < 560 ? 340 : Math.round(Math.min(460, Math.max(360, W * 0.36)));
   const M = { l: W < 560 ? 40 : 54, r: 14, t: 14, b: 46 };
-  const xFunnel = (E: number) => M.l + ((Math.log(E) - Math.log(2.6)) / (Math.log(175) - Math.log(2.6))) * (W - M.l - M.r);
-  const xRank = (k: number) => M.l + 6 + (k / (N - 1)) * (W - M.l - M.r - 12);
-  const yOf = (v: number) => M.t + (1 - Math.min(v, 3.05) / 3.05) * (H - M.t - M.b);
+  const xFunnel = (E: number) => r2(M.l + ((Math.log(E) - Math.log(2.6)) / (Math.log(175) - Math.log(2.6))) * (W - M.l - M.r));
+  const xRank = (k: number) => r2(M.l + 6 + (k / (N - 1)) * (W - M.l - M.r - 12));
+  const yOf = (v: number) => r2(M.t + (1 - Math.min(v, 3.05) / 3.05) * (H - M.t - M.b));
   const xOf = (p: Provider) => (view === 'ranked' ? xRank(p.rank) : xFunnel(p.E));
 
   const statuses = useMemo(() => new Map(PROVIDERS.map((p) => [p.id, status(p, level)])), [level]);

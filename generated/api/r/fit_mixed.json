@@ -6,7 +6,7 @@
   "title": "fit_logistic_re(), fit_linear_re()",
   "summary": "Fit random-effect and correlated-random-effect provider models",
   "description": [
-    "Wrappers around `lme4::glmer()` (binary and binomial outcomes) and `lme4::lmer()` (continuous outcomes) that fit a random provider intercept, \\deqn{g(E[Y_{ij}]) = \\mu + \\alpha_i + Z_{ij}^\\top\\beta, \\qquad \\alpha_i \\sim N(0, \\sigma_\\alpha^2),} on the providers that `pp_data()` marked as included. The correlated random-effect (CRE) models add the Mundlak within-between decomposition of selected covariates: for each decomposed covariate the provider mean (\\verb{<name>_between}) and the deviation from it (\\verb{<name>_within}) enter the model instead of the covariate itself, which lets the random intercept be correlated with the covariates' provider means."
+    "Wrappers around `lme4::glmer()` (binary and binomial outcomes) and `lme4::lmer()` (continuous outcomes) that fit a random provider intercept, $$g(E[Y_{ij}]) = \\mu + \\alpha_i + Z_{ij}^\\top\\beta, \\qquad \\alpha_i \\sim N(0, \\sigma_\\alpha^2),$$ on the providers that `pp_data()` marked as included. The correlated random-effect (CRE) models add the Mundlak within-between decomposition of selected covariates: for each decomposed covariate the provider mean (`<name>_between`) and the deviation from it (`<name>_within`) enter the model instead of the covariate itself, which lets the random intercept be correlated with the covariates' provider means."
   ],
   "signatures": [
     "fit_logistic_re(data, ...)\n\nfit_logistic_cre(data, decompose = NULL, ...)\n\nfit_linear_re(data, ...)\n\nfit_linear_cre(data, decompose = NULL, ...)"

@@ -43,7 +43,7 @@
           "name": "cutoff",
           "type": "int",
           "default": "10",
-          "description": "Screening keeps groups with more than ``cutoff`` records."
+          "description": "Screening keeps groups with more than `cutoff` records."
         },
         {
           "name": "threshold_cor",
@@ -120,7 +120,7 @@
           "name": "order_var",
           "type": "Optional[str]",
           "default": "None",
-          "description": "Column that orders each patient's rows, such as a discharge date, for the stabilized tests of test() (``\"stabilized_wald\"``, ``\"stabilized_score\"``); ties keep the input order. The order is recorded before any data preparation sorts the rows. Without it those tests take each patient's rows in input order, with a warning."
+          "description": "Column that orders each patient's rows, such as a discharge date, for the stabilized tests of test() (`\"stabilized_wald\"`, `\"stabilized_score\"`); ties keep the input order. The order is recorded before any data preparation sorts the rows. Without it those tests take each patient's rows in input order, with a warning."
         },
         {
           "name": "use_dataprep",
@@ -196,7 +196,7 @@
     },
     {
       "name": "variances_",
-      "description": "Inverse-information variances: ``'beta'`` (covariance matrix of the covariate effects), ``'gamma'`` (variance of each provider effect, R's ``logis_fe_var``) and ``'gamma_case_mix'`` (variance of each provider effect at the average case mix, ``Var(gamma_j + xbar' beta)``, which the provider tests and direct measures use; C34)."
+      "description": "Inverse-information variances: `'beta'` (covariance matrix of the covariate effects), `'gamma'` (variance of each provider effect, R's `logis_fe_var`) and `'gamma_case_mix'` (variance of each provider effect at the average case mix, `Var(gamma_j + xbar' beta)`, which the provider tests and direct measures use; C34)."
     },
     {
       "name": "fitted_",

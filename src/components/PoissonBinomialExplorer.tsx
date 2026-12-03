@@ -38,6 +38,9 @@ function useWidth<T extends Element>(): [React.RefObject<T | null>, number] {
   return [ref, w];
 }
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** A facility's exact null distribution next to the normal approximation, with both tails at the observed count. */
 export function PoissonBinomialExplorer() {
   const [n, setN] = useState(30);
@@ -64,7 +67,7 @@ export function PoissonBinomialExplorer() {
   const H = W < 520 ? 230 : 270, M = { l: 44, r: 12, t: 14, b: 38 };
   const span = hi - lo + 1, bw = (W - M.l - M.r) / span;
   const ymax = Math.max(...f.slice(lo, hi + 1)) * 1.12;
-  const X = (k: number) => M.l + (k - lo + 0.5) * bw, Y = (v: number) => M.t + (1 - v / ymax) * (H - M.t - M.b);
+  const X = (k: number) => r2(M.l + (k - lo + 0.5) * bw), Y = (v: number) => r2(M.t + (1 - v / ymax) * (H - M.t - M.b));
   let curve = '';
   for (let x = lo - 0.5; x <= hi + 0.5; x += 0.1) {
     const v = Math.exp(-0.5 * ((x - mu) / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI));

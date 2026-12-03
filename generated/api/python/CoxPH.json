@@ -7,7 +7,7 @@
   "model": "cox",
   "summary": "Cox Proportional Hazards regression, fit by maximizing the (Breslow, by default) partial likelihood via Newton-Raphson.",
   "description": [
-    "Designed to reproduce R's `survival::coxph()` as closely as numerically possible for the supported feature set: right-censored and left-truncated data, strata, offsets, and observation weights. See the R compatibility notes (``docs/source/survival/R_COMPATIBILITY.md``) for the conventions matched and the known differences/limitations."
+    "Designed to reproduce R's `survival::coxph()` as closely as numerically possible for the supported feature set: right-censored and left-truncated data, strata, offsets, and observation weights. See the R compatibility notes (`docs/source/survival/R_COMPATIBILITY.md`) for the conventions matched and the known differences/limitations."
   ],
   "signatures": [
     "class CoxPH(ties=\"breslow\", fit_intercept=False, max_iter=20, eps=1e-09, confidence_level=0.95, robust=False)",
@@ -62,7 +62,7 @@
           "name": "duration",
           "type": "Series or ndarray or None",
           "default": null,
-          "description": "Follow-up time (right-censored data).  Mutually exclusive with ``start`` / ``stop``."
+          "description": "Follow-up time (right-censored data).  Mutually exclusive with `start` / `stop`."
         },
         {
           "name": "event",
@@ -74,7 +74,7 @@
           "name": "start, stop",
           "type": "Series or ndarray or None",
           "default": null,
-          "description": "Entry and exit times for counting-process (left-truncated) data.  Mutually exclusive with ``duration``."
+          "description": "Entry and exit times for counting-process (left-truncated) data.  Mutually exclusive with `duration`."
         },
         {
           "name": "strata",
@@ -98,7 +98,7 @@
           "name": "cluster",
           "type": "Series or ndarray or None",
           "default": null,
-          "description": "Cluster identifiers for robust (sandwich) standard errors. Implies ``robust=True``.  If omitted and ``robust=True``, each row is its own cluster."
+          "description": "Cluster identifiers for robust (sandwich) standard errors. Implies `robust=True`.  If omitted and `robust=True`, each row is its own cluster."
         }
       ]
     }
@@ -178,17 +178,17 @@
     {
       "name": "predict_linear",
       "signature": "predict_linear(X, offset=None)",
-      "summary": "Linear predictor ``X @ coef_ + offset``."
+      "summary": "Linear predictor `X @ coef_ + offset`."
     },
     {
       "name": "predict_partial_hazard",
       "signature": "predict_partial_hazard(X, offset=None)",
-      "summary": "Partial hazard ``exp(X @ coef_ + offset)``."
+      "summary": "Partial hazard `exp(X @ coef_ + offset)`."
     },
     {
       "name": "predict",
       "signature": "predict(X, offset=None)",
-      "summary": "Alias for ``predict_partial_hazard``."
+      "summary": "Alias for `predict_partial_hazard`."
     },
     {
       "name": "predict_cumulative_hazard",

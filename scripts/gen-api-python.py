@@ -38,9 +38,39 @@ def params(lines):
     return res
 
 def paragraphs(lines):
-    # a docstring's "- item" lines become paragraphs of their own instead of running together
+    # a docstring's "- item" lines become paragraphs of their own instead of running together;
+    # "* item" lines, an RST list, become paragraphs marked "• ", which the API page shows as a list
     text = re.sub(r'(^|\n)-\s+', '\n\n', '\n'.join(lines))
+    text = re.sub(r'(^|\n)\*\s+', '\n\n\u2022 ', text)
     return [re.sub(r'\s+', ' ', p).strip() for p in text.split('\n\n') if p.strip()]
+
+ROLE = re.compile(r':(?:py:)?(func|meth|class|attr|mod|obj|data|exc|math):`(~?)([^`]+)`')
+
+def rst(t):
+    """reStructuredText's inline markup to the site's: ``literal`` and roles become `code`, :math: becomes $TeX$."""
+    if not isinstance(t, str):
+        return t
+    def role(m):
+        kind, tilde, target = m.groups()
+        if kind == 'math':
+            return '$%s$' % target
+        name = target.split('.')[-1] if tilde else target
+        return '`%s%s`' % (name, '()' if kind in ('func', 'meth') and not name.endswith(')') else '')
+    return re.sub(r'``(.+?)``', r'`\1`', ROLE.sub(role, t), flags=re.S)
+
+def tidy(out):
+    out['summary'] = rst(out['summary'])
+    out['description'] = [rst(p) for p in out['description']]
+    for g in out['paramGroups']:
+        for p in g['params']:
+            p['description'] = rst(p['description'])
+    for a in out['attributes']:
+        a['name'] = re.sub(r'``(.+?)``', r'\1', a['name'])      # names are shown as code already
+        if 'description' in a:
+            a['description'] = rst(a['description'])
+    for m in out['methods']:
+        m['summary'] = rst(m['summary'])
+    return out
 
 def show(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -100,5 +130,5 @@ for cfg in CFG:
     }
     target = ROOT / 'generated' / 'api' / 'python' / f"{cfg['symbol']}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(out, indent=2) + '\n')
+    target.write_text(json.dumps(tidy(out), indent=2) + '\n')
     print('  wrote generated/api/python/%s.json' % cfg['symbol'])

@@ -7,7 +7,7 @@
   "model": "linear-fe",
   "summary": "Fit the linear model with fixed provider effects",
   "description": [
-    "Fits $Y_{ij$ = \\gamma_i + Z_{ij}^\\top\\beta + \\epsilon_{ij}} by least squares on the providers that `pp_data()` marked as included. The covariate coefficients come from the within-provider regression (every variable centred at its provider mean), so no provider dummy variables are formed; the provider effects are $\\hat\\gamma_i = \\bar Y_i - \\bar Z_i^\\top\\hat\\beta$."
+    "Fits $Y_{ij} = \\gamma_i + Z_{ij}^\\top\\beta + \\epsilon_{ij}$ by least squares on the providers that `pp_data()` marked as included. The covariate coefficients come from the within-provider regression (every variable centred at its provider mean), so no provider dummy variables are formed; the provider effects are $\\hat\\gamma_i = \\bar Y_i - \\bar Z_i^\\top\\hat\\beta$."
   ],
   "signatures": [
     "fit_linear_fe(data)"
@@ -48,7 +48,7 @@
       },
       {
         "name": "vcov_beta",
-        "description": "$\\hat\\sigma^2 (\\tilde Z^\\top \\tilde Z)^{-1$} with $\\tilde Z$ the within-centred covariates."
+        "description": "$\\hat\\sigma^2 (\\tilde Z^\\top \\tilde Z)^{-1}$ with $\\tilde Z$ the within-centred covariates."
       },
       {
         "name": "data, vars, sizes, cutoff, rows",

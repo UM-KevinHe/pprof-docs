@@ -1,0 +1,81 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "iur",
+  "title": "iur()",
+  "model": "reliability",
+  "summary": "Inter-unit reliability of a provider measure",
+  "description": [
+    "The fraction of the variation of a provider-level measure that reflects true differences between providers rather than within-provider sampling noise, $\\mathrm{IUR} = \\sigma^2_b / (\\sigma^2_b + \\sigma^2_w / n')$, from an ANOVA-type decomposition of the measure's variance (He et al. 2019). Three estimators, chosen by `method`:",
+    "• `\"direct\"` uses provider-level estimates and their standard errors (for instance a standardized rate and the `se_rate` of `standardize()`);",
+    "• `\"bootstrap\"` resamples the rows of every provider with replacement and takes the variance of the resampled measures as the within-provider variance;",
+    "• `\"split_half\"` splits every provider's rows into two random halves and converts the agreement of the two halves' measures across providers into a reliability by the Spearman-Brown formula $2r / (1 + r)$; six agreement coefficients are reported (weighted kappa, Kendall's tau and Spearman's rho of the measures cut into ordered categories, and Pearson's r, Kendall's tau and Spearman's rho of the measures themselves).",
+    "With sizes $n_i$, within variances $v_i$ of the provider-level measure and measures $T_i$: the pooled within variance $s^2_{w} = \\sum (n_i - 1) v_i / \\sum (n_i - 1)$, the effective size $n' = (N - \\sum n_i^2 / N) / (m - 1)$, the total variance $s^2_t = \\sum n_i (T_i - \\bar T)^2 / (n'(m - 1))$ with $\\bar T$ the size-weighted mean, the between variance $s^2_b = s^2_t - s^2_w$, and $\\mathrm{IUR} = s^2_b / s^2_t$. The reported `s2_within` is $n' s^2_w$, the record-level within variance, so that the reliability of a provider of size $n$ is $s^2_b / (s^2_b + s2\\_within / n)$ (see `iur_curve()`)."
+  ],
+  "signatures": [
+    "iur(\n  method = c(\"direct\", \"bootstrap\", \"split_half\"),\n  estimate = NULL,\n  se = NULL,\n  size = NULL,\n  obs = NULL,\n  expected = NULL,\n  provider = NULL,\n  n_boot = 100,\n  n_iter = 10,\n  category_probs = c(0.1, 0.3, 0.7, 0.9),\n  measure = NULL,\n  seed = NULL\n)\n\nratio_measure(obs, expected, provider)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "method",
+          "description": "`\"direct\"`, `\"bootstrap\"` or `\"split_half\"`."
+        },
+        {
+          "name": "estimate, se",
+          "description": "provider-level estimates and standard errors (direct method)."
+        },
+        {
+          "name": "size",
+          "description": "number of observations per provider."
+        },
+        {
+          "name": "obs, expected",
+          "description": "observed and expected outcome per row (patient; bootstrap and split-half methods)."
+        },
+        {
+          "name": "provider",
+          "description": "provider identifier per row."
+        },
+        {
+          "name": "n_boot",
+          "description": "number of bootstrap replicates. Default 100."
+        },
+        {
+          "name": "n_iter",
+          "description": "number of random splits. Default 10."
+        },
+        {
+          "name": "category_probs",
+          "description": "quantile probabilities that cut the measures into ordered categories for the categorical coefficients."
+        },
+        {
+          "name": "measure",
+          "description": "a function `(obs, expected, provider)` returning one value per provider in sorted provider order; by default the ratio of sums $\\sum O / \\sum E$."
+        },
+        {
+          "name": "seed",
+          "description": "optional seed; the session's random-number state is restored afterwards."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `pp_iur`: a list with `method`, `iur` (for the split-half method a named vector of the six coefficients' reliabilities), and for the direct and bootstrap methods `s2_between`, `s2_within`, `n_prime`, `n_providers`, `providers`, `sizes`, `measure`, `iur_providers` (each provider's reliability at its own size) and, for the bootstrap, the `replicates` matrix; for the split-half method `iterations` (one row per split) and `excluded` (providers with fewer than two rows).",
+    "items": []
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 30, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_logistic_fe(pd)\nexpected <- stats::median(coef(fit)$gamma) + fit$linear_predictor\nexpected <- stats::plogis(expected)\nboot <- iur(\"bootstrap\", obs = fit$data$y, expected = expected,\n            provider = fit$data$provider, n_boot = 50, seed = 1)\nboot\niur_curve(boot)",
+    "source": "man/iur.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/reliability_iur.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L76"
+  }
+}

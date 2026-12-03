@@ -62,7 +62,7 @@
           "name": "X",
           "type": "DataFrame or ndarray, shape (n_samples, n_features)",
           "default": null,
-          "description": "duration, event, start, stop, strata, offset, sample_weight Same as ``CoxPH.fit``."
+          "description": "duration, event, start, stop, strata, offset, sample_weight Same as `CoxPH.fit`."
         }
       ]
     }
@@ -81,7 +81,7 @@
       "description": "Smallest lambda at which every penalized coefficient is 0 (see `algorithms/coordinate_descent.py::compute_lambda_max`). 0 if every feature is unpenalized."
     },
     {
-      "name": "``log_likelihood_path_``, ``deviance_ratio_path_``, ``n_nonzero_path_``",
+      "name": "log_likelihood_path_, deviance_ratio_path_, n_nonzero_path_",
       "description": "Per-lambda partial log-likelihood, glmnet-style deviance ratio (`utils/deviance.py`), and count of exactly-nonzero coefficients (glmnet's `df`)."
     },
     {
@@ -93,8 +93,8 @@
       "description": "The `xs` divisor applied to each column before fitting (all 1s if `standardize=False`)."
     },
     {
-      "name": "``coef_``, ``lambda_``",
-      "description": "Only set when the resolved `lambda_path_` has exactly one value (a single explicit `lambda_path` scalar, or a user-supplied length-1 sequence) -- the natural case of \"just fit one penalized model\". Use `coef_at()` or index `coef_path_` directly otherwise. ``n_obs_``, ``n_events_``, ``n_features_in_``, ``feature_names_in_``, ``converged_path_``, ``n_iter_path_`` : See `CoxPH` for the analogous non-path attributes."
+      "name": "coef_, lambda_",
+      "description": "Only set when the resolved `lambda_path_` has exactly one value (a single explicit `lambda_path` scalar, or a user-supplied length-1 sequence) -- the natural case of \"just fit one penalized model\". Use `coef_at()` or index `coef_path_` directly otherwise. `n_obs_`, `n_events_`, `n_features_in_`, `feature_names_in_`, `converged_path_`, `n_iter_path_` : See `CoxPH` for the analogous non-path attributes."
     }
   ],
   "methods": [],

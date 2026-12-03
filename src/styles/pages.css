@@ -229,6 +229,8 @@ table.data td code { font-family: var(--f-mono); font-size: 12.5px; }
    API reference
    ========================================================================== */
 .api { display: grid; grid-template-columns: 240px minmax(0, 1fr) 200px; gap: 48px; padding-top: 36px; padding-bottom: 96px; }
+.api-deqn { display: block; overflow-x: auto; overflow-y: hidden; margin: 10px 0; }
+.api-deqn .katex-display { margin: 0; }
 .api-tree { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 24px); align-self: start; font-size: 14px; max-height: calc(100vh - var(--header-h) - 48px); overflow-y: auto; padding-right: 6px; }
 .api-tree-toggle { display: none; width: 100%; align-items: center; justify-content: space-between; gap: 10px; height: 42px; padding: 0 14px; border: 1px solid var(--rule); border-radius: var(--r-m); background: var(--paper-2); cursor: pointer; font-weight: 500; margin-bottom: 10px; }
 .api-tree-toggle svg { width: 16px; height: 16px; transition: transform .2s; }

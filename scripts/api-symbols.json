@@ -24,6 +24,11 @@
     {
       "symbol": "var_select",
       "rd": "man/var_select.Rd"
+    },
+    {
+      "symbol": "iur",
+      "rd": "man/iur.Rd",
+      "model": "reliability"
     }
   ],
   "python": [
@@ -86,6 +91,21 @@
         "file": "README.md",
         "after": "### Penalized Cox regression"
       }
+    },
+    {
+      "symbol": "BootstrapIUR",
+      "file": "pprof_py/measures/iur/bootstrap.py",
+      "model": "reliability"
+    },
+    {
+      "symbol": "DirectIUR",
+      "file": "pprof_py/measures/iur/direct.py",
+      "model": "reliability"
+    },
+    {
+      "symbol": "SplitHalfIUR",
+      "file": "pprof_py/measures/iur/split_half.py",
+      "model": "reliability"
     }
   ],
   "spark": [

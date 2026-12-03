@@ -39,6 +39,9 @@ function simulate(rho: number) {
   return { pts, zbar, ybar, within, pooled, mz, my, gammaHat: ybar.map((y, i) => y - within * zbar[i]) };
 }
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** Pooled against within slopes for simulated providers, and the demeaning that isolates within-provider variation. */
 export function WithinSlope() {
   const [rho, setRho] = useState(0.8);
@@ -46,8 +49,8 @@ export function WithinSlope() {
   const [box, W] = useWidth<HTMLDivElement>();
   const s = useMemo(() => simulate(rho), [rho]);
   const H = W < 520 ? 290 : 330, M = { l: 30, r: 12, t: 14, b: 38 };
-  const X = (v: number) => M.l + ((v + X_MAX) / (2 * X_MAX)) * (W - M.l - M.r);
-  const Y = (v: number) => M.t + ((Y_MAX - v) / (2 * Y_MAX)) * (H - M.t - M.b);
+  const X = (v: number) => r2(M.l + ((v + X_MAX) / (2 * X_MAX)) * (W - M.l - M.r));
+  const Y = (v: number) => r2(M.t + ((Y_MAX - v) / (2 * Y_MAX)) * (H - M.t - M.b));
   const dev = view === 'deviations';
   const line = (x0: number, x1: number, a: number, b: number) => ({ x1: X(x0), x2: X(x1), y1: Y(a + b * x0), y2: Y(a + b * x1) });
 

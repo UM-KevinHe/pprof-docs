@@ -40,6 +40,9 @@ function readmissions(draws: Float64Array, p: number): number {
 }
 const pct = (v: number) => `${Math.round(100 * v)}%`;
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /**
  * Simulated facilities on the funnel when they differ in ways the model does not record. With `calibrate`, the reader
  * can switch from N(0, 1) to an empirical null fitted within each quarter of the facilities by size.
@@ -69,8 +72,8 @@ export function HiddenVariationFunnel({ calibrate = false }: { calibrate?: boole
 
   // the funnel
   const H = W < 520 ? 270 : 310, M = { l: 30, r: 12, t: 14, b: 40 };
-  const X = (e: number) => M.l + (Math.log(e / E_MIN) / Math.log(E_MAX / E_MIN)) * (W - M.l - M.r);
-  const Y = (v: number) => M.t + (1 - Math.max(0, Math.min(Y_MAX, v)) / Y_MAX) * (H - M.t - M.b);
+  const X = (e: number) => r2(M.l + (Math.log(e / E_MIN) / Math.log(E_MAX / E_MIN)) * (W - M.l - M.r));
+  const Y = (v: number) => r2(M.t + (1 - Math.max(0, Math.min(Y_MAX, v)) / Y_MAX) * (H - M.t - M.b));
   const cuts = quarters.slice(0, -1).map((q, g) => Math.sqrt(q.hi * quarters[g + 1].lo));
   const segments = kind === 'theory'
     ? [{ x0: E_MIN, x1: E_MAX, f: THEORY }]

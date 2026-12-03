@@ -11,13 +11,16 @@ const PATIENTS = (() => {
   return Array.from({ length: 16 }, () => ({ x: -1.8 + 3.6 * r(), u: r() })).sort((a, b) => a.x - b.x);
 })();
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** One facility's patients: expected probabilities at a typical facility, observed outcomes, and their ratio. */
 export function ObservedExpected() {
   const [mix, setMix] = useState(0);
   const [effect, setEffect] = useState(0.35);
   const [box, w] = useWidth<HTMLDivElement>(640);
   const h = w < 520 ? 230 : 260, m = { l: 40, r: 8, t: 8, b: 30 }, top = m.t + 26;
-  const Y = (p: number) => top + (1 - p) * (h - m.b - top);
+  const Y = (p: number) => r2(top + (1 - p) * (h - m.b - top));
   const cw = (w - m.l - m.r) / PATIENTS.length, sq = Math.min(13, cw * 0.55);
   const rows = PATIENTS.map((p, j) => {
     const x = p.x + mix, expected = sigmoid(TYPICAL + BETA * x), own = sigmoid(TYPICAL + effect + BETA * x);

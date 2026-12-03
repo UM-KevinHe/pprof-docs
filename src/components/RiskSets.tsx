@@ -14,6 +14,9 @@ const PATIENTS: Patient[] = ([
 const EVENTS = PATIENTS.filter((p) => p.ev).sort((p, q) => p.b - q.b);
 const atRisk = (p: Patient, t: number) => p.a < t && t <= p.b;
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** Twelve patients at two providers, a movable time, and each event's factor in the partial likelihood. */
 export function RiskSets() {
   const [t, setTime] = useState(23);
@@ -35,7 +38,7 @@ export function RiskSets() {
     if (gi === 0) y += 8;
   });
   const H = y + 44;
-  const X = (time: number) => L + (time / 60) * (W - L - R - 14);
+  const X = (time: number) => r2(L + (time / 60) * (W - L - R - 14));
 
   const setT = (value: number, snap: boolean) => {
     let v = Math.max(0, Math.min(60, value));
@@ -102,7 +105,7 @@ export function RiskSets() {
                 {p.a > 0 && <line x1={X(p.a)} x2={X(p.a)} y1={yy - 5} y2={yy + 5} style={{ stroke: 'var(--ink-3)', strokeWidth: 1.5 }} />}
                 {p.ev ? <circle cx={X(p.b)} cy={yy} r={5.5} className={`ev${event === p ? ' is-now' : ''}`} />
                   : <line x1={X(p.b)} x2={X(p.b)} y1={yy - 6} y2={yy + 6} className="cens" />}
-                <rect x={W - R + 6} y={yy - 5} width={Math.max(3, ((R - 30) * p.r) / 2.1)} height={10} rx={2} className={`rbar${on ? ' at-risk' : ''}`} />
+                <rect x={W - R + 6} y={yy - 5} width={r2(Math.max(3, ((R - 30) * p.r) / 2.1))} height={10} rx={2} className={`rbar${on ? ' at-risk' : ''}`} />
                 {!narrow && <text x={W - 6} y={yy + 4} textAnchor="end" style={{ fontSize: 11 }}>{p.r.toFixed(2)}</text>}
               </g>
             );

@@ -1,0 +1,125 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "SplitHalfIUR",
+  "title": "SplitHalfIUR",
+  "model": "reliability",
+  "summary": "Split-half correlation-based IUR estimation.",
+  "description": [
+    "Estimates reliability by repeatedly splitting each group's observations into two random halves, computing the measure on each half independently, and measuring the correlation between halves across groups. Six agreement metrics are computed:",
+    "\u2022 **Categorised** (ordinal bins): weighted Cohen's kappa, Kendall tau, and Spearman rho.",
+    "\u2022 **Continuous**: Pearson, Kendall tau, and Spearman rho.",
+    "Each correlation is converted to IUR via the Spearman-Brown formula: `IUR = 2r / (1 + r)`."
+  ],
+  "signatures": [
+    "class SplitHalfIUR(n_iter=10, category_probs=None, measure_fn=None, seed=None)",
+    "SplitHalfIUR.fit(obs, exp, groups)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "n_iter",
+          "type": "int",
+          "default": "10",
+          "description": "Number of split-half iterations."
+        },
+        {
+          "name": "category_probs",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "Quantile probabilities used to create ordinal bins. If *None*, uses `[0.1, 0.3, 0.7, 0.9]`."
+        },
+        {
+          "name": "measure_fn",
+          "type": "callable or None",
+          "default": "None",
+          "description": "See `BootstrapIUR`."
+        },
+        {
+          "name": "seed",
+          "type": "int or None",
+          "default": "None",
+          "description": "Random seed."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "obs",
+          "type": "array-like of shape (n_samples,)",
+          "default": null,
+          "description": "Observed outcomes."
+        },
+        {
+          "name": "exp",
+          "type": "array-like of shape (n_samples,)",
+          "default": null,
+          "description": "Expected outcomes."
+        },
+        {
+          "name": "groups",
+          "type": "array-like of shape (n_samples,)",
+          "default": null,
+          "description": "Group identifiers."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "n_groups_",
+      "description": "Number of groups in the split-half correlations."
+    },
+    {
+      "name": "excluded_groups_",
+      "description": "Groups with fewer than two observations, which cannot be split and are left out of the correlations (with a warning); empty if none."
+    },
+    {
+      "name": "iur_kappa_",
+      "description": "Mean IUR from weighted kappa (categorised)."
+    },
+    {
+      "name": "iur_kendall_cat_",
+      "description": "Mean IUR from Kendall tau (categorised)."
+    },
+    {
+      "name": "iur_spearman_cat_",
+      "description": "Mean IUR from Spearman rho (categorised)."
+    },
+    {
+      "name": "iur_pearson_",
+      "description": "Mean IUR from Pearson r (continuous)."
+    },
+    {
+      "name": "iur_kendall_",
+      "description": "Mean IUR from Kendall tau (continuous)."
+    },
+    {
+      "name": "iur_spearman_",
+      "description": "Mean IUR from Spearman rho (continuous)."
+    },
+    {
+      "name": "iur_all_",
+      "description": "Per-iteration IUR values for all six metrics."
+    }
+  ],
+  "methods": [
+    {
+      "name": "summary",
+      "signature": "summary()",
+      "summary": "Summary of all IUR estimates."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/measures/iur/split_half.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/split_half.py#L35"
+  }
+}

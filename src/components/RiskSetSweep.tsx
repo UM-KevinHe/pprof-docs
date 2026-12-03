@@ -31,6 +31,9 @@ function stateAt(k: number) {
   return { t, inRisk, s0, ll, sweepOps, directOps, events };
 }
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** The sweep over one stratum, latest time first, with the running risk-set sum and the work it saves. */
 export function RiskSetSweep() {
   const [k, setK] = useState(0);
@@ -47,7 +50,7 @@ export function RiskSetSweep() {
   const direct = 0.3 * N * N / 2, sweep = 2 * N;
 
   const W = 640, L = 46, R = 112, top = 26, rh = 24, H = top + ROWS.length * rh + 40;
-  const X = (time: number) => L + (time / 60) * (W - L - R);
+  const X = (time: number) => r2(L + (time / 60) * (W - L - R));
   const order = [...ROWS].sort((p, q) => q.b - p.b);
   return (
     <div className="sweep">
@@ -67,7 +70,7 @@ export function RiskSetSweep() {
                 <line x1={X(d.a)} x2={X(d.b)} y1={y} y2={y} className="life" />
                 {d.a > 0 && <line x1={X(d.a)} x2={X(d.a)} y1={y - 5} y2={y + 5} className="entry" />}
                 {d.ev ? <circle cx={X(d.b)} cy={y} r={5} className={`ev${st.events.includes(d) ? ' now' : ''}`} /> : <line x1={X(d.b)} x2={X(d.b)} y1={y - 6} y2={y + 6} className="cens" />}
-                <rect x={W - R + 12} y={y - 5} width={Math.max(3, (R - 40) * r(d) / 2.1)} height={10} rx={2} className="rbar" />
+                <rect x={W - R + 12} y={y - 5} width={r2(Math.max(3, (R - 40) * r(d) / 2.1))} height={10} rx={2} className="rbar" />
               </g>
             );
           })}

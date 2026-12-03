@@ -36,6 +36,15 @@
   },
   {
     "lang": "r",
+    "symbol": "iur",
+    "title": "iur()",
+    "summary": "Inter-unit reliability of a provider measure",
+    "model": "reliability",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
     "symbol": "var_select",
     "title": "var_select()",
     "summary": "Variable selection with unpenalized provider effects",
@@ -44,10 +53,28 @@
   },
   {
     "lang": "python",
+    "symbol": "BootstrapIUR",
+    "title": "BootstrapIUR",
+    "summary": "Bootstrap-based Inter-Unit Reliability estimation.",
+    "model": "reliability",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
     "symbol": "CoxPH",
     "title": "CoxPH",
     "summary": "Cox Proportional Hazards regression, fit by maximizing the (Breslow, by default) partial likelihood via Newton-Raphson.",
     "model": "cox",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "DirectIUR",
+    "title": "DirectIUR",
+    "summary": "Direct IUR from pre-computed group-level estimates and SEs.",
+    "model": "reliability",
     "package": "pprof_py",
     "version": "0.7.0"
   },
@@ -111,6 +138,15 @@
     "title": "PenalizedLogistic",
     "summary": "Elastic-net-penalized logistic regression.",
     "model": "penalized-logistic",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "SplitHalfIUR",
+    "title": "SplitHalfIUR",
+    "summary": "Split-half correlation-based IUR estimation.",
+    "model": "reliability",
     "package": "pprof_py",
     "version": "0.7.0"
   },

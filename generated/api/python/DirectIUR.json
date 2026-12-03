@@ -1,0 +1,84 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "DirectIUR",
+  "title": "DirectIUR",
+  "model": "reliability",
+  "summary": "Direct IUR from pre-computed group-level estimates and SEs.",
+  "description": [
+    "This estimator does not require patient-level data. It computes the variance decomposition using the squared standard errors as the within-group variance estimates."
+  ],
+  "signatures": [
+    "DirectIUR.fit(sizes, estimates, standard_errors)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": []
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "sizes",
+          "type": "array-like of shape (n_groups,)",
+          "default": null,
+          "description": "Number of observations per group."
+        },
+        {
+          "name": "estimates",
+          "type": "array-like of shape (n_groups,)",
+          "default": null,
+          "description": "Group-level measure estimates (e.g., adjusted rates)."
+        },
+        {
+          "name": "standard_errors",
+          "type": "array-like of shape (n_groups,)",
+          "default": null,
+          "description": "Standard errors of the group-level estimates."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "iur_",
+      "description": "Overall inter-unit reliability."
+    },
+    {
+      "name": "n_groups_",
+      "description": "Number of groups."
+    },
+    {
+      "name": "s2_between_",
+      "description": "Between-group variance component (signal)."
+    },
+    {
+      "name": "s2_within_",
+      "description": "Within-group variance component (noise), scaled by `n_prime_`."
+    },
+    {
+      "name": "n_prime_",
+      "description": "Effective sample size per group."
+    },
+    {
+      "name": "sizes_",
+      "description": "Group sizes used during fitting."
+    }
+  ],
+  "methods": [
+    {
+      "name": "decile_table",
+      "signature": "decile_table(n_quantiles=10)",
+      "summary": "Compute IUR at representative group sizes."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/measures/iur/direct.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/direct.py#L17"
+  }
+}

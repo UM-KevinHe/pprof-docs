@@ -1,0 +1,125 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "BootstrapIUR",
+  "title": "BootstrapIUR",
+  "model": "reliability",
+  "summary": "Bootstrap-based Inter-Unit Reliability estimation.",
+  "description": [
+    "Estimates the fraction of observed variation in a group-level measure that reflects true differences between groups (signal) versus within-group sampling noise, using stratified bootstrap resampling."
+  ],
+  "signatures": [
+    "class BootstrapIUR(n_boot=100, measure_fn=None, seed=123)",
+    "BootstrapIUR.fit(obs, exp, groups)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "n_boot",
+          "type": "int",
+          "default": "100",
+          "description": "Number of bootstrap iterations."
+        },
+        {
+          "name": "measure_fn",
+          "type": "callable or None",
+          "default": "None",
+          "description": "Function with signature `(obs, exp, groups) -> measures` that computes a group-level measure from patient-level data. If *None*, uses `ratio_measure()` (`sum(obs) / sum(exp)` per group)."
+        },
+        {
+          "name": "seed",
+          "type": "int",
+          "default": "123",
+          "description": "Random seed for reproducibility."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "obs",
+          "type": "array-like of shape (n_samples,)",
+          "default": null,
+          "description": "Observed outcomes (numerator contributions)."
+        },
+        {
+          "name": "exp",
+          "type": "array-like of shape (n_samples,)",
+          "default": null,
+          "description": "Expected outcomes (denominator contributions)."
+        },
+        {
+          "name": "groups",
+          "type": "array-like of shape (n_samples,)",
+          "default": null,
+          "description": "Group (facility) identifiers."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "iur_",
+      "description": "Overall (national) IUR."
+    },
+    {
+      "name": "n_groups_",
+      "description": "Number of groups."
+    },
+    {
+      "name": "iur_groups_",
+      "description": "Per-group reliability at each group's own size, `s2_between_ / (s2_between_ + s2_within_ / group_sizes_)` (the curve that `decile_table` evaluates at representative sizes)."
+    },
+    {
+      "name": "s2_between_",
+      "description": "Between-group variance component (signal)."
+    },
+    {
+      "name": "s2_within_",
+      "description": "Within-group variance component (noise), scaled by `n_prime_`."
+    },
+    {
+      "name": "n_prime_",
+      "description": "Effective sample size per group."
+    },
+    {
+      "name": "measure_",
+      "description": "Original (non-bootstrapped) measure per group."
+    },
+    {
+      "name": "group_labels_",
+      "description": "Sorted unique group identifiers."
+    },
+    {
+      "name": "group_sizes_",
+      "description": "Number of observations per group."
+    },
+    {
+      "name": "measure_bootstrap_",
+      "description": "Bootstrap measure matrix (groups \u00d7 iterations)."
+    }
+  ],
+  "methods": [
+    {
+      "name": "stratified_iur",
+      "signature": "stratified_iur(stratify_var=None, stratify_cut=None)",
+      "summary": "Compute IUR for subgroups of groups."
+    },
+    {
+      "name": "decile_table",
+      "signature": "decile_table(stratify_var=None, n_quantiles=10)",
+      "summary": "Compute IUR at representative group sizes."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/measures/iur/bootstrap.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/measures/iur/bootstrap.py#L19"
+  }
+}

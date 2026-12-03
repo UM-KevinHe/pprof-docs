@@ -229,8 +229,8 @@ models:
     lesson: reliability
     equation: '\mathrm{IUR} = \sigma_b^2 / (\sigma_b^2 + \sigma_w^2 / n'')'
     glyph: scatter
-    r: { status: available, api: iur() }
-    python: { status: available, api: BootstrapIUR }
+    r: { status: available, api: iur(), ref: r/api/iur }
+    python: { status: available, api: BootstrapIUR, ref: python/api/BootstrapIUR }
     spark: { status: none }
   - id: displays
     group: shared

@@ -5,7 +5,11 @@ import { fixed, path } from '@/lib/figures';
 import { useWidth } from '@/lib/useWidth';
 
 const N = 100, K_MAX = 9;
-const Z = (() => { const r = rng(1975); return Array.from({ length: N }, () => gauss(r)); })();
+// The draws are rounded to six decimals and the shifts to eight digits: Math.log, Math.cos and Math.pow may differ in
+// their last bit between JavaScript engines, and these sums magnify any difference, so the page's render and the
+// browser's would disagree. From here on only additions and multiplications are used, which every engine rounds alike.
+const Z = (() => { const r = rng(1975); return Array.from({ length: N }, () => Math.round(gauss(r) * 1e6) / 1e6); })();
+const shiftAt = (k: number) => Number((10 ** k).toPrecision(8));
 
 /** Neumaier's compensated sum: the reference, accurate to about one rounding of the result. */
 function neumaier(xs: number[]): number {
@@ -18,12 +22,12 @@ function sums(shift: number) {
   const x = Z.map((z) => shift + z);
   let s = 0, s2 = 0;
   for (const v of x) { s += v; s2 += v * v; }
-  const onePass = s2 - N * (s / N) ** 2;
   const mean = s / N;
+  const onePass = s2 - N * (mean * mean);
   let twoPass = 0;
-  for (const v of x) twoPass += (v - mean) ** 2;
+  for (const v of x) twoPass += (v - mean) * (v - mean);
   const refMean = neumaier(x) / N;
-  const reference = neumaier(x.map((v) => (v - refMean) ** 2));
+  const reference = neumaier(x.map((v) => (v - refMean) * (v - refMean)));
   return { onePass, twoPass, reference };
 }
 const digits = (v: number, ref: number) => (v === ref ? 16 : Math.max(0, Math.min(16, -Math.log10(Math.abs(v - ref) / ref))));
@@ -33,18 +37,21 @@ const power = (k: number) => {
   return e === 0 ? fixed(m, 1) : `${fixed(m, 1)} × 10${sup}`;
 };
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** How many digits of a within sum of squares survive the one-pass formula as the values move away from zero. */
 export function OnePassDigits() {
   const [k, setK] = useState(4);
   const [box, W] = useWidth<HTMLDivElement>();
   const curve = useMemo(() => Array.from({ length: 181 }, (_, i) => {
-    const kk = (K_MAX * i) / 180, r = sums(10 ** kk);
+    const kk = (K_MAX * i) / 180, r = sums(shiftAt(kk));
     return { k: kk, one: digits(r.onePass, r.reference), two: digits(r.twoPass, r.reference) };
   }), []);
-  const now = sums(10 ** k), dOne = digits(now.onePass, now.reference), dTwo = digits(now.twoPass, now.reference);
+  const now = sums(shiftAt(k)), dOne = digits(now.onePass, now.reference), dTwo = digits(now.twoPass, now.reference);
   const H = W < 520 ? 230 : 250, M = { l: 30, r: 14, t: 14, b: 40 };
-  const X = (v: number) => M.l + (v / K_MAX) * (W - M.l - M.r);
-  const Y = (d: number) => M.t + ((16 - d) / 16) * (H - M.t - M.b);
+  const X = (v: number) => r2(M.l + (v / K_MAX) * (W - M.l - M.r));
+  const Y = (d: number) => r2(M.t + ((16 - d) / 16) * (H - M.t - M.b));
   const show = (v: number) => (v === 0 ? '0' : v.toPrecision(12).replace('-', '−'));
 
   return (

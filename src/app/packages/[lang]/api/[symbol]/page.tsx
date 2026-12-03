@@ -17,6 +17,19 @@ export async function generateMetadata({ params }: P) {
   return { title: `${d.title} in ${LANG_NAME[d.lang]}: pprof` };
 }
 
+const TEXT = { fontSize: 15.5, lineHeight: 1.6, maxWidth: '72ch' } as const;
+/** Consecutive paragraphs marked "• " were a list in the source, and are shown as one. */
+function listed(paras: string[]) {
+  const out: (string | string[])[] = [];
+  for (const p of paras) {
+    const last = out[out.length - 1];
+    if (!p.startsWith('• ')) out.push(p);
+    else if (Array.isArray(last)) last.push(p.slice(2));
+    else out.push([p.slice(2)]);
+  }
+  return out;
+}
+
 export default async function ApiPage({ params }: P) {
   const { lang, symbol } = await params;
   const index = apiIndex();
@@ -45,7 +58,9 @@ export default async function ApiPage({ params }: P) {
         {impl && m && (
           <div className="callout"><Status impl={impl} long /> <span style={{ marginLeft: 12 }}>Model: <Link href={m.page ? `/models/${m.id}/` : '/models/'}>{m.name}</Link></span></div>
         )}
-        {d.description.map((p, i) => <p key={i} style={{ fontSize: 15.5, lineHeight: 1.6, maxWidth: '72ch' }} dangerouslySetInnerHTML={{ __html: inline(p) }} />)}
+        {listed(d.description).map((p, i) => typeof p === 'string'
+          ? <p key={i} style={TEXT} dangerouslySetInnerHTML={{ __html: inline(p) }} />
+          : <ul key={i} style={{ ...TEXT, paddingLeft: '1.25em' }}>{p.map((x, k) => <li key={k} style={{ marginBottom: 6 }} dangerouslySetInnerHTML={{ __html: inline(x) }} />)}</ul>)}
         <h2 id="signature">Signature</h2>
         {d.signatures.map((s, i) => <pre className="sig" key={i}>{s}</pre>)}
         <h2 id="parameters">Parameters</h2>

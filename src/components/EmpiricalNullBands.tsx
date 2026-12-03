@@ -39,6 +39,9 @@ function poissonQuantile(lambda: number, u: number): number {
   }
 }
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** Simulated providers' mid-p statistics against the theoretical null, one empirical null, or one per size quarter. */
 export function EmpiricalNullBands() {
   const [kind, setKind] = useState<NullKind>('theory');
@@ -62,8 +65,8 @@ export function EmpiricalNullBands() {
   const othersLargest = flags.filter((f, i) => f !== 0 && pop[i].diff === 0 && groups[i] === GROUPS - 1).length;
 
   const H = W < 520 ? 320 : 360, M = { l: 34, r: 12, t: 30, b: 40 };
-  const X = (e: number) => M.l + (Math.log(e / E_MIN) / Math.log(E_MAX / E_MIN)) * (W - M.l - M.r);
-  const Y = (v: number) => M.t + ((Z_MAX - Math.max(-Z_MAX, Math.min(Z_MAX, v))) / (2 * Z_MAX)) * (H - M.t - M.b);
+  const X = (e: number) => r2(M.l + (Math.log(e / E_MIN) / Math.log(E_MAX / E_MIN)) * (W - M.l - M.r));
+  const Y = (v: number) => r2(M.t + ((Z_MAX - Math.max(-Z_MAX, Math.min(Z_MAX, v))) / (2 * Z_MAX)) * (H - M.t - M.b));
   const sizes = Array.from({ length: GROUPS }, (_, g) => pop.filter((_, i) => groups[i] === g).map((p) => p.e));
   const cuts = sizes.slice(0, -1).map((s, g) => Math.sqrt(Math.max(...s) * Math.min(...sizes[g + 1])));
   const segments = kind === 'groups'

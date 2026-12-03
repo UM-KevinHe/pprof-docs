@@ -30,6 +30,9 @@ const kept = (n: number, sigma: number) => { const v = sigma * sigma * n * MIDDL
 const ERR_OWN = rmse(OWN), ERR_MIDDLE = rmse(PATIENTS.map(() => MIDDLE));
 const CURVE = Array.from({ length: 81 }, (_, k) => { const s = toSigma((1000 * k) / 80); return [s, rmse(rates(s))] as [number, number]; });
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** Each facility's own rate against its random-effects rate, and how far both are from the truth, as σ changes. */
 export function ShrinkagePlot() {
   const [v, setV] = useState(toSlider(SIGMA_HAT));
@@ -41,7 +44,7 @@ export function ShrinkagePlot() {
 
   // the two rows
   const H = narrow ? 216 : 206, M = { l: 14, r: 14, t: 22, b: 36 };
-  const X = (r: number) => M.l + (Math.min(r, RATE_MAX) / RATE_MAX) * (W - M.l - M.r);
+  const X = (r: number) => r2(M.l + (Math.min(r, RATE_MAX) / RATE_MAX) * (W - M.l - M.r));
   const yTop = M.t + 16, yBottom = H - M.b - 8;
   const radius = (n: number) => 1.6 + Math.sqrt(n) / 3.4;
   const order = PATIENTS.map((_, i) => i).sort((a, b) => PATIENTS[b] - PATIENTS[a]);
@@ -49,8 +52,8 @@ export function ShrinkagePlot() {
   // the error curve
   const H2 = 132, N2 = { l: 30, r: 14, t: 14, b: 34 };
   const top = Math.ceil(100 * Math.max(ERR_OWN, ...CURVE.map((c) => c[1])) + 0.5);
-  const X2 = (s: number) => N2.l + (Math.log(s / S_MIN) / Math.log(S_MAX / S_MIN)) * (W - N2.l - N2.r);
-  const Y2 = (e: number) => N2.t + (1 - (100 * e) / top) * (H2 - N2.t - N2.b);
+  const X2 = (s: number) => r2(N2.l + (Math.log(s / S_MIN) / Math.log(S_MAX / S_MIN)) * (W - N2.l - N2.r));
+  const Y2 = (e: number) => r2(N2.t + (1 - (100 * e) / top) * (H2 - N2.t - N2.b));
   const sTicks = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2].filter((t) => !narrow || [0.02, 0.1, 0.5, 2].includes(t));
   const pts = (e: number) => fixed(100 * e, 1);
 

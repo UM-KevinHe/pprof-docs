@@ -45,6 +45,9 @@ function exactZ(eta: number[], o: number) {
 }
 const verdict = (z: number | null) => (z === null ? 'undefined' : z > CRITICAL ? 'above' : z < -CRITICAL ? 'below' : 'not different');
 
+/** Coordinates rounded to hundredths of a pixel, so that the server's render and the browser's agree. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 /** One provider tested three ways at the 95% level: from the slope at the reference, from the estimate, and from the drop between them. */
 export function ProviderTestTrinity() {
   const [n, setN] = useState(10);
@@ -66,8 +69,8 @@ export function ProviderTestTrinity() {
   const grid = Array.from({ length: 161 }, (_, i) => lo + (i * (hi - lo)) / 160);
   const curveValues = grid.map((g) => relative(eta, o, g));
   const yTop = Math.max(top, 0.6) * 1.25 + 0.3, yBottom = Math.min(-0.6, Math.max(Math.min(...curveValues), -3 * yTop));
-  const X = (g: number) => M.l + ((g - lo) / (hi - lo)) * (W - M.l - M.r);
-  const Y = (v: number) => M.t + ((yTop - v) / (yTop - yBottom)) * (H - M.t - M.b);
+  const X = (g: number) => r2(M.l + ((g - lo) / (hi - lo)) * (W - M.l - M.r));
+  const Y = (v: number) => r2(M.t + ((yTop - v) / (yTop - yBottom)) * (H - M.t - M.b));
   const line = (f: (g: number) => number) => grid.map((g, i) => `${i ? 'L' : 'M'}${X(g).toFixed(1)} ${Y(f(g)).toFixed(1)}`).join('');
   const peakAt = gHat === null ? (o === 0 ? lo : hi) : Math.max(lo, Math.min(hi, gHat));
 
