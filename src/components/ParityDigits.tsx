@@ -11,6 +11,7 @@ function split(a: string, b: string) { let i = 0; while (i < a.length && a[i] ==
 const FILES = {
   cox: 'parity/cox.json', 'logistic-fe': 'parity/logistic-fe.json', 'logistic-re': 'parity/logistic-re.json',
   'linear-fe': 'parity/linear-fe.json', 'linear-re': 'parity/linear-re.json', standardization: 'parity/standardization.json',
+  'provider-tests': 'parity/provider-tests.json',
 };
 
 /** Two implementations' values for one quantity, read from pprof_spark's fixtures at build time. */

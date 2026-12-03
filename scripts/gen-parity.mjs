@@ -292,3 +292,75 @@ for (const id of ['lgre-base', 'lgre-extreme', 'lgre-many', 'lgre-provider-level
   sm.cases.push({ id, model: 'logistic-re', fit: 'default', rows: meta.rows, providers: labels.length, quantities });
 }
 write('parity/standardization.json', sm);
+
+// Provider tests: pprof_py's tests against R pprof 1.0.3's, the R reference pprof_spark pins, on its fixtures. Logistic
+// fixed effects (Bernoulli cases; R's test.logis_fe on its own SerBIN fit): the exact mid-p test, two-sided and
+// one-sided, and the score test, against the median effect. Linear fixed effects: test.linear_fe with the full
+// variance; its statistic is t, where pprof_py's is the normal z with the same tail, so p-values are compared. Logistic
+// random effects (both packages' tightened fits): test.logis_re's Wald tests against 0; lgre-small-sigma is left out,
+// since R's σ̂ is 0 there and its statistics are NaN (pprof_py's σ̂ is 1.7e-8). Statistics scatter around 0, so
+// they are compared relative to the largest |z|; p-values element by element. Where R's statistic is infinite (a tail
+// of 0 or 1; pprof_py caps |z| at 37.05) or pprof_py leaves a provider untested, the provider is left out and counted.
+const num = (s) => (typeof s === 'number' ? s : s === 'nan' ? NaN : s === 'inf' ? Infinity : s === '-inf' ? -Infinity : hexFloat(s));
+const scaledZ = (name, a, b, labels) => {
+  const keep = a.map((v, k) => Number.isFinite(v) && Number.isFinite(b[k]));
+  const s = relScaled(a.filter((_, k) => keep[k]), b.filter((_, k) => keep[k]));
+  const idx = keep.map((x, k) => (x ? k : -1)).filter((k) => k >= 0)[s.j];
+  return { name, feature: `provider ${labels[idx]}`, provider: labels[idx], r: a[idx], python: b[idx], of: a.length,
+    scale: s.largest, relDiff: s.relDiff, absDiff: s.absDiff, left: a.length - keep.filter(Boolean).length };
+};
+const worstP = (name, a, b, labels) => {
+  const keep = a.map((v, k) => Number.isFinite(v) && Number.isFinite(b[k]) && b[k] > 0);
+  const q = worstMeasure(name, a.filter((_, k) => keep[k]), b.filter((_, k) => keep[k]), labels.filter((_, k) => keep[k]));
+  return { ...q, of: a.length, left: a.length - keep.filter(Boolean).length };
+};
+const sameFlags = (a, b) => {
+  let same = 0, untested = 0;
+  a.forEach((v, k) => { if (!Number.isFinite(b[k])) untested++; else if (v === b[k]) same++; });
+  return { same, of: a.length, untested };
+};
+const pt = {
+  source: { repo: 'pprof_spark', commit: commit('pprof_spark'), path: 'fixtures' },
+  references: { r: 'R pprof 1.0.3', python: 'pprof_py 0.7.0' },
+  cases: [],
+};
+for (const id of ['lfe-base', 'lfe-clustered', 'lfe-degenerate', 'lfe-many', 'lfe-shifted', 'lfe-zero-events']) {
+  const dir = `fixtures/logistic/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_logistic.json`));
+  const T = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`));
+  const labels = T.default.providers.map(String), quantities = [], flags = {};
+  for (const [mine, theirs, name] of [['exact_two_sided_median', 'r_tests_exact_two_sided', 'exact'],
+    ['exact_greater_median', 'r_tests_exact_greater', 'exact, greater'], ['exact_less_median', 'r_tests_exact_less', 'exact, less'],
+    ['score_two_sided_median', 'r_tests_score_two_sided', 'score']]) {
+    const a = R[theirs], b = T.provider_tests[mine];
+    if (a.z.length !== labels.length || b.z.length !== labels.length) throw new Error(`${id}: ${name} lengths`);
+    quantities.push(scaledZ(`${name} z`, a.z.map(num), b.z.map(num), labels));
+    quantities.push(worstP(`${name} p-value`, a.p.map(num), b.p.map(num), labels));
+    flags[name] = sameFlags(a.flag.map(num), b.flag.map(num));
+  }
+  pt.cases.push({ id, model: 'logistic-fe', fit: 'default', rows: meta.rows, providers: labels.length, flags, quantities });
+}
+for (const id of LINEAR) {
+  const dir = `fixtures/linear/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/inference_r.json`));
+  const P = JSON.parse(read('pprof_spark', `${dir}/inference_pprof_py.json`)), t = P.tests.two_sided;
+  const labels = P.providers.map(String);
+  if (R.rpprof_p.length !== labels.length) throw new Error(`${id}: linear p lengths`);
+  const quantities = [worstP('p-value', R.rpprof_p.map(num), t.p_value.map(num), labels)];
+  pt.cases.push({ id, model: 'linear-fe', fit: 'default', rows: meta.rows, providers: labels.length,
+    flags: { 't-test': sameFlags(R.rpprof_flag.map(num), t.flag.map(num)) }, quantities });
+}
+for (const id of ['lgre-base', 'lgre-extreme', 'lgre-many', 'lgre-provider-level', 'lgre-shifted', 'lgre-text']) {
+  const dir = `fixtures/logistic-re/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_lme4.json`)).rpprof.wald;
+  const P = JSON.parse(read('pprof_spark', `${dir}/inference_pprof_py.json`)).test.wald_zero;
+  const labels = P.providers.map(String);
+  if (R.z.length !== labels.length) throw new Error(`${id}: Wald lengths`);
+  const quantities = [scaledZ('Wald z', R.z.map(num), P.z_raw.map(num), labels), worstP('Wald p-value', R.p.map(num), P.p_value.map(num), labels)];
+  pt.cases.push({ id, model: 'logistic-re', fit: 'tight', rows: meta.rows, providers: labels.length,
+    flags: { wald: sameFlags(R.flag.map(num), P.flag.map(num)) }, quantities });
+}
+write('parity/provider-tests.json', pt);

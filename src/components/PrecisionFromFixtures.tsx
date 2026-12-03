@@ -103,6 +103,26 @@ const MODELS = {
       ] as [string, number | null][];
     },
   },
+  'provider-tests': {
+    files: ['parity/provider-tests.json'],
+    label: 'Relative differences between pprof_py and R pprof 1.0.3, on a log scale',
+    band: null,
+    rows: ([p]: Parity[]) => {
+      const at = (id: string) => p.cases.find((x) => x.id === id);
+      return [
+        ['Logistic: exact z, base case', worst(at('lfe-base'), 'exact z')],
+        ['Logistic: exact p-values, base case', worst(at('lfe-base'), 'exact p-value')],
+        ['Logistic: score z, base case', worst(at('lfe-base'), 'score z')],
+        ['Logistic: exact z, 500 providers', worst(at('lfe-many'), 'exact z')],
+        ['Logistic: exact z, clustered records', worst(at('lfe-clustered'), 'exact z')],
+        ['Logistic: exact p-values, 600 providers', worst(at('lfe-zero-events'), 'exact p-value')],
+        ['Linear: p-values, base case', worst(at('lin-base'), 'p-value')],
+        ['Linear: p-values, 2,000 providers', worst(at('lin-many'), 'p-value')],
+        ['Random: Wald z, base case', worst(at('lgre-base'), 'Wald z')],
+        ['Random: Wald z, 500 providers', worst(at('lgre-many'), 'Wald z')],
+      ] as [string, number | null][];
+    },
+  },
 };
 
 /** The precision dot plot, with rows computed from a model's generated parity file. */

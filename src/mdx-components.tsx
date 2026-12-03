@@ -53,6 +53,7 @@ import { EffectAndCount } from '@/components/EffectAndCount';
 import { BorrowedStrength } from '@/components/BorrowedStrength';
 import { ProviderIntercept } from '@/components/ProviderIntercept';
 import { WhosePatients } from '@/components/WhosePatients';
+import { FlagsAgainstReference } from '@/components/FlagsAgainstReference';
 import { RecurrentReplay } from '@/components/RecurrentReplay';
 import { DispersionFunnel } from '@/components/DispersionFunnel';
 import { ObservedTrue } from '@/components/ObservedTrue';
@@ -71,6 +72,6 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components, a: A, table: Table, ArrowheadCost, BacktrackLadder, BlockAscentPath, BlockElimination, ClusteredFlagRates, CoordinatePath, EmpiricalNullBands, FirthPenalty, FrailtyPosterior, FlagRateByExpected, NewtonHalving, CodeTabs, ParityBudget, PoissonBinomialExplorer, PoissonMidP, OnePassDigits, WithinSlope, LaplaceIntegrand, ProviderTestTrinity, SourceLinks, SourceTable, Depth, Equation, Figure, LogisticLab, Note, ObservedExpected, CaseMixSlopes, HiddenVariationFunnel, RobustNullFit, ShrinkagePlot, PatientByPatient, TestsBySize,
     ParityDigits, PrecisionFromFixtures, ProviderMultiples, Quiz, RiskSets, RiskSetSweep, Section, SizeSpread,
-    FollowUpTime, HazardCurves, HazardRatioLab, SharedDeaths, SmrFunnel, ReplayFacility, SmrLimits, FrailtyShrinkage, RecurrentReplay, DispersionFunnel, ObservedTrue, SplitHalf, RowsOrPatients, EffectAndCount, BorrowedStrength, ProviderIntercept, WhosePatients,
+    FollowUpTime, HazardCurves, HazardRatioLab, SharedDeaths, SmrFunnel, ReplayFacility, SmrLimits, FrailtyShrinkage, RecurrentReplay, DispersionFunnel, ObservedTrue, SplitHalf, RowsOrPatients, EffectAndCount, BorrowedStrength, ProviderIntercept, WhosePatients, FlagsAgainstReference,
   };
 }

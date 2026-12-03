@@ -1,0 +1,1147 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures"
+  },
+  "references": {
+    "r": "R pprof 1.0.3",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "id": "lfe-base",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 1075,
+      "providers": 30,
+      "flags": {
+        "exact": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "exact, greater": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "exact, less": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "score": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "exact z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": -3.1096191732858443,
+          "python": -3.109619173286192,
+          "of": 30,
+          "scale": 3.1096191732858443,
+          "relDiff": 1.1182136201751402e-13,
+          "absDiff": 3.4772185131259903e-13,
+          "left": 0
+        },
+        {
+          "name": "exact p-value",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 0.0018732869808888442,
+          "python": 0.0018732869808866378,
+          "relDiff": 1.1777968050368468e-12,
+          "absDiff": 2.2063514210080015e-15,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "exact, greater z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": -3.285880989432517,
+          "python": -3.2858809894331324,
+          "of": 30,
+          "scale": 3.285880989432517,
+          "relDiff": 1.8731890985451884e-13,
+          "absDiff": 6.155076448521868e-13,
+          "left": 0
+        },
+        {
+          "name": "exact, greater p-value",
+          "feature": "provider 15",
+          "provider": "15",
+          "r": 0.01747349289801181,
+          "python": 0.01747349289801079,
+          "relDiff": 5.837512910715312e-14,
+          "absDiff": 1.0200174038743626e-15,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "exact, less z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": -2.9966170162676162,
+          "python": -2.996617016267868,
+          "of": 30,
+          "scale": 2.9966170162676162,
+          "relDiff": 8.402761534692505e-14,
+          "absDiff": 2.517985819849855e-13,
+          "left": 0
+        },
+        {
+          "name": "exact, less p-value",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 0.0013649672128891745,
+          "python": 0.0013649672128880454,
+          "relDiff": 8.271906693176213e-13,
+          "absDiff": 1.1290881424264043e-15,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "score z",
+          "feature": "provider 20",
+          "provider": "20",
+          "r": -2.6473832938935544,
+          "python": -2.6473832938935584,
+          "of": 30,
+          "scale": 3.0921641673682725,
+          "relDiff": 1.2925584387882695e-15,
+          "absDiff": 3.9968028886505635e-15,
+          "left": 0
+        },
+        {
+          "name": "score p-value",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 0.0019870292622490293,
+          "python": 0.0019870292622490653,
+          "relDiff": 1.811524007742948e-14,
+          "absDiff": 3.599551212651875e-17,
+          "of": 30,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-clustered",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 1075,
+      "providers": 30,
+      "flags": {
+        "exact": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "exact, greater": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "exact, less": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "score": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "exact z",
+          "feature": "provider 11",
+          "provider": "11",
+          "r": -2.2837086879646975,
+          "python": -2.2837086883084976,
+          "of": 30,
+          "scale": 4.84058403981517,
+          "relDiff": 7.102450792560574e-11,
+          "absDiff": 3.438000995004131e-10,
+          "left": 0
+        },
+        {
+          "name": "exact p-value",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": 0.000001294580939781298,
+          "python": 0.0000012945809379616169,
+          "relDiff": 1.4056139994244476e-9,
+          "absDiff": 1.8196810923446502e-15,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "exact, greater z",
+          "feature": "provider 11",
+          "provider": "11",
+          "r": -2.5121977621874008,
+          "python": -2.5121977625418435,
+          "of": 30,
+          "scale": 5.077564858475063,
+          "relDiff": 6.980564646512839e-11,
+          "absDiff": 3.544426974144699e-10,
+          "left": 0
+        },
+        {
+          "name": "exact, greater p-value",
+          "feature": "provider 5",
+          "provider": "5",
+          "r": 0.005629726997141149,
+          "python": 0.0056297269933451854,
+          "relDiff": 6.742713359677146e-10,
+          "absDiff": 3.795963543495873e-12,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "exact, less z",
+          "feature": "provider 11",
+          "provider": "11",
+          "r": -2.1347782073609225,
+          "python": -2.1347782077082726,
+          "of": 30,
+          "scale": 4.733495474989734,
+          "relDiff": 7.338132052290762e-11,
+          "absDiff": 3.4735014864395453e-10,
+          "left": 0
+        },
+        {
+          "name": "exact, less p-value",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": 0.000001103429428830445,
+          "python": 0.0000011034294271448723,
+          "relDiff": 1.527576346167481e-9,
+          "absDiff": 1.6855726951464818e-15,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "score z",
+          "feature": "provider 11",
+          "provider": "11",
+          "r": -2.3248923292516026,
+          "python": -2.3248923296131814,
+          "of": 30,
+          "scale": 4.7905768131046,
+          "relDiff": 7.547708366526e-11,
+          "absDiff": 3.6157876692755053e-10,
+          "left": 0
+        },
+        {
+          "name": "score p-value",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": 0.0000016630254275895595,
+          "python": 0.0000016630254246294045,
+          "relDiff": 1.7799818346365198e-9,
+          "absDiff": 2.960155051648047e-15,
+          "of": 30,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-degenerate",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 575,
+      "providers": 22,
+      "flags": {
+        "exact": {
+          "same": 22,
+          "of": 22,
+          "untested": 0
+        },
+        "exact, greater": {
+          "same": 22,
+          "of": 22,
+          "untested": 0
+        },
+        "exact, less": {
+          "same": 22,
+          "of": 22,
+          "untested": 0
+        },
+        "score": {
+          "same": 22,
+          "of": 22,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "exact z",
+          "feature": "provider 21",
+          "provider": "21",
+          "r": -4.231619652843138,
+          "python": -4.231619652844324,
+          "of": 22,
+          "scale": 4.249936337355109,
+          "relDiff": 2.7899669458050825e-13,
+          "absDiff": 1.1857181902996672e-12,
+          "left": 0
+        },
+        {
+          "name": "exact p-value",
+          "feature": "provider 21",
+          "provider": "21",
+          "r": 0.000023201451258225703,
+          "python": 0.000023201451258103317,
+          "relDiff": 5.274932810053825e-12,
+          "absDiff": 1.2238609648287935e-16,
+          "of": 22,
+          "left": 0
+        },
+        {
+          "name": "exact, greater z",
+          "feature": "provider 20",
+          "provider": "20",
+          "r": -3.5735580411883783,
+          "python": -3.5735580411888734,
+          "of": 22,
+          "scale": 4.092003300612225,
+          "relDiff": 1.2100661524606701e-13,
+          "absDiff": 4.951594689828198e-13,
+          "left": 1
+        },
+        {
+          "name": "exact, greater p-value",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": 0.07072729190418403,
+          "python": 0.07072729190418482,
+          "relDiff": 1.1184280972005217e-14,
+          "absDiff": 7.91033905045424e-16,
+          "of": 22,
+          "left": 0
+        },
+        {
+          "name": "exact, less z",
+          "feature": "provider 20",
+          "provider": "20",
+          "r": -3.134746358739212,
+          "python": -3.1347463587393314,
+          "of": 22,
+          "scale": 4.073042752199288,
+          "relDiff": 2.932942390186379e-14,
+          "absDiff": 1.1945999744966684e-13,
+          "left": 1
+        },
+        {
+          "name": "exact, less p-value",
+          "feature": "provider 20",
+          "provider": "20",
+          "r": 0.0008600138005530549,
+          "python": 0.0008600138005527041,
+          "relDiff": 4.0795603836902053e-13,
+          "absDiff": 3.5084782301630923e-16,
+          "of": 22,
+          "left": 0
+        },
+        {
+          "name": "score z",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": -1.403224172532926,
+          "python": -1.4032241725329233,
+          "of": 22,
+          "scale": 4.165335811609471,
+          "relDiff": 6.396927833942898e-16,
+          "absDiff": 2.6645352591003757e-15,
+          "left": 0
+        },
+        {
+          "name": "score p-value",
+          "feature": "provider 21",
+          "provider": "21",
+          "r": 0.00008326269425706911,
+          "python": 0.00008326269425712663,
+          "relDiff": 6.907886630809181e-13,
+          "absDiff": 5.751692525035601e-17,
+          "of": 22,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-many",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 14750,
+      "providers": 500,
+      "flags": {
+        "exact": {
+          "same": 500,
+          "of": 500,
+          "untested": 0
+        },
+        "exact, greater": {
+          "same": 500,
+          "of": 500,
+          "untested": 0
+        },
+        "exact, less": {
+          "same": 500,
+          "of": 500,
+          "untested": 0
+        },
+        "score": {
+          "same": 500,
+          "of": 500,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "exact z",
+          "feature": "provider 450",
+          "provider": "450",
+          "r": -4.315237605300826,
+          "python": -4.315237605291604,
+          "of": 500,
+          "scale": 4.402039794073806,
+          "relDiff": 2.0949280249945376e-12,
+          "absDiff": 9.2219565317464e-12,
+          "left": 0
+        },
+        {
+          "name": "exact p-value",
+          "feature": "provider 455",
+          "provider": "455",
+          "r": 0.000010723788142597002,
+          "python": 0.000010723788143052126,
+          "relDiff": 4.244063282815593e-11,
+          "absDiff": 4.551243550868916e-16,
+          "of": 500,
+          "left": 0
+        },
+        {
+          "name": "exact, greater z",
+          "feature": "provider 450",
+          "provider": "450",
+          "r": -4.624347333471702,
+          "python": -4.6243473334349545,
+          "of": 500,
+          "scale": 4.6847684199153425,
+          "relDiff": 7.844036384051838e-12,
+          "absDiff": 3.674749393667298e-11,
+          "left": 0
+        },
+        {
+          "name": "exact, greater p-value",
+          "feature": "provider 453",
+          "provider": "453",
+          "r": 0.000029424634170549524,
+          "python": 0.000029424634170882594,
+          "relDiff": 1.1319437094402308e-11,
+          "absDiff": 3.33070295519336e-16,
+          "of": 500,
+          "left": 0
+        },
+        {
+          "name": "exact, less z",
+          "feature": "provider 453",
+          "provider": "453",
+          "r": 4.397996876499473,
+          "python": 4.39799687649065,
+          "of": 500,
+          "scale": 4.397996876499473,
+          "relDiff": 2.0061779644381475e-12,
+          "absDiff": 8.823164421301044e-12,
+          "left": 0
+        },
+        {
+          "name": "exact, less p-value",
+          "feature": "provider 450",
+          "provider": "450",
+          "r": 0.000014064233920252356,
+          "python": 0.000014064233920578323,
+          "relDiff": 2.317702329696551e-11,
+          "absDiff": 3.259670772236614e-16,
+          "of": 500,
+          "left": 0
+        },
+        {
+          "name": "score z",
+          "feature": "provider 335",
+          "provider": "335",
+          "r": -1.9023843629397472,
+          "python": -1.90238436293975,
+          "of": 500,
+          "scale": 4.348220200741313,
+          "relDiff": 6.638531929761248e-16,
+          "absDiff": 2.886579864025407e-15,
+          "left": 0
+        },
+        {
+          "name": "score p-value",
+          "feature": "provider 455",
+          "provider": "455",
+          "r": 0.000013724676925397361,
+          "python": 0.000013724676925469117,
+          "relDiff": 5.228214076275847e-12,
+          "absDiff": 7.17555490937008e-17,
+          "of": 500,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-shifted",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 1075,
+      "providers": 30,
+      "flags": {
+        "exact": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "exact, greater": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "exact, less": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        },
+        "score": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "exact z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": -3.1096191732859144,
+          "python": -3.1096191732861933,
+          "of": 30,
+          "scale": 3.1096191732859144,
+          "relDiff": 8.96855879271995e-14,
+          "absDiff": 2.788880237858393e-13,
+          "left": 0
+        },
+        {
+          "name": "exact p-value",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 0.0018732869808884,
+          "python": 0.0018732869808866287,
+          "relDiff": 9.45594309616539e-13,
+          "absDiff": 1.7713695094068171e-15,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "exact, greater z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": -3.2858809894326395,
+          "python": -3.2858809894331324,
+          "of": 30,
+          "scale": 3.2858809894326395,
+          "relDiff": 1.5001730875794239e-13,
+          "absDiff": 4.929390229335695e-13,
+          "left": 0
+        },
+        {
+          "name": "exact, greater p-value",
+          "feature": "provider 24",
+          "provider": "24",
+          "r": 0.011722498750819321,
+          "python": 0.011722498750818757,
+          "relDiff": 4.809427935772291e-14,
+          "absDiff": 5.637851296924623e-16,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "exact, less z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": -2.996617016267673,
+          "python": -2.996617016267869,
+          "of": 30,
+          "scale": 2.996617016267673,
+          "relDiff": 6.535481193649603e-14,
+          "absDiff": 1.9584334154387761e-13,
+          "left": 0
+        },
+        {
+          "name": "exact, less p-value",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 0.0013649672128889158,
+          "python": 0.0013649672128880398,
+          "relDiff": 6.417995590635343e-13,
+          "absDiff": 8.760353553682876e-16,
+          "of": 30,
+          "left": 0
+        },
+        {
+          "name": "score z",
+          "feature": "provider 27",
+          "provider": "27",
+          "r": 0.22609347963613574,
+          "python": 0.22609347963612414,
+          "of": 30,
+          "scale": 3.0921641673682694,
+          "relDiff": 3.7520099125937305e-15,
+          "absDiff": 1.1601830607332886e-14,
+          "left": 0
+        },
+        {
+          "name": "score p-value",
+          "feature": "provider 20",
+          "provider": "20",
+          "r": 0.008111735342717363,
+          "python": 0.008111735342717204,
+          "relDiff": 1.9674527465093977e-14,
+          "absDiff": 1.5959455978986625e-16,
+          "of": 30,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-zero-events",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 30000,
+      "providers": 600,
+      "flags": {
+        "exact": {
+          "same": 600,
+          "of": 600,
+          "untested": 0
+        },
+        "exact, greater": {
+          "same": 600,
+          "of": 600,
+          "untested": 0
+        },
+        "exact, less": {
+          "same": 600,
+          "of": 600,
+          "untested": 0
+        },
+        "score": {
+          "same": 600,
+          "of": 600,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "exact z",
+          "feature": "provider 446",
+          "provider": "446",
+          "r": 5.634888301353884,
+          "python": 5.6348882964736555,
+          "of": 600,
+          "scale": 5.634888301353884,
+          "relDiff": 8.66073718702518e-10,
+          "absDiff": 4.880228665626873e-9,
+          "left": 0
+        },
+        {
+          "name": "exact p-value",
+          "feature": "provider 446",
+          "provider": "446",
+          "r": 1.751718381058324e-8,
+          "python": 1.751718430663647e-8,
+          "relDiff": 2.8318092526036268e-8,
+          "absDiff": 4.960532319436807e-16,
+          "of": 600,
+          "left": 0
+        },
+        {
+          "name": "exact, greater z",
+          "feature": "provider 446",
+          "provider": "446",
+          "r": 5.533885598474956,
+          "python": 5.533885595989402,
+          "of": 600,
+          "scale": 5.533885598474956,
+          "relDiff": 4.4915167482672227e-10,
+          "absDiff": 2.485553984854505e-9,
+          "left": 22
+        },
+        {
+          "name": "exact, greater p-value",
+          "feature": "provider 446",
+          "provider": "446",
+          "r": 1.5660665320105238e-8,
+          "python": 1.5660665542149777e-8,
+          "relDiff": 1.417848694241109e-8,
+          "absDiff": 2.220445387505823e-16,
+          "of": 600,
+          "left": 0
+        },
+        {
+          "name": "exact, less z",
+          "feature": "provider 446",
+          "provider": "446",
+          "r": 5.896495135725264,
+          "python": 5.896495115980698,
+          "of": 600,
+          "scale": 5.896495135725264,
+          "relDiff": 3.3485257814539346e-9,
+          "absDiff": 1.9744565982193762e-8,
+          "left": 0
+        },
+        {
+          "name": "exact, less p-value",
+          "feature": "provider 498",
+          "provider": "498",
+          "r": 0.0026854086096000335,
+          "python": 0.0026854086096000885,
+          "relDiff": 2.0509903098309832e-14,
+          "absDiff": 5.5077470362263625e-17,
+          "of": 600,
+          "left": 0
+        },
+        {
+          "name": "score z",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": -1.9263030986673533,
+          "python": -1.926303098667355,
+          "of": 600,
+          "scale": 7.681038390283808,
+          "relDiff": 2.3126519477461114e-16,
+          "absDiff": 1.7763568394002505e-15,
+          "left": 0
+        },
+        {
+          "name": "score p-value",
+          "feature": "provider 52",
+          "provider": "52",
+          "r": 1.3243541771155359e-8,
+          "python": 1.3243541771155192e-8,
+          "relDiff": 1.2616752121372643e-14,
+          "absDiff": 1.670904837357116e-22,
+          "of": 600,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-base",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "flags": {
+        "t-test": {
+          "same": 40,
+          "of": 40,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "p-value",
+          "feature": "provider 7",
+          "provider": "7",
+          "r": 3.3217872896784684e-13,
+          "python": 3.3214414317434834e-13,
+          "relDiff": 0.00010411802587711273,
+          "absDiff": 3.4585793498500695e-17,
+          "of": 40,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-singletons",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 370,
+      "providers": 60,
+      "flags": {
+        "t-test": {
+          "same": 60,
+          "of": 60,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "p-value",
+          "feature": "provider 60",
+          "provider": "60",
+          "r": 0.03070462905185911,
+          "python": 0.030704629051858747,
+          "relDiff": 1.1864397688695486e-14,
+          "absDiff": 3.642919299551295e-16,
+          "of": 60,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-shifted",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "flags": {
+        "t-test": {
+          "same": 40,
+          "of": 40,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "p-value",
+          "feature": "provider 31",
+          "provider": "31",
+          "r": 0.9995746539650552,
+          "python": 0.9995746539737064,
+          "relDiff": 8.654872190355729e-12,
+          "absDiff": 8.651190874786607e-12,
+          "of": 40,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-text",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 715,
+      "providers": 30,
+      "flags": {
+        "t-test": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "p-value",
+          "feature": "provider prov-22",
+          "provider": "prov-22",
+          "r": 1.2870593479874515e-11,
+          "python": 1.2870743219152025e-11,
+          "relDiff": 0.000011634217003645922,
+          "absDiff": 1.4973927751057042e-16,
+          "of": 30,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-many",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 10996,
+      "providers": 2000,
+      "flags": {
+        "t-test": {
+          "same": 2000,
+          "of": 2000,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "p-value",
+          "feature": "provider 1755",
+          "provider": "1755",
+          "r": 2.904211213738961e-7,
+          "python": 2.904211214389471e-7,
+          "relDiff": 2.239885939102843e-10,
+          "absDiff": 6.5051018618387e-17,
+          "of": 2000,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lin-extreme",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "flags": {
+        "t-test": {
+          "same": 39,
+          "of": 40,
+          "untested": 1
+        }
+      },
+      "quantities": [
+        {
+          "name": "p-value",
+          "feature": "provider 7",
+          "provider": "7",
+          "r": 3.68594044175552e-14,
+          "python": 3.695545466365112e-14,
+          "relDiff": 0.002605854533291871,
+          "absDiff": 9.605024609592463e-17,
+          "of": 40,
+          "left": 1
+        }
+      ]
+    },
+    {
+      "id": "lgre-base",
+      "model": "logistic-re",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "flags": {
+        "wald": {
+          "same": 40,
+          "of": 40,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "Wald z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 3.78354583620183,
+          "python": 3.7835489467487924,
+          "of": 40,
+          "scale": 6.637477303446109,
+          "relDiff": 4.6863391316022437e-7,
+          "absDiff": 0.000003110546962226124,
+          "left": 0
+        },
+        {
+          "name": "Wald p-value",
+          "feature": "provider 7",
+          "provider": "7",
+          "r": 3.190970754086364e-11,
+          "python": 3.190907706234707e-11,
+          "relDiff": 0.000019758204169059815,
+          "absDiff": 6.304785165673714e-16,
+          "of": 40,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lgre-extreme",
+      "model": "logistic-re",
+      "fit": "tight",
+      "rows": 3057,
+      "providers": 40,
+      "flags": {
+        "wald": {
+          "same": 40,
+          "of": 40,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "Wald z",
+          "feature": "provider 15",
+          "provider": "15",
+          "r": 3.060826736265746,
+          "python": 3.060823738135921,
+          "of": 40,
+          "scale": 5.257669084023448,
+          "relDiff": 5.702393546227395e-7,
+          "absDiff": 0.0000029981298252934607,
+          "left": 0
+        },
+        {
+          "name": "Wald p-value",
+          "feature": "provider 17",
+          "provider": "17",
+          "r": 0.000010860391650265397,
+          "python": 0.000010860517699649154,
+          "relDiff": 0.000011606338686121748,
+          "absDiff": 1.2604938375690889e-10,
+          "of": 40,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lgre-many",
+      "model": "logistic-re",
+      "fit": "tight",
+      "rows": 3990,
+      "providers": 500,
+      "flags": {
+        "wald": {
+          "same": 500,
+          "of": 500,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "Wald z",
+          "feature": "provider 234",
+          "provider": "234",
+          "r": 2.144197310571568,
+          "python": 2.1441970983232044,
+          "of": 500,
+          "scale": 2.5605308341061215,
+          "relDiff": 8.289232878834748e-8,
+          "absDiff": 2.1224836377342626e-7,
+          "left": 0
+        },
+        {
+          "name": "Wald p-value",
+          "feature": "provider 60",
+          "provider": "60",
+          "r": 0.012782332341932098,
+          "python": 0.012782339870721719,
+          "relDiff": 5.889996770426661e-7,
+          "absDiff": 7.528789621250032e-9,
+          "of": 500,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lgre-provider-level",
+      "model": "logistic-re",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "flags": {
+        "wald": {
+          "same": 40,
+          "of": 40,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "Wald z",
+          "feature": "provider 22",
+          "provider": "22",
+          "r": 2.0617687773860975,
+          "python": 2.061771151230277,
+          "of": 40,
+          "scale": 4.086772987450298,
+          "relDiff": 5.808602990031863e-7,
+          "absDiff": 0.0000023738441794485254,
+          "left": 0
+        },
+        {
+          "name": "Wald p-value",
+          "feature": "provider 25",
+          "provider": "25",
+          "r": 0.0006784027427398846,
+          "python": 0.000678397266779727,
+          "relDiff": 0.00000807184259829802,
+          "absDiff": 5.475960157650013e-9,
+          "of": 40,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lgre-shifted",
+      "model": "logistic-re",
+      "fit": "tight",
+      "rows": 3329,
+      "providers": 40,
+      "flags": {
+        "wald": {
+          "same": 40,
+          "of": 40,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "Wald z",
+          "feature": "provider 14",
+          "provider": "14",
+          "r": 3.361885818355588,
+          "python": 3.3714139714071343,
+          "of": 40,
+          "scale": 6.6313203105108425,
+          "relDiff": 0.0014368410219068554,
+          "absDiff": 0.009528153051546084,
+          "left": 0
+        },
+        {
+          "name": "Wald p-value",
+          "feature": "provider 21",
+          "provider": "21",
+          "r": 2.917292317331978e-9,
+          "python": 2.7969380953405527e-9,
+          "relDiff": 0.041255455024642805,
+          "absDiff": 1.2035422199142542e-10,
+          "of": 40,
+          "left": 0
+        }
+      ]
+    },
+    {
+      "id": "lgre-text",
+      "model": "logistic-re",
+      "fit": "tight",
+      "rows": 1275,
+      "providers": 30,
+      "flags": {
+        "wald": {
+          "same": 30,
+          "of": 30,
+          "untested": 0
+        }
+      },
+      "quantities": [
+        {
+          "name": "Wald z",
+          "feature": "provider prov-28",
+          "provider": "prov-28",
+          "r": 4.165412239977753,
+          "python": 4.16541193521572,
+          "of": 30,
+          "scale": 4.165412239977753,
+          "relDiff": 7.316491521832905e-8,
+          "absDiff": 3.047620333873624e-7,
+          "left": 0
+        },
+        {
+          "name": "Wald p-value",
+          "feature": "provider prov-28",
+          "provider": "prov-28",
+          "r": 0.00003107904624677704,
+          "python": 0.000031079087766403796,
+          "relDiff": 0.000001335936322607875,
+          "absDiff": 4.15196267530794e-11,
+          "of": 30,
+          "left": 0
+        }
+      ]
+    }
+  ]
+}

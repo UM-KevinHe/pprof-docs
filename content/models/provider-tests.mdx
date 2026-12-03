@@ -1,0 +1,249 @@
+<Depth id="idea" n={1}>Against a reference</Depth>
+
+A provider test asks one question of each provider: are its outcomes further from what its own patients would have had at a reference provider than chance would take them? The reference is an effect $\gamma_0$ on the model's scale, by default the median of the providers' effects, so that the typical provider sets the standard. Each test returns a statistic $z$, a p-value and a flag: 1 when the provider is above the reference, −1 when it is below, 0 when the data cannot tell them apart, and missing when the provider cannot be tested. Run in reverse, the same test gives limits for the provider's effect: the effects at which it would not flag the provider. A provider is flagged exactly when the reference lies outside its limits.
+
+<Figure n={1} caption="The 200 simulated providers of the code section below, ordered from the lowest effect to the highest. Each vertical line spans the 95% limits of a provider's effect by the test chosen, on the log-odds scale, and the dot is its estimate. The yellow line is the reference: move it with the slider, or drag on the chart. A provider is flagged above when its limits lie wholly above the line, and below when they lie wholly below it. Limits as R pprof 2.0.12 computes them.">
+  <FlagsAgainstReference />
+</Figure>
+
+Against the median effect, −1.128, the exact test flags 39 providers above and 34 below. At the providers' mean effect weighted by records, −1.143, 0.015 lower, it flags three more above and one fewer below. The narrowest limits, 0.58 wide, belong to providers of more than 200 records, and the widest, 1.85, to the smallest, of 41: a large provider is flagged for a smaller difference. With 9 to 53 readmissions expected at the median, the score and Wald limits differ from the exact ones by up to 0.12, and those tests flag 42 above and 33 below. The clustered score test treats a patient's records as one unit, as they share the patient's own risk: its limits are wider than the score test's for 178 of the providers, by a median of 16%, and it flags 35 above and 37 below.
+
+<Depth id="model" n={2}>The tests</Depth>
+
+Take a logistic fixed-effects fit, with provider $i$'s effect $\gamma_i$ and the risk factors' coefficients $\hat\beta$. The hypothesis $H_0\colon \gamma_i = \gamma_0$ fixes the probability of every one of the provider's records, $p_{ij} = \operatorname{expit}(\gamma_0 + Z_{ij}^{\top}\hat\beta)$, and with them the distribution of its count of events $O_i$: a sum of independent yes-or-no outcomes with those probabilities, a Poisson-binomial distribution, in which a record of $n$ trials counts $n$ times. The exact test compares the observed count $o$ with that distribution. Two-sided, it is the mid-p test, which gives half the probability of the observed count to each tail:
+
+<Equation n={1}>
+
+$$
+\begin{aligned}
+\text{upper}_i &= P(O_i > o) + \tfrac12 P(O_i = o), \\
+z_i &= \Phi^{-1}(1 - \text{upper}_i), \\
+p_i &= 2\min(\text{upper}_i,\ 1 - \text{upper}_i).
+\end{aligned}
+$$
+
+</Equation>
+
+The statistic is the normal deviate with the same upper tail, positive when the provider has more events than its patients would have at the reference. A one-sided test takes the whole tail instead: $P(O_i \ge o)$ for `greater`, $P(O_i \le o)$ for `less`. The [exact Poisson-binomial tails](/algorithms/poisson-binomial/) page computes the distribution, and the [lesson](/learn/exact-tests-poisson-binomial/) builds it patient by patient.
+
+The score, Wald and likelihood-ratio tests replace the distribution with a normal curve, centred at the reference or at the estimate; the [score tests](/algorithms/score-tests/) page derives them:
+
+<Equation n={2}>
+
+$$
+\begin{aligned}
+z^{\mathrm{S}}_i &= \frac{O_i - E_i}{\sqrt{V_i}}, \\
+z^{\mathrm{W}}_i &= \frac{\hat\gamma_i - \gamma_0}{\operatorname{SE}(\hat\gamma_i)}, \\
+z^{\mathrm{LR}}_i &= \operatorname{sign}(\hat\gamma_i - \gamma_0)\sqrt{2\bigl[\ell_i(\hat\gamma_i) - \ell_i(\gamma_0)\bigr]},
+\end{aligned}
+$$
+
+</Equation>
+
+with $E_i = \sum_j p_{ij}$ and $V_i = \sum_j p_{ij}(1 - p_{ij})$ the count's mean and variance under the hypothesis, and $\ell_i$ the log-likelihood with every other parameter held at its estimate. Each test then decides the same way. At level $1 - \alpha$, two-sided,
+
+<Equation n={3}>
+
+$$
+f_i = \begin{cases} \phantom{-}1 & \text{if } z_i > c, \\ -1 & \text{if } z_i < {-c}, \\ \phantom{-}0 & \text{otherwise,} \end{cases} \qquad c = \Phi^{-1}(1 - \alpha/2),
+$$
+
+</Equation>
+
+so $c = 1.96$ at the default level of 95%; a one-sided test flags in its own direction only, at $c = \Phi^{-1}(1 - \alpha)$. Its limits for $\gamma_i$ are the effects at which it would not flag the provider,
+
+<Equation n={4}>
+
+$$
+\bigl\{\, g : {-c} \le z_i(g) \le c \,\bigr\},
+$$
+
+</Equation>
+
+where $z_i(g)$ is the statistic with $g$ in place of $\gamma_0$: they exclude the reference exactly when the provider is flagged, the property Figure 1 is drawn from. For the Wald statistic they are $\hat\gamma_i \pm c\,\operatorname{SE}(\hat\gamma_i)$. R pprof attaches limits to its Wald and score tests and computes exact ones with `confint()`; pprof_py and pprof_spark attach them to their exact and Wald tests.
+
+A patient with several records is not several independent patients: the records share the patient's own risk. R pprof and pprof_py offer the score and Wald tests with a patient-clustered variance. The robust one replaces $V_i$, the count's variance, by the sum over the provider's patients $k$ of their squared residual sums, $\sum_k \bigl(\sum_{j \in k} (Y_{ij} - p_{ij})\bigr)^2$; the stabilized one pools a single correlation of a patient's records over every patient. [Robust and clustered variances](/algorithms/robust-variance/) explains both. pprof_spark's provider tests have none.
+
+The other models ask the same question of their own estimates:
+
+- **Linear fixed effects:** the Wald statistic, referred to the $t$ distribution on $n - m - p$ degrees of freedom, for $n$ records, $m$ providers and $p$ risk factors. R pprof reports $t$; pprof_py and pprof_spark report the normal $z$ with the same tail, so that every model's statistics share one scale.
+- **Random effects:** $(\hat\alpha_i - \alpha_0)/\sqrt{v_i}$, with $\hat\alpha_i$ the provider's predicted effect and $v_i$ its conditional variance given the data, against the normal.
+- **Cox:** the provider's observed events against a Poisson count whose mean is its expected events, $E_i$, so that the reference is a ratio $O_i/E_i$ of 1. The default is the mid-p test, whose p-value is floored at $10^{-6}$, so that $|z| \le 4.75$; the exact Poisson test is the other option, and R pprof also tests $\log(O_i/E_i)$ by Wald, with standard error $\sqrt{\phi/O_i}$. [Exact Poisson and mid-p tests](/algorithms/exact-midp/) derives them.
+
+pprof_py and pprof_spark also test a standardized measure $M_i$, such as a direct rate, on a working scale $h$: the logit for direct rates, the log for direct ratios and the measure itself for indirect ones, by default:
+
+<Equation n={5}>
+
+$$
+z_i = \frac{h(M_i) - h(M_0)}{h'(M_i)\,\operatorname{SE}(M_i)},
+$$
+
+</Equation>
+
+with $M_0$ the measure at the reference effect, so that the test asks the same question on the measure's own scale. R pprof's `test_measure()` does the same for measures and standard errors computed elsewhere.
+
+### When to use it
+
+- **The exact test** is the default for logistic fixed effects in all three packages, and the one for small providers. It needs no estimate, so it also tests a provider with no events or only events: on pprof_spark's fixture with one of each, of 15 and 12 records, it gives them $z = {-4.23}$ and $4.25$ and flags both.
+- **The score test** costs one pass over a provider's records. From about 30 expected events it nearly agrees with the exact test; the [lesson](/learn/exact-tests-poisson-binomial/) shows where it does not.
+- **The Wald test** needs a finite estimate. For the two providers above, held at the bound with standard errors near 34, it gives $z = {-0.29}$ and $0.29$ and flags neither. It is the test of the linear and random-effects models, whose estimates always exist.
+- **Several records per patient** call for the clustered variance, in R pprof or pprof_py. On the 200 simulated providers, with one to six records per patient, the clustered score test changes 13 of the score test's flags.
+- **When providers differ more than the model allows,** every test flags too many, most of all among large providers; a null model fitted to the providers' own statistics recalibrates them (`null_model`): [the empirical null](/algorithms/empirical-null/) and [the lesson](/learn/funnel-too-narrow/).
+- **One direction only,** such as more readmissions than expected, calls for a one-sided test (`alternative = "greater"`), which flags providers above the reference at a lower bar and never flags any below it.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+**The exact test** needs each provider's count distribution at $\gamma_0$. R pprof, through the poibin package, and pprof_py, through fast_poibin, compute the whole distribution and read the upper tail as one minus the cumulative probability, which is accurate to about $10^{-16}$ in absolute terms. pprof_spark builds the distribution of a provider's count one record at a time, keeping only the counts up to the observed one, of events when the count is below its expectation and of non-events when it is above, and so computes the smaller tail directly, to full relative precision, in $O\big(n_i \min(o, n_i - o)\big)$ operations. Limits come from root finding on the effect: on the code section's providers, 7 to 10 evaluations of the tails per limit in pprof_py, whose search pprof_spark follows, and about 18 in R.
+
+**The score test** takes one pass over a provider's records, the Wald test none beyond the fit's variances, and the likelihood-ratio test one evaluation of the provider's log-likelihood. **The bootstrap** version of the exact test simulates 10,000 counts per provider; pprof_spark draws them from a generator keyed by the seed, the provider and the draw, so that a seed gives the same draws on any cluster, where R's and numpy's generators run in sequence.
+
+pprof_spark tests every provider where its records already lie, in the blocks the fit built, and only one row per provider reaches the driver.
+
+<Depth id="code" n={4}>Run it</Depth>
+
+The logistic fixed-effects fit and its tests in each package. Switch the language here or at the top of the page. Full references: [R](/packages/r/api/fit_logistic_fe/), [Python](/packages/python/api/LogisticFixedEffectModel/), [Spark](/packages/spark/api/LogisticFE/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d   <- sim_kecc(n_providers = 200, seed = 1)
+pd  <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+               patient = "patient")
+fit <- fit_logistic_fe(pd)
+
+tst <- test(fit)                                    # exact mid-p tests against the median
+table(tst$flag)                                     # -1 below, 0 not different, 1 above
+test(fit, statistic = "score")                      # (O - E) / sqrt(V), limits by inversion
+test(fit, statistic = "wald")                       # (gamma - gamma_0) / SE
+test(fit, statistic = "score", variance = "robust") # residuals summed within each patient
+test(fit, null = "mean", alternative = "greater")   # above the mean effect only
+confint(fit)                                        # exact limits for every effect
+```
+
+```python
+from pprof_py import LogisticFixedEffectModel
+
+model = LogisticFixedEffectModel()
+model.fit(df, y_var="readmitted", x_vars=["x1", "x2", "x3"], provider_var="facility",
+          obs_id_var="patient")                   # patients, for the clustered tests
+tst = model.test()                                # exact mid-p tests, with exact limits
+tst["flag"].value_counts()                        # -1 below, 0 not different, 1 above
+model.test(test_method="score")                   # (O - E) / sqrt(V)
+model.test(test_method="wald")                    # (gamma - gamma_0) / SE, with limits
+model.test(test_method="robust_score")            # residuals summed within each patient
+model.test(reference="mean", alternative="greater")   # above the mean effect only
+```
+
+```scala
+import pprof.spark.engine.logistic.{EffectReference, LogisticFE, LogisticOptions}
+import pprof.spark.engine.logistic.{LogisticProviderTests, LogisticSpec}
+
+val spec = LogisticSpec(outcome = "readmitted", features = Seq("x1", "x2", "x3"),
+                        provider = "facility")
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())
+val tst  = LogisticProviderTests.test(df, fit)            // exact mid-p tests, with exact limits
+tst.groupBy("flag").count()                               // -1 below, 0 not different, 1 above
+LogisticProviderTests.test(df, fit, method = "score")     // (O - E) / sqrt(V)
+LogisticProviderTests.test(df, fit, method = "wald")      // (gamma - gamma_0) / SE, with limits
+// no patient-clustered provider tests in pprof_spark
+LogisticProviderTests.test(df, fit, reference = EffectReference.Mean, alternative = "greater")
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, R and pprof_py flag the same providers with every test: the exact test 39 above the median and 34 below, the score and Wald tests 42 and 33, the clustered score test 35 and 37, and the one-sided exact test 45 above the mean. For the 187 providers with $|z|$ below 5, their exact statistics agree to $2 \times 10^{-10}$, and their exact limits to $3 \times 10^{-9}$, within R's root-finding tolerance. Their score statistics agree to $7 \times 10^{-13}$, clustered or not; their Wald statistics differ by up to 0.008, from the variance below. Further out, both run short of digits, as the known limitations show.
+
+<h3 id="other-models">Other models</h3>
+
+<CodeTabs>
+
+```r
+# lin, re and cox as fitted on the linear, logistic random-effects and Cox pages
+test(lin)                                 # t tests against the median effect
+test(re)                                  # Wald tests against the median prediction
+test(re, null = 0)                        # against 0, the population's mean effect
+test(cox)                                 # mid-p tests of O / E against 1
+test(cox, statistic = "exact")            # exact Poisson tests
+```
+
+```python
+# lin, re and cox as fitted on the linear, logistic random-effects and Cox pages
+lin.test()                                # t tests, reported as z, against the median effect
+re.test()                                 # Wald tests against 0, the population's mean effect
+re.test(reference="median")               # against the median prediction
+cox.test(ds[["x1", "x2", "x3"]], start=ds["start"], stop=ds["stop"], event=ds["event"],
+         provider_id=ds["provider"])      # mid-p tests of O / E against 1
+```
+
+```scala
+import pprof.spark.engine.cox.{CoxProviderTests, TestMethod}
+import pprof.spark.engine.linear.LinearProviderTests
+import pprof.spark.engine.logistic.{EffectReference, LogisticREInference}
+
+// lin, re and cox as fitted on the linear, logistic random-effects and Cox pages
+LinearProviderTests.test(lin)                                 // t tests, as z, against the median
+LogisticREInference.test(df, re)                              // Wald tests against 0
+LogisticREInference.test(df, re, reference = EffectReference.Median)
+CoxProviderTests.test(ds, cox, "provider")                    // mid-p tests of O / E against 1
+CoxProviderTests.test(ds, cox, "provider", TestMethod.Exact)  // exact Poisson tests
+```
+
+</CodeTabs>
+
+On the linear page's data, R and pprof_py flag the same 136 providers, 67 above the median and 69 below, although their standard errors differ ([the linear page](/models/linear-fe/)). With the logistic random-effects fit, both flag 35 providers above and 32 below, against the median prediction or against 0. On the Cox page's 50 facilities, both flag 10 above and 7 below with the mid-p test, and 9 above and 7 below with the exact test; their mid-p statistics agree to $10^{-14}$.
+
+### Where the packages differ
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Logistic tests | exact, score, Wald, likelihood ratio; bootstrap | exact, score, Wald, bootstrap | exact, score, Wald, bootstrap |
+| Patient-clustered variance | robust and stabilized, score and Wald | the same | for measures only |
+| Limits attached to the test | Wald and score; exact from `confint()` | exact and Wald | exact and Wald |
+| Logistic Wald variance | centred at the provider's own case mix | centred at the population's | centred at the population's |
+| Smallest exact tails | one minus the distribution function | one minus the distribution function | computed directly |
+| Linear statistic | $t$ | $z$ with the same tail | $z$ with the same tail |
+| Random effects: default reference | the median prediction | 0 | 0 |
+| Cox tests | mid-p, exact, Wald; one- or two-sided | mid-p, exact; two-sided | mid-p, exact; two-sided |
+| Null models (`null_model`) | every test but the exact Cox test | every test but the exact Cox test | a fixed null, for measures only |
+
+Both Wald variances are $1/\sum_j \hat p_{ij}(1 - \hat p_{ij})$ plus a share for the uncertainty in $\hat\beta$, which depends on where the risk factors are centred: at the provider's own patients' mean in R's `"case_mix"` variance, and at the population's mean in pprof_py's and pprof_spark's. On the code section's providers, the standard errors differ by up to 0.11%. That is enough to split a provider on the edge: on the fixture with two providers at the bound, provider 17's statistic is 1.958 in R pprof 2.0.12 and 1.961 in pprof_py, which flags it.
+
+R pprof's exact limits for a provider with no events, or only events, are one-sided at the level, the convention of R pprof 1.0, where pprof_py's and pprof_spark's are two-sided: on the fixture with 22 providers without events, R's upper limits are 0.27 to 0.29 lower. R's two-sided p-values are $2 \min(p, 1 - p)$ with $p$ the upper tail, so a statistic far below the reference loses its digits in $1 - p$: on the linear page's data, R gives a p-value of exactly 0 to the 11 providers below the median whose p-values are under $10^{-16}$, and full precision to those above it.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's tests are compared with R pprof 1.0.3's, the R reference pprof_spark pins: the exact test, two-sided and one-sided, and the score test, on R's own SerBIN fit of the six logistic fixtures with yes-or-no outcomes; the $t$ tests, with the complete variance, on the six linear fixtures; and the random-effect Wald tests, on both packages' tightened fits of six logistic random-effect fixtures. pprof_spark's logistic, linear and Cox tests are verified against pprof_py on the same fixtures, and its exact tails against mpmath at 60 digits; its random-effect tests are in progress. The numbers below are read from the fixtures when the site is built. [How every package is validated](/validation/)
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and R pprof 1.0.3 on pprof_spark's fixtures: the largest over the providers, for statistics relative to the largest |z| and for p-values element by element. The random-effect rows compare both packages' tightened fits. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <PrecisionFromFixtures model="provider-tests" />
+</Figure>
+
+<div className="parity">
+  <ParityDigits model="provider-tests" id="lfe-base" name="exact p-value" />
+  <ParityDigits model="provider-tests" id="lin-base" name="p-value" />
+</div>
+
+Every flag agrees, on every case and with every test, but one: on the linear fixture with a provider whose outcomes sit 60 above the rest, pprof_py leaves that provider untested (below), where R flags it. The logistic statistics agree in all but the last few digits. Two gaps come from elsewhere: R's SerBIN fit of the fixture with clustered records stops $9 \times 10^{-9}$ from the maximum in one provider's effect, and on the fixture with 600 providers, p-values near $10^{-8}$ are differences of numbers near 1 in both packages. The linear p-values differ by up to $3 \times 10^{-3}$ where R computes $1 - p$, as above: R's own $t$ statistics, referred directly to the lower tail, give p-values within $10^{-11}$ of pprof_py's on every case. The random-effect statistics agree as closely as the tightened fits do, $6 \times 10^{-7}$; on the fixture with risk factors near ±10⁴, lme4's fit is off by $10^{-3}$ ([the logistic random-effects page](/models/logistic-re/)).
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Logistic fixed effects: exact and score tests | R pprof | Verified against R pprof | Verified |
+| Logistic fixed effects: Wald test | R pprof | Matches R pprof 2.0.12 but for the variance | Verified against pprof_py |
+| Logistic fixed effects: bootstrap test | R pprof | Available | Verified against the exact test |
+| Logistic fixed effects: patient-clustered score and Wald tests | R pprof | Matches R pprof 2.0.12 | Not available |
+| Logistic fixed effects: likelihood-ratio test | R pprof | Not available | Not available |
+| Linear fixed effects: $t$ tests | R pprof | Verified against R pprof | Verified |
+| Random effects: Wald tests | R pprof | Verified against R pprof | In progress |
+| Cox: mid-p and exact Poisson tests | R pprof | Matches R pprof 2.0.12 | Verified against pprof_py |
+| Tests of a standardized measure | `test_measure()` | Available | Verified against pprof_py |
+
+### Known limitations
+
+- R's and pprof_py's exact p-values below about $10^{-12}$ keep few digits, because they read the upper tail as one minus the distribution function. On the code section's data, the most extreme provider, with 94 readmissions against 35.5 expected, has $p = 2.1 \times 10^{-23}$ and $z = 9.97$; R reports $p = 0$ and $z = \infty$, and pprof_py $p = 1.1 \times 10^{-15}$ and $z = 8.01$, below the 9.02 it gives the next most extreme provider. The flags are unaffected, but not a ranking by $z$. pprof_spark computes the smaller tail directly.
+- pprof_py's linear test turns $t$ into $z$ through the $t$ tail, which underflows for an extreme provider: on the fixture above, $t = 131$ leaves the provider untested. R flags it with $p = 0$; pprof_spark works with the tail's logarithm.
+- Every test treats $\hat\beta$ as known, which is close to true when the risk factors are fitted on every provider and one provider's records are a small share of them.
+- The flags are one per provider: no package adjusts for testing hundreds of providers at once, and at the 95% level about one provider in twenty that is exactly at the reference is flagged by chance.
+
+<Note kind="review">For this page, R pprof 2.0.12 was also run on the fixtures' records. Fitted at a tolerance of $10^{-8}$ on pprof_py's providers, its exact and score statistics are within $5.1 \times 10^{-9}$ of pprof_py's, relative to the largest, its flags are identical, and its exact limits are within $4 \times 10^{-9}$ except for providers with no events or only events. Its Cox tests are within $4.1 \times 10^{-10}$, with limits within $8.1 \times 10^{-11}$; its linear tests, with the complete variance, within $4 \times 10^{-12}$; and its random-effect Wald tests, with `glmer` tightened, within $4 \times 10^{-6}$ ($1.3 \times 10^{-5}$ with a risk factor of the provider itself). On the code section's data, the clustered and stabilized tests match pprof_py's to $5 \times 10^{-10}$. The extreme tails were computed with mpmath at 60 digits, and pprof_spark's recursion, carried over to Python step by step, reproduced them within $1.4 \times 10^{-15}$.</Note>

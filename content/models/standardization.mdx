@@ -58,7 +58,7 @@ In a random-effects fit the provider's effect is its prediction $\hat\mu + \hat\
 
 ### When to use it
 
-- **To judge a provider on its own patients,** use the indirect measures, the default in all three packages. They compare the provider with what the reference provider would have done for the same patients, as the provider tests do ([exact Poisson-binomial tails](/algorithms/poisson-binomial/), [score tests](/algorithms/score-tests/)).
+- **To judge a provider on its own patients,** use the indirect measures, the default in all three packages. They compare the provider with what the reference provider would have done for the same patients, as [the provider tests](/models/provider-tests/) do.
 - **To compare providers with each other,** use the direct measures: every provider is measured on the same patients. They assume that a provider's effect would apply to patients it did not treat.
 - **Rates or ratios** carry the same information: a rate is a ratio times the population's rate, on the outcome's own scale.
 - **With random effects,** the indirect ratio of observed counts is the unshrunken comparison; the predicted counts and the direct measures carry the shrinkage.

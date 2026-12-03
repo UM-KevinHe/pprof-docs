@@ -759,3 +759,33 @@
   .wh-controls .slider { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
   .wh-controls .slider label { grid-column: 1 / -1; }
 }
+
+/* Model page: provider tests */
+.fa-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 26px; align-items: end; margin-bottom: 6px; }
+.fa-controls .toolbar { margin: 0; }
+.fa-ref { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.fa-ref .slider { flex: 1 1 240px; max-width: 420px; }
+.fa-btn { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.fa-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.fa-legend .sw { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 3px solid var(--steel); }
+.fa-legend .sw.above { border-top-color: var(--copper); }
+.fa-legend .sw.below { border-top-color: var(--petrol); }
+.fa-legend .sw.none { border-top-color: var(--steel); opacity: 0.55; }
+.fa-legend .sw.ref { border-top-color: var(--hl); }
+.fa .chart { user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: ns-resize; }
+.fa .fa-p line { stroke: var(--steel); stroke-opacity: 0.55; }
+.fa .fa-p circle { fill: var(--ink); stroke: var(--plate); stroke-width: 0.8; }
+.fa .fa-p.above line { stroke: var(--copper); stroke-opacity: 1; }
+.fa .fa-p.below line { stroke: var(--petrol); stroke-opacity: 1; }
+.fa .fa-off { fill: var(--steel); }
+.fa .fa-p.above .fa-off { fill: var(--copper); }
+.fa .fa-p.below .fa-off { fill: var(--petrol); }
+.fa .fa-ref-line { stroke: var(--hl); stroke-width: 2.5; }
+.fa .fa-note { fill: var(--ink); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--plate); stroke-width: 3px; stroke-linejoin: round; }
+.fa-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.fa-say { min-height: 6em; }
+@media (max-width: 760px) { .fa-controls { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .fa-ref .slider { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .fa-ref .slider label { grid-column: 1 / -1; }
+}
