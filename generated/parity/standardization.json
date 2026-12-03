@@ -1,0 +1,696 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures"
+  },
+  "references": {
+    "r": "R pprof 1.0.3",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "id": "lfe-base",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 1075,
+      "providers": 30,
+      "quantities": [
+        {
+          "name": "indirect ratio",
+          "feature": "provider 5",
+          "provider": "5",
+          "r": 0.7824012655330246,
+          "python": 0.7824012655330248,
+          "relDiff": 2.8379888262803296e-16,
+          "absDiff": 2.220446049250313e-16,
+          "of": 30
+        },
+        {
+          "name": "indirect rate",
+          "feature": "provider 5",
+          "provider": "5",
+          "r": 37.33691620636666,
+          "python": 37.33691620636667,
+          "relDiff": 3.806113669553347e-16,
+          "absDiff": 1.4210854715202004e-14,
+          "of": 30
+        },
+        {
+          "name": "direct ratio",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": 0.8520533929519878,
+          "python": 0.8520533929519863,
+          "relDiff": 1.6938961149046574e-15,
+          "absDiff": 1.4432899320127035e-15,
+          "of": 30
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": 40.660780519476255,
+          "python": 40.660780519476184,
+          "relDiff": 1.7474891693723261e-15,
+          "absDiff": 7.105427357601002e-14,
+          "of": 30
+        }
+      ]
+    },
+    {
+      "id": "lfe-clustered",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 1075,
+      "providers": 30,
+      "quantities": [
+        {
+          "name": "indirect ratio",
+          "feature": "provider 1",
+          "provider": "1",
+          "r": 0.607935133334941,
+          "python": 0.6079351332981108,
+          "relDiff": 6.058245943110514e-11,
+          "absDiff": 3.6830205552007556e-11,
+          "of": 30
+        },
+        {
+          "name": "indirect rate",
+          "feature": "provider 1",
+          "provider": "1",
+          "r": 29.124334294650662,
+          "python": 29.124334292886235,
+          "relDiff": 6.058256333058623e-11,
+          "absDiff": 1.7644268268668384e-9,
+          "of": 30
+        },
+        {
+          "name": "direct ratio",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": 0.3532751656558304,
+          "python": 0.3532751632032603,
+          "relDiff": 6.942379000536697e-9,
+          "absDiff": 2.45257009146016e-9,
+          "of": 30
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 13",
+          "provider": "13",
+          "r": 16.92434514537234,
+          "python": 16.924345027877123,
+          "relDiff": 6.942378823266378e-9,
+          "absDiff": 1.1749521533488405e-7,
+          "of": 30
+        }
+      ]
+    },
+    {
+      "id": "lfe-degenerate",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 575,
+      "providers": 22,
+      "quantities": [
+        {
+          "name": "indirect ratio",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": 0.7988343838654877,
+          "python": 0.798834383865488,
+          "relDiff": 4.1694112586374434e-16,
+          "absDiff": 3.3306690738754696e-16,
+          "of": 22
+        },
+        {
+          "name": "indirect rate",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": 37.86216828375022,
+          "python": 37.86216828375024,
+          "relDiff": 5.629968657117712e-16,
+          "absDiff": 2.1316282072803006e-14,
+          "of": 22
+        },
+        {
+          "name": "direct ratio",
+          "feature": "provider 18",
+          "provider": "18",
+          "r": 1.2277952506715668,
+          "python": 1.227795250671569,
+          "relDiff": 1.8084823573277354e-15,
+          "absDiff": 2.220446049250313e-15,
+          "of": 22
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 5",
+          "provider": "5",
+          "r": 35.00358218206734,
+          "python": 35.00358218206727,
+          "relDiff": 2.029914344378496e-15,
+          "absDiff": 7.105427357601002e-14,
+          "of": 22
+        }
+      ]
+    },
+    {
+      "id": "lfe-many",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 14750,
+      "providers": 500,
+      "quantities": [
+        {
+          "name": "indirect ratio",
+          "feature": "provider 283",
+          "provider": "283",
+          "r": 0.6987739573480909,
+          "python": 0.6987739573480906,
+          "relDiff": 4.76644705895402e-16,
+          "absDiff": 3.3306690738754696e-16,
+          "of": 500
+        },
+        {
+          "name": "indirect rate",
+          "feature": "provider 219",
+          "provider": "219",
+          "r": 58.28455254182129,
+          "python": 58.28455254182126,
+          "relDiff": 4.876370872026579e-16,
+          "absDiff": 2.842170943040401e-14,
+          "of": 500
+        },
+        {
+          "name": "direct ratio",
+          "feature": "provider 107",
+          "provider": "107",
+          "r": 1.3430098574089748,
+          "python": 1.3430098574089897,
+          "relDiff": 1.107734872376796e-14,
+          "absDiff": 1.4876988529977098e-14,
+          "of": 500
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 107",
+          "provider": "107",
+          "r": 64.64657618714388,
+          "python": 64.64657618714459,
+          "relDiff": 1.0991188979647838e-14,
+          "absDiff": 7.105427357601002e-13,
+          "of": 500
+        }
+      ]
+    },
+    {
+      "id": "lfe-shifted",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 1075,
+      "providers": 30,
+      "quantities": [
+        {
+          "name": "indirect ratio",
+          "feature": "provider 2",
+          "provider": "2",
+          "r": 1.2172469281741756,
+          "python": 1.2172469281741733,
+          "relDiff": 1.8241541612110686e-15,
+          "absDiff": 2.220446049250313e-15,
+          "of": 30
+        },
+        {
+          "name": "indirect rate",
+          "feature": "provider 2",
+          "provider": "2",
+          "r": 58.08815573519554,
+          "python": 58.088155735195436,
+          "relDiff": 1.8348217294052854e-15,
+          "absDiff": 1.0658141036401503e-13,
+          "of": 30
+        },
+        {
+          "name": "direct ratio",
+          "feature": "provider 12",
+          "provider": "12",
+          "r": 0.862925266218926,
+          "python": 0.8629252662189228,
+          "relDiff": 3.602426062423085e-15,
+          "absDiff": 3.1086244689504383e-15,
+          "of": 30
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 20",
+          "provider": "20",
+          "r": 30.789653480781773,
+          "python": 30.789653480781666,
+          "relDiff": 3.4615982421023613e-15,
+          "absDiff": 1.0658141036401503e-13,
+          "of": 30
+        }
+      ]
+    },
+    {
+      "id": "lfe-zero-events",
+      "model": "logistic-fe",
+      "fit": "default",
+      "rows": 30000,
+      "providers": 600,
+      "quantities": [
+        {
+          "name": "indirect ratio",
+          "feature": "provider 39",
+          "provider": "39",
+          "r": 1.3300278111759292,
+          "python": 1.3300278111759298,
+          "relDiff": 5.008420193756243e-16,
+          "absDiff": 6.661338147750939e-16,
+          "of": 600
+        },
+        {
+          "name": "indirect rate",
+          "feature": "provider 208",
+          "provider": "208",
+          "r": 17.786057041628247,
+          "python": 17.786057041628258,
+          "relDiff": 5.992413614471231e-16,
+          "absDiff": 1.0658141036401503e-14,
+          "of": 600
+        },
+        {
+          "name": "direct ratio",
+          "feature": "provider 112",
+          "provider": "112",
+          "r": 0.5538550787649708,
+          "python": 0.5538550787649807,
+          "relDiff": 1.8040833432289484e-14,
+          "absDiff": 9.992007221626409e-15,
+          "of": 600
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 112",
+          "provider": "112",
+          "r": 4.827770103234662,
+          "python": 4.827770103234749,
+          "relDiff": 1.802933513182276e-14,
+          "absDiff": 8.704148513061227e-14,
+          "of": 600
+        }
+      ]
+    },
+    {
+      "id": "lin-base",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "indirect difference",
+          "feature": "provider 10",
+          "provider": "10",
+          "r": -0.18386938526130486,
+          "python": -0.1838693852613032,
+          "of": 40,
+          "scale": 1.0719037390099777,
+          "relDiff": 1.5536232185138718e-15,
+          "absDiff": 1.6653345369377348e-15
+        },
+        {
+          "name": "direct difference",
+          "feature": "provider 2",
+          "provider": "2",
+          "r": 0.33306351296118497,
+          "python": 0.33306351296118336,
+          "of": 40,
+          "scale": 1.0719037390099777,
+          "relDiff": 1.5018357778967427e-15,
+          "absDiff": 1.609823385706477e-15
+        }
+      ]
+    },
+    {
+      "id": "lin-singletons",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 370,
+      "providers": 60,
+      "quantities": [
+        {
+          "name": "indirect difference",
+          "feature": "provider 10",
+          "provider": "10",
+          "r": -1.0303039419665752,
+          "python": -1.030303941966579,
+          "of": 60,
+          "scale": 2.6304180889692597,
+          "relDiff": 1.4350411820672535e-15,
+          "absDiff": 3.774758283725532e-15
+        },
+        {
+          "name": "direct difference",
+          "feature": "provider 10",
+          "provider": "10",
+          "r": -1.030303941966575,
+          "python": -1.030303941966579,
+          "of": 60,
+          "scale": 2.6304180889692597,
+          "relDiff": 1.5194553692476802e-15,
+          "absDiff": 3.9968028886505635e-15
+        }
+      ]
+    },
+    {
+      "id": "lin-shifted",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "indirect difference",
+          "feature": "provider 31",
+          "provider": "31",
+          "r": -0.16202758546470167,
+          "python": -0.162027581962651,
+          "of": 40,
+          "scale": 1.0719037417888362,
+          "relDiff": 3.2671316842167084e-9,
+          "absDiff": 3.502050677228752e-9
+        },
+        {
+          "name": "direct difference",
+          "feature": "provider 31",
+          "provider": "31",
+          "r": -0.16202758546569385,
+          "python": -0.16202758196331843,
+          "of": 40,
+          "scale": 1.071903741789356,
+          "relDiff": 3.2674346407419485e-9,
+          "absDiff": 3.5023754174634547e-9
+        }
+      ]
+    },
+    {
+      "id": "lin-text",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 715,
+      "providers": 30,
+      "quantities": [
+        {
+          "name": "indirect difference",
+          "feature": "provider prov-13",
+          "provider": "prov-13",
+          "r": -1.16950032138321,
+          "python": -1.169500321383211,
+          "of": 30,
+          "scale": 1.2245989264315897,
+          "relDiff": 7.25281070013858e-16,
+          "absDiff": 8.881784197001252e-16
+        },
+        {
+          "name": "direct difference",
+          "feature": "provider prov-20",
+          "provider": "prov-20",
+          "r": 1.1326495706939161,
+          "python": 1.132649570693917,
+          "of": 30,
+          "scale": 1.22459892643159,
+          "relDiff": 7.252810700138579e-16,
+          "absDiff": 8.881784197001252e-16
+        }
+      ]
+    },
+    {
+      "id": "lin-many",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 10996,
+      "providers": 2000,
+      "quantities": [
+        {
+          "name": "indirect difference",
+          "feature": "provider 133",
+          "provider": "133",
+          "r": -0.010488965746712728,
+          "python": -0.010488965746707693,
+          "of": 2000,
+          "scale": 2.2951659774484625,
+          "relDiff": 2.1933784208849162e-15,
+          "absDiff": 5.034167527284694e-15
+        },
+        {
+          "name": "direct difference",
+          "feature": "provider 133",
+          "provider": "133",
+          "r": -0.01048896574671241,
+          "python": -0.010488965746707489,
+          "of": 2000,
+          "scale": 2.2951659774484625,
+          "relDiff": 2.1442503721745373e-15,
+          "absDiff": 4.921410501346202e-15
+        }
+      ]
+    },
+    {
+      "id": "lin-extreme",
+      "model": "linear-fe",
+      "fit": "default",
+      "rows": 2123,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "indirect difference",
+          "feature": "provider 2",
+          "provider": "2",
+          "r": 0.2967386279229187,
+          "python": 0.29673862792291705,
+          "of": 40,
+          "scale": 59.779805729700435,
+          "relDiff": 2.7857811122165384e-17,
+          "absDiff": 1.6653345369377348e-15
+        },
+        {
+          "name": "direct difference",
+          "feature": "provider 10",
+          "provider": "10",
+          "r": 59.77980572970042,
+          "python": 59.77980572970043,
+          "of": 40,
+          "scale": 59.77980572970042,
+          "relDiff": 1.18859994121239e-16,
+          "absDiff": 7.105427357601002e-15
+        }
+      ]
+    },
+    {
+      "id": "lgre-base",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider 26",
+          "provider": "26",
+          "r": 0.6335928864036852,
+          "python": 0.6335926683369058,
+          "relDiff": 3.4417491750794256e-7,
+          "absDiff": 2.1806677941160757e-7,
+          "of": 40
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 26",
+          "provider": "26",
+          "r": 19.29898428396926,
+          "python": 19.29897764174294,
+          "relDiff": 3.441749173546142e-7,
+          "absDiff": 0.000006642226320963118,
+          "of": 40
+        }
+      ]
+    },
+    {
+      "id": "lgre-extreme",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 3057,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider 4",
+          "provider": "4",
+          "r": 0.46815694775420597,
+          "python": 0.46815724292575606,
+          "relDiff": 6.304969978698856e-7,
+          "absDiff": 2.9517155009095575e-7,
+          "of": 40
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 4",
+          "provider": "4",
+          "r": 12.51175094259687,
+          "python": 12.511758831218275,
+          "relDiff": 6.304969977483685e-7,
+          "absDiff": 0.000007888621405882645,
+          "of": 40
+        }
+      ]
+    },
+    {
+      "id": "lgre-many",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 3990,
+      "providers": 500,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider 474",
+          "provider": "474",
+          "r": 0.5147028436219205,
+          "python": 0.514702901588233,
+          "relDiff": 1.1262092901764434e-7,
+          "absDiff": 5.796631241672401e-8,
+          "of": 500
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 474",
+          "provider": "474",
+          "r": 13.867307190314902,
+          "python": 13.86730875206392,
+          "relDiff": 1.1262092897165472e-7,
+          "absDiff": 0.0000015617490181085714,
+          "of": 500
+        }
+      ]
+    },
+    {
+      "id": "lgre-provider-level",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider 23",
+          "provider": "23",
+          "r": 0.6955825418956998,
+          "python": 0.6955823365905541,
+          "relDiff": 2.951556908003094e-7,
+          "absDiff": 2.0530514566186042e-7,
+          "of": 40
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 23",
+          "provider": "23",
+          "r": 19.787223405684223,
+          "python": 19.78721756537263,
+          "relDiff": 2.951556908516477e-7,
+          "absDiff": 0.000005840311594340619,
+          "of": 40
+        }
+      ]
+    },
+    {
+      "id": "lgre-shifted",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider 33",
+          "provider": "33",
+          "r": 0.703031155750349,
+          "python": 0.702405932096877,
+          "relDiff": 0.0008893256697916292,
+          "absDiff": 0.0006252236534720623,
+          "of": 40
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 33",
+          "provider": "33",
+          "r": 21.414046017748692,
+          "python": 21.395001956931008,
+          "relDiff": 0.0008893256697916832,
+          "absDiff": 0.019044060817684283,
+          "of": 40
+        }
+      ]
+    },
+    {
+      "id": "lgre-small-sigma",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 3329,
+      "providers": 40,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": 1.0000000000442917,
+          "python": 0.9999999999999984,
+          "relDiff": 4.42932357438785e-11,
+          "absDiff": 4.429323574584032e-11,
+          "of": 40
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider 16",
+          "provider": "16",
+          "r": 26.043857015271882,
+          "python": 26.04385701411831,
+          "relDiff": 4.429348680026293e-11,
+          "absDiff": 1.1535732369338803e-9,
+          "of": 40
+        }
+      ]
+    },
+    {
+      "id": "lgre-text",
+      "model": "logistic-re",
+      "fit": "default",
+      "rows": 1275,
+      "providers": 30,
+      "quantities": [
+        {
+          "name": "direct ratio",
+          "feature": "provider prov-24",
+          "provider": "prov-24",
+          "r": 0.5199352132850388,
+          "python": 0.5199352509429068,
+          "relDiff": 7.242800080451355e-8,
+          "absDiff": 3.7657868046103715e-8,
+          "of": 30
+        },
+        {
+          "name": "direct rate",
+          "feature": "provider prov-24",
+          "provider": "prov-24",
+          "r": 14.558185971981088,
+          "python": 14.558187026401392,
+          "relDiff": 7.242800071300025e-8,
+          "absDiff": 0.0000010544203039586364,
+          "of": 30
+        }
+      ]
+    }
+  ]
+}

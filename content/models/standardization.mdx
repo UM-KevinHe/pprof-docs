@@ -1,0 +1,202 @@
+<Depth id="idea" n={1}>Whose patients?</Depth>
+
+A model gives each provider an effect on the model's own scale, such as the log-odds of readmission. Standardized measures put it back on the outcome's scale: events against the events expected, or a rate. There are two ways to do it, and they differ in whose patients they use. Indirect standardization takes the provider's own patients and asks how many events they would have had at the reference provider, by default the median one. Direct standardization takes every patient in the population and asks how many events they would have had at this provider.
+
+<Figure n={1} caption="One simulated facility in a logistic model. Its effect multiplies every patient's odds of readmission by the same odds ratio. Its patients' log-odds at the median facility are normal with standard deviation 0.6 around a mean set by the second slider; the population's are centred on a typical patient's 20% risk, a mean risk of 22%. The solid curve is the facility's indirect ratio for each case mix, the dashed line its direct ratio, which puts its effect on the population's patients. Here the direct ratio divides by the population's events at the median facility; pprof divides by the events the population had, the same number for every facility.">
+  <WhosePatients />
+</Figure>
+
+With an odds ratio of 2, a facility whose patients would have a 40% risk at the median facility gives them 56%: an indirect ratio of 1.40. The same facility treating patients at a 5% risk would have an indirect ratio of 1.88, and with the population's own patients 1.60, its direct ratio. An odds ratio acts on every patient's odds alike, but a risk close to 100% cannot rise much further, so the indirect ratio depends on the case mix as well as on the effect. Two facilities with the same effect and different patients get different indirect ratios and the same direct ratio. Indirect ratios compare each facility with the norm on its own patients; direct ratios compare facilities with each other, at the price of applying each one's effect to patients it never treated.
+
+In the linear model a provider's effect adds the same amount to every patient's outcome, and in a Cox model with a proportional provider effect it multiplies every patient's hazard by one factor, so neither measure depends on whom the provider treats.
+
+<Depth id="model" n={2}>The measures</Depth>
+
+For a logistic fit, let $p_{ij}(\gamma) = \operatorname{expit}(\gamma + Z_{ij}^{\top}\hat\beta)$ be the probability of record $j$ of provider $i$ at an effect $\gamma$, $O_i$ the provider's observed events and $O$ the population's. With a reference effect $\gamma_0$,
+
+<Equation n={1}>
+
+$$
+\begin{aligned}
+E_i &= \sum_{j} p_{ij}(\gamma_0), & \qquad \mathrm{SR}_i &= \frac{O_i}{E_i}, \\
+D_i &= \sum_{k} p_{k}(\hat\gamma_i), & \qquad \mathrm{DR}_i &= \frac{D_i}{O}.
+\end{aligned}
+$$
+
+</Equation>
+
+$E_i$ sums the provider's own records at the reference effect; $D_i$ sums every record $k$ of the population at the provider's own effect. The reference $\gamma_0$ is the median of the providers' effects by default in all three packages, their mean weighted by records, or a number. The direct ratio needs none: it divides by the events the population had, the same number for every provider. Each ratio has a rate: $\mathrm{SR}_i$ times the population's rate $O/n$, and $D_i/n$, the rate the whole population would have at the provider.
+
+For a linear fit the measures are differences of means:
+
+<Equation n={2}>
+
+$$
+\frac{O_i - E_i}{n_i} = \hat\gamma_i - \gamma_0, \qquad \frac{D_i - O}{n} = \hat\gamma_i - \bar\gamma,
+$$
+
+</Equation>
+
+with $E_i$ and $D_i$ as in Equation 1 but with the mean outcome $\gamma + Z^{\top}\hat\beta$ in place of $p(\gamma)$, $O$ and $O_i$ sums of the outcome, $n_i$ the provider's records and $\bar\gamma$ the effects' mean weighted by records. R pprof 2.0.12 measures the direct difference this way; pprof_py and pprof_spark measure it from $\gamma_0$, as R pprof 1.0.3 did, so that it equals the indirect difference.
+
+For a Cox fit, with $(s, t]$ each record's time at risk and $\eta$ its fitted linear predictor,
+
+<Equation n={3}>
+
+$$
+\begin{aligned}
+E_i &= \sum_{j} e^{\eta_{ij}}\bigl[\Lambda_0(t_{ij}) - \Lambda_0(s_{ij})\bigr], \\
+D_i &= \sum_{k} e^{\eta_{k}}\bigl[\Lambda_{0i}(t_{k}) - \Lambda_{0i}(s_{k})\bigr],
+\end{aligned}
+$$
+
+</Equation>
+
+where $\Lambda_0$ is the Breslow baseline over every record and $\Lambda_{0i}$ the Breslow baseline over provider $i$'s records at the same coefficients, from [the Cox model](/models/cox/)'s fit stratified by provider. The ratios are again $O_i/E_i$ and $D_i/O$: the events the provider's patients would have had at the national baseline, and those every patient would have had at the provider's own.
+
+In a random-effects fit the provider's effect is its prediction $\hat\mu + \hat\alpha_i$, and the reference is the median prediction. The indirect ratio still divides observed events, so it is not shrunken; R pprof can divide the predicted count, $\sum_j p_{ij}(\hat\mu + \hat\alpha_i)$, instead (`numerator = "predicted"`), a ratio that is shrunken. In R pprof and pprof_py, a measure's limits come from the limits of the provider's effect, put through Equation 1 or 2.
+
+### When to use it
+
+- **To judge a provider on its own patients,** use the indirect measures, the default in all three packages. They compare the provider with what the reference provider would have done for the same patients, as the provider tests do ([exact Poisson-binomial tails](/algorithms/poisson-binomial/), [score tests](/algorithms/score-tests/)).
+- **To compare providers with each other,** use the direct measures: every provider is measured on the same patients. They assume that a provider's effect would apply to patients it did not treat.
+- **Rates or ratios** carry the same information: a rate is a ratio times the population's rate, on the outcome's own scale.
+- **With random effects,** the indirect ratio of observed counts is the unshrunken comparison; the predicted counts and the direct measures carry the shrinkage.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+**Indirect measures** need one pass over the records once $\hat\beta$ and $\gamma_0$ are known: each provider's $O_i$ and $E_i$. **Direct measures** need every provider's effect on every record: $n \times m$ evaluations, 5.6 million for the 28,173 records and 200 providers below, and $10^{15}$ at the top of pprof_spark's envelope, $10^9$ records and $10^6$ providers. R pprof evaluates them exactly in C++ across threads (`threads`), and pprof_py one provider at a time with numpy.
+
+pprof_spark groups the records into bins 0.1 wide on their linear predictor $Z^{\top}\hat\beta$ and expands the logistic function to order 8 around each bin's centre, so each provider needs only the bins' moments: 47 bins for the 28,173 records below. The truncation error is below $4.2 \times 10^{-17}$ per record; on those records the binned sums agree with the exact ones to $7 \times 10^{-16}$. An exact method stays available (`method = "exact"`).
+
+The Cox direct ratio needs each provider's baseline at every record's times. Each of provider $i$'s Breslow increments is one event over its risk-set sum, so $D_i$ is the sum, over provider $i$'s events, of the population's risk-set sum over the provider's. All three packages compute it so, without evaluating each provider's baseline at every record.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+Indirect and direct measures of the logistic fixed-effects fit, with their limits. Switch the language here or at the top of the page. Full references: [R](/packages/r/api/fit_logistic_fe/), [Python](/packages/python/api/LogisticFixedEffectModel/), [Spark](/packages/spark/api/LogisticFE/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d   <- sim_kecc(n_providers = 200, seed = 1)
+pd  <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+               patient = "patient")
+fit <- fit_logistic_fe(pd)
+
+sm <- standardize(fit)                        # O / E at the median effect; rates in [0, 1]
+dm <- standardize(fit, type = "direct")       # D / O over every record
+ci <- standardize(fit, level = 0.95)          # limits from the exact test
+```
+
+```python
+from pprof_py import LogisticFixedEffectModel
+
+model = LogisticFixedEffectModel()
+model.fit(df, y_var="readmitted", x_vars=["x1", "x2", "x3"], provider_var="facility")
+
+sm = model.calculate_standardized_measures(stdz=["indirect", "direct"])   # rates in percent
+sm["indirect"]                                # O / E at the median effect
+sm["direct"]                                  # D / O over every record
+ci = model.calculate_confidence_intervals(stdz=["indirect", "direct"])   # limits from the exact test
+```
+
+```scala
+import pprof.spark.engine.logistic.{LogisticFE, LogisticOptions, LogisticSpec}
+import pprof.spark.engine.logistic.LogisticStandardization
+
+val spec = LogisticSpec(outcome = "readmitted", features = Seq("x1", "x2", "x3"),
+                        provider = "facility")
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())
+val sm   = LogisticStandardization.measures(df, fit)          // indirect and direct; rates in percent
+sm("indirect")                                               // O / E at the median effect
+sm("direct")                                                 // D / O, by binned Taylor sums
+val ci   = LogisticStandardization.test(df, fit, name = "indirect_ratio")   // Wald limits
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, the population had 6,793 readmissions in 28,173 records, a rate of 24.1%. P001's 12 readmissions against 20.5 expected give an indirect ratio of 0.585, limits 0.331 to 0.928 from the exact test, and a rate of 14.1%; its direct ratio is 0.554. R and pprof_py agree to $7 \times 10^{-14}$ in the indirect ratios and $4 \times 10^{-10}$ in the direct ones, where R's default tolerance leaves P162's effect $4 \times 10^{-10}$ from pprof_py's, and their limits agree to $2 \times 10^{-9}$. Across the providers the two ratios correlate at 0.9985, yet 12 providers are above 1 on one and below 1 on the other. A provider exactly at the median effect has a direct ratio of 0.96: below a 50% risk, a higher effect raises a risk more than a lower one reduces it, so the providers above the median add more readmissions to the population's 6,793 than those below remove.
+
+<h3 id="other-models">Other models</h3>
+
+<CodeTabs>
+
+```r
+# lin, re and cox as fitted on the linear, logistic random-effects and Cox pages
+standardize(lin, type = "direct")             # gamma_i minus the row-weighted mean
+standardize(re, numerator = "predicted")      # predicted over expected counts
+standardize(cox, type = "direct")             # every patient at the provider's baseline
+```
+
+```python
+# lin, re and cox as fitted on the linear, logistic random-effects and Cox pages
+lin.calculate_standardized_measures(stdz="direct")      # gamma_i minus the median effect
+re.calculate_standardized_measures(stdz="direct")       # every record at the facility's prediction
+cox.calculate_standardized_measures(ds[["x1", "x2", "x3"]], start=ds["start"], stop=ds["stop"],
+                                    event=ds["event"], provider_id=ds["provider"], stdz="direct")
+```
+
+```scala
+import pprof.spark.engine.cox.{CoxMeasures, Standardization}
+import pprof.spark.engine.linear.LinearStandardization
+import pprof.spark.engine.logistic.LogisticREInference
+
+// lin, re and cox as fitted on the linear, logistic random-effects and Cox pages
+LinearStandardization.measures(dc, lin)("direct")                   // gamma_i minus the median effect
+LogisticREInference.measures(df, re, kinds = Seq("direct"))("direct")
+CoxMeasures.standardized(ds, cox, "provider", Seq(Standardization.Direct))(Standardization.Direct)
+```
+
+</CodeTabs>
+
+On the same 200 simulated providers, R's predicted ratios run from 0.44 to 2.47, where its ratios of observed counts run from 0.30 to 2.64. On the Cox page's 50 facilities, R's and pprof_py's ratios agree to $9 \times 10^{-15}$ (indirect) and $1.4 \times 10^{-13}$ (direct).
+
+### Where the packages differ
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Rates | proportions | percentages | percentages |
+| Linear direct difference | $\hat\gamma_i - \bar\gamma$ | $\hat\gamma_i - \gamma_0$ | $\hat\gamma_i - \gamma_0$ |
+| Random effects: numerator of the indirect ratio | observed or predicted (`numerator`) | observed | observed |
+| Logistic fixed effects: limits of a measure | exact (`ci`), score, Wald or robust Wald | exact (`test_method`), score or Wald | Wald on a working scale |
+| Logistic direct sums | exact, in C++ | exact, with numpy | binned Taylor series, or exact |
+| Cox: case weights | weight $O_i$ and $E_i$ | each record counts once | each record counts once |
+
+R pprof 2.0.12 gives rates as proportions, and pprof_py, pprof_spark and R pprof 1.0.3 as percentages: P001's indirect rate is 0.141 in R and 14.11 in pprof_py.
+
+The linear direct differences come from different baselines, 0.023 apart for every provider on the linear page's data. R pprof 1.0.3's indirect ratio for random effects put the predicted count over the count expected at $\alpha = 0$; R pprof 2.0.12 divides observed events by the count expected at the median prediction by default, as pprof_py and pprof_spark do, and gives R pprof 1.0.3's ratio with `numerator = "predicted"` and `null = 0`.
+
+For logistic fixed effects, pprof_spark's limits come from a measure's standard error on a working scale: the log for direct ratios, the logit for direct rates and the measure itself otherwise.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's measures are compared with R pprof 1.0.3's `SM_output`, the R reference pprof_spark pins, on pprof_spark's fixtures: six logistic fixed-effect cases with yes-or-no outcomes, R's on its own SerBIN fit; six linear cases; and seven logistic random-effect cases, on both packages' tightened fits. For random effects only the direct measures are compared, since R pprof 1.0.3's indirect ratio is defined otherwise (pprof_spark's X-047). pprof_spark's logistic and linear fixed-effect measures and its Cox ratios are verified against pprof_py; its random-effect measures are in progress. The numbers below are read from the fixtures when the site is built. [How every package is validated](/validation/)
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and R pprof 1.0.3 on pprof_spark's fixtures: the largest over the providers, for ratios and rates element by element and for differences relative to the largest difference. The two random-effect rows compare both packages' tightened fits. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <PrecisionFromFixtures model="standardization" />
+</Figure>
+
+<div className="parity">
+  <ParityDigits model="standardization" id="lfe-base" name="indirect ratio" />
+  <ParityDigits model="standardization" id="lgre-base" name="direct ratio" />
+</div>
+
+The fixed-effect measures agree in all but the last few digits. The largest logistic gap, $7 \times 10^{-9}$ on the case with clustered records, comes from R's fit, whose effect for provider 13 is $9 \times 10^{-9}$ from `glm`'s and pprof_py's. Linear differences agree to $3 \times 10^{-9}$ at worst, with risk factors near ±10⁴. Random-effect direct measures agree within $7 \times 10^{-7}$ on six of the seven cases, as closely as the tightened fits themselves; with risk factors near ±10⁴ they differ by $9 \times 10^{-4}$, where lme4's tightened fit is off ([the logistic random-effects page](/models/logistic-re/)).
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Logistic fixed effects: ratios and rates, indirect and direct | `standardize()` | Verified against R pprof | Verified |
+| Linear fixed effects: differences, indirect and direct | `standardize()` | Verified against R pprof | Verified |
+| Logistic random effects: direct measures | `standardize()` | Verified against R pprof | In progress |
+| Logistic random effects: indirect measures | `standardize()` | Matches R pprof 2.0.12 | In progress |
+| Cox: ratios, indirect and direct | `standardize()` | Matches R pprof 2.0.12 | Verified against pprof_py |
+
+### Known limitations
+
+- R pprof 2.0.12's direct ratios for a Cox fit shift when a provider has no events: each provider gets the next one's ratio, in the order of the provider labels as text, and the last gets NA. pprof_py and pprof_spark give such a provider a direct ratio of 0.
+- pprof_py's docstrings say that `reference` sets the norm for direct standardization, where it sets the indirect measures' reference and the direct ones use none, and that `calculate_confidence_intervals` defaults to Wald limits, where it defaults to the exact test.
+- The direct measures assume that each provider's effect would apply to every patient; when effects differ by case mix, a direct ratio is not what the provider would achieve with the population's patients.
+
+<Note kind="review">For this page, R pprof 2.0.12 was also run on the fixtures' records. Its Cox ratios match pprof_py's within $8 \times 10^{-11}$ on the three unweighted cases (indirect), and its direct ratios within $6 \times 10^{-11}$ where every provider has events. With `glmer` tightened, its random-effect indirect ratios match pprof_py's within $9 \times 10^{-7}$ (base case) and $2 \times 10^{-6}$ (500 providers), and `numerator = "predicted"` with `null = 0` reproduces R pprof 1.0.3's within $3 \times 10^{-6}$. pprof_spark's binned Taylor sums were reproduced in numpy on the 28,173 records of the code section.</Note>

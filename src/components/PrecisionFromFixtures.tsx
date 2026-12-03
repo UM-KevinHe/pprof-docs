@@ -84,6 +84,25 @@ const MODELS = {
       ] as [string, number | null][];
     },
   },
+  standardization: {
+    files: ['parity/standardization.json'],
+    label: 'Relative differences between pprof_py and R pprof 1.0.3, on a log scale',
+    band: null,
+    rows: ([p]: Parity[]) => {
+      const at = (id: string) => p.cases.find((x) => x.id === id);
+      return [
+        ['Logistic: indirect ratios, base case', worst(at('lfe-base'), 'indirect ratio')],
+        ['Logistic: direct ratios, base case', worst(at('lfe-base'), 'direct ratio')],
+        ['Logistic: direct rates, 500 providers', worst(at('lfe-many'), 'direct rate')],
+        ['Logistic: direct ratios, clustered', worst(at('lfe-clustered'), 'direct ratio')],
+        ['Linear: indirect differences, base case', worst(at('lin-base'), 'indirect difference')],
+        ['Linear: direct differences, base case', worst(at('lin-base'), 'direct difference')],
+        ['Linear: differences, shifted features', worst(at('lin-shifted'), 'indirect difference')],
+        ['Random: direct ratios, base case', worst(at('lgre-base'), 'direct ratio')],
+        ['Random: direct ratios, 500 providers', worst(at('lgre-many'), 'direct ratio')],
+      ] as [string, number | null][];
+    },
+  },
 };
 
 /** The precision dot plot, with rows computed from a model's generated parity file. */

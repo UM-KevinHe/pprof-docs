@@ -231,3 +231,64 @@ for (const id of LINEAR_RE) {
   }
 }
 write('parity/linear-re.json', lre);
+
+// Standardized measures: pprof_py's measures at the median reference against R pprof 1.0.3's SM_output, the R reference
+// pprof_spark pins, on its fixtures. Logistic fixed effects (Bernoulli cases; R's on its own SerBIN fit): indirect and
+// direct ratios and rates, element by element. Linear fixed effects: indirect and direct differences, which scatter
+// around 0, so relative to the largest. Logistic random effects (both packages' tightened fits): the direct ratio
+// and rate only, since R pprof 1.0.3's indirect ratio puts predicted counts over expected ones at α = 0 (X-047).
+const relMeasure = (a, b) => (a === b ? 0 : a === 0 ? null : Math.abs(a - b) / Math.abs(a));
+const worstMeasure = (name, a, b, labels) => {
+  let worst = null;
+  a.forEach((v, k) => {
+    const d = relMeasure(v, b[k]);
+    if (d === null) return;
+    if (!worst || d > worst.relDiff) worst = { name, feature: `provider ${labels[k]}`, provider: labels[k], r: v, python: b[k], relDiff: d, absDiff: Math.abs(v - b[k]), of: a.length };
+  });
+  return worst;
+};
+const sm = {
+  source: { repo: 'pprof_spark', commit: commit('pprof_spark'), path: 'fixtures' },
+  references: { r: 'R pprof 1.0.3', python: 'pprof_py 0.7.0' },
+  cases: [],
+};
+for (const id of ['lfe-base', 'lfe-clustered', 'lfe-degenerate', 'lfe-many', 'lfe-shifted', 'lfe-zero-events']) {
+  const dir = `fixtures/logistic/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_logistic.json`)).r_sm;
+  const P = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`));
+  const m = P.standardization.measures.median, labels = P.default.providers.map(String), quantities = [];
+  for (const [key, kind] of [['indirect_ratio', 'indirect'], ['indirect_rate', 'indirect'], ['direct_ratio', 'direct'], ['direct_rate', 'direct']]) {
+    const a = R[key].map(hexFloat), b = m[kind][key].map(hexFloat);
+    if (a.length !== labels.length || b.length !== labels.length) throw new Error(`${id}: ${key} lengths`);
+    quantities.push(worstMeasure(key.replace('_', ' '), a, b, labels));
+  }
+  sm.cases.push({ id, model: 'logistic-fe', fit: 'default', rows: meta.rows, providers: labels.length, quantities });
+}
+for (const id of LINEAR) {
+  const dir = `fixtures/linear/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/inference_r.json`));
+  const P = JSON.parse(read('pprof_spark', `${dir}/inference_pprof_py.json`));
+  const m = P.measures.median, labels = P.providers.map(String), quantities = [];
+  for (const [key, kind] of [['indirect_difference', 'indirect'], ['direct_difference', 'direct']]) {
+    const a = R[`rpprof_${key}`].map(hexFloat), b = m[kind][key].map(hexFloat), s = relScaled(a, b);
+    if (a.length !== labels.length) throw new Error(`${id}: ${key} lengths`);
+    quantities.push({ name: key.replace('_', ' '), feature: `provider ${labels[s.j]}`, provider: labels[s.j], r: a[s.j], python: b[s.j], of: a.length, scale: s.largest, relDiff: s.relDiff, absDiff: s.absDiff });
+  }
+  sm.cases.push({ id, model: 'linear-fe', fit: 'default', rows: meta.rows, providers: labels.length, quantities });
+}
+for (const id of ['lgre-base', 'lgre-extreme', 'lgre-many', 'lgre-provider-level', 'lgre-shifted', 'lgre-small-sigma', 'lgre-text']) {
+  const dir = `fixtures/logistic-re/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_lme4.json`)).rpprof.measures;
+  const P = JSON.parse(read('pprof_spark', `${dir}/inference_pprof_py.json`)).measures_median.direct;
+  const labels = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`)).nagq1.default.providers.map(String), quantities = [];
+  for (const key of ['direct_ratio', 'direct_rate']) {
+    const a = R[key].map(hexFloat), b = P[key].map(hexFloat);
+    if (a.length !== labels.length || b.length !== labels.length) throw new Error(`${id}: ${key} lengths`);
+    quantities.push(worstMeasure(key.replace('_', ' '), a, b, labels));
+  }
+  sm.cases.push({ id, model: 'logistic-re', fit: 'default', rows: meta.rows, providers: labels.length, quantities });
+}
+write('parity/standardization.json', sm);

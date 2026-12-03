@@ -33,12 +33,12 @@ Indirect standardization compares a facility with what its own patients would ha
 <Equation n={3}>
 
 $$
-\mathrm{DR}_i = \frac{\sum_{k} \hat p_{k}(\gamma_i)}{\sum_{k} \hat p_{k}(\tilde\gamma)}
+\mathrm{DR}_i = \frac{\sum_{k} \hat p_{k}(\gamma_i)}{\sum_{k} Y_{k}}
 $$
 
 </Equation>
 
-Here $k$ runs over every patient in the population, not only the facility's own. The two ratios answer different questions, and pprof computes both.
+Here $k$ runs over every patient in the population, not only the facility's own, and $Y_k$ is 1 for a patient who was readmitted: the denominator is the readmissions the population had, the same for every facility. The two ratios answer different questions, and pprof computes both; [the standardized measures page](/models/standardization/) compares them.
 
 <Note kind="theory">Each indirect ratio uses its own facility's patients as the standard, so two facilities with different case mix are each compared with themselves. Direct ratios share one population.</Note>
 

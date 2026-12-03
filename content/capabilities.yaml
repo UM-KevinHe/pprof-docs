@@ -209,8 +209,10 @@ models:
     spark: { status: planned }
   - id: standardization
     group: shared
-    name: Standardization
+    name: Standardized measures
     summary: Indirect and direct standardized ratios, rates and differences.
+    page: true
+    lede: Measures that put each provider's outcomes on the outcome's own scale once a model is fitted. Indirect standardization compares a provider's events with those its own patients would have had at the reference provider; direct standardization applies the provider's effect to every patient in the population. Ratios and rates for yes-or-no outcomes and events, differences for continuous ones.
     lesson: standardized-ratios-and-funnel
     equation: 'O_i / E_i'
     glyph: oe
