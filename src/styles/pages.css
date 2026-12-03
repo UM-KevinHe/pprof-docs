@@ -147,6 +147,10 @@ html[data-lens="r"] .cat-table .col-r, html[data-lens="python"] .cat-table .col-
 .statusbar .lang { font-size: 13px; color: var(--ink); font-weight: 600; margin-right: 8px; }
 .statusbar > div { display: flex; align-items: center; }
 .statusbar code { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); margin-right: 10px; }
+.model-links { margin: 12px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+.model-links .lbl { font-size: 13px; font-weight: 600; color: var(--ink); margin-right: 8px; }
+.model-links .grp { margin-right: 26px; }
+.model-links .grp:last-child { margin-right: 0; }
 .related { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 22px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--plate-line); color: var(--ink); text-decoration: none; background: var(--paper); }
 .chip:hover { border-color: var(--petrol); color: var(--petrol); }
@@ -222,7 +226,7 @@ table.data td code { font-family: var(--f-mono); font-size: 12.5px; }
 .precision .tick { stroke: var(--plate-line); }
 .precision .band-r { fill: var(--petrol-wash); }
 .precision .mk { fill: var(--petrol); }
-.precision .mk-l { fill: var(--ink); font-size: 12.5px; }
+.precision .mk-l { fill: var(--ink); font-size: 12.5px; paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
 .precision .eps { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
 
 /* ==========================================================================

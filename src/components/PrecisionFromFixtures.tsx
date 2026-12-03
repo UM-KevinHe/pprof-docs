@@ -2,21 +2,53 @@ import { generated } from '@/lib/data';
 import { PrecisionPlot } from './PrecisionPlot';
 
 type Q = { name: string; relDiff: number };
-type Parity = { cases: { ties: string; fit: string; quantities: Q[] }[] };
+type Case = { id: string; ties?: string; fit: string; quantities: Q[] };
+type Parity = { cases: Case[] };
 
-/** The precision dot plot, with rows computed from the generated parity file. */
-export function PrecisionFromFixtures() {
-  const p = generated<Parity>('parity/cox.json');
-  const worst = (ties: string, name: string) => {
-    const c = p.cases.find((x) => x.ties === ties);
-    const v = c?.quantities.filter((q) => q.name === name).map((q) => q.relDiff) ?? [];
-    return v.length ? Math.max(...v) : null;
-  };
-  const rows = [
-    ['Coefficients, Breslow ties', worst('breslow', 'coefficient')],
-    ['Log partial likelihood, Breslow', worst('breslow', 'log partial likelihood')],
-    ['Coefficients, Efron ties', worst('efron', 'coefficient')],
-    ['Standard errors, Efron ties', worst('efron', 'standard error')],
-  ].filter((r): r is [string, number] => typeof r[1] === 'number').map(([label, v]) => ({ label, value: Math.max(v, 1e-17) }));
-  return <PrecisionPlot rows={rows} />;
+const worst = (c: Case | undefined, name: string) => {
+  const v = c?.quantities.filter((q) => q.name === name).map((q) => q.relDiff) ?? [];
+  return v.length ? Math.max(...v) : null;
+};
+
+/** Each model page's rows: a label and the largest relative difference of one quantity in one fixture case. */
+const MODELS = {
+  cox: {
+    file: 'parity/cox.json',
+    label: 'Relative differences between pprof_py and R, on a log scale',
+    band: { from: 1e-8, to: 1e-14, label: 'Reported range, all survival features' },
+    rows: (p: Parity) => {
+      const at = (ties: string) => p.cases.find((x) => x.ties === ties);
+      return [
+        ['Coefficients, Breslow ties', worst(at('breslow'), 'coefficient')],
+        ['Log partial likelihood, Breslow', worst(at('breslow'), 'log partial likelihood')],
+        ['Coefficients, Efron ties', worst(at('efron'), 'coefficient')],
+        ['Standard errors, Efron ties', worst(at('efron'), 'standard error')],
+      ] as [string, number | null][];
+    },
+  },
+  'logistic-fe': {
+    file: 'parity/logistic-fe.json',
+    label: "Relative differences between pprof_py and R's glm, on a log scale",
+    band: null,
+    rows: (p: Parity) => {
+      const at = (id: string) => p.cases.find((x) => x.id === id && x.fit === 'default');
+      return [
+        ['Coefficients, base case', worst(at('lfe-base'), 'coefficient')],
+        ['Provider effects, base case', worst(at('lfe-base'), 'provider effect')],
+        ['Log-likelihood, base case', worst(at('lfe-base'), 'log-likelihood')],
+        ['Coefficients, shifted covariates', worst(at('lfe-shifted'), 'coefficient')],
+        ['Provider effects, 500 providers', worst(at('lfe-many'), 'provider effect')],
+        ['Coefficients, two at the bound', worst(at('lfe-degenerate'), 'coefficient')],
+      ] as [string, number | null][];
+    },
+  },
+};
+
+/** The precision dot plot, with rows computed from a model's generated parity file. */
+export function PrecisionFromFixtures({ model = 'cox' }: { model?: keyof typeof MODELS }) {
+  const m = MODELS[model];
+  const rows = m.rows(generated<Parity>(m.file))
+    .filter((r): r is [string, number] => typeof r[1] === 'number')
+    .map(([label, v]) => ({ label, value: v }));
+  return <PrecisionPlot rows={rows} band={m.band} label={m.label} />;
 }

@@ -204,7 +204,7 @@ html[data-lens="spark"] [data-lang]:not([data-lang~="spark"]) { display: none !i
 /* ---------- Pages ---------- */
 .page { display: none; }
 .page.is-active { display: block; }
-.page-head { padding: 48px 0 28px; }
+.page-head { padding-top: 48px; padding-bottom: 28px; }   /* the side padding stays .wrap's gutter */
 .crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--ink-3); margin: 0 0 14px; padding: 0; list-style: none; }
 .crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--plate-line); }
 .crumbs a { color: var(--ink-3); text-decoration: none; }

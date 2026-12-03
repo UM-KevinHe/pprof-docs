@@ -1,0 +1,731 @@
+{
+  "source": {
+    "repo": "pprof_spark",
+    "commit": "2c3cdcb6bd376007b795b0bf34877354020f686c",
+    "path": "fixtures/logistic"
+  },
+  "references": {
+    "r": "R 4.3.3, stats::glm",
+    "python": "pprof_py 0.7.0"
+  },
+  "cases": [
+    {
+      "id": "lfe-base",
+      "fit": "default",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 1075,
+      "trials": 1075,
+      "events": 513,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 5,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.4998673343483921,
+          "python": 0.49986733434839165,
+          "relDiff": 8.884141437826904e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.23778332739170155,
+          "python": -0.23778332739170116,
+          "relDiff": 1.634168647908179e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.8684847337443828,
+          "python": 0.8684847337443822,
+          "relDiff": 7.670069362107568e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "11",
+          "r": 0.02298097499020382,
+          "python": 0.022980974990204177,
+          "relDiff": 1.55499510444423e-14,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -664.2064592630652,
+          "python": -664.2064592630652,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-base",
+      "fit": "tight",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 1075,
+      "trials": 1075,
+      "events": 513,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 6,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.4998673343483921,
+          "python": 0.49986733434839165,
+          "relDiff": 8.884141437826904e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.23778332739170155,
+          "python": -0.23778332739170122,
+          "relDiff": 1.4007159839212964e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.8684847337443828,
+          "python": 0.8684847337443822,
+          "relDiff": 7.670069362107568e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "11",
+          "r": 0.02298097499020382,
+          "python": 0.022980974990204128,
+          "relDiff": 1.3436365465586065e-14,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -664.2064592630652,
+          "python": -664.2064592630652,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-shifted",
+      "fit": "default",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 1075,
+      "trials": 1075,
+      "events": 513,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 5,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.49986733434839165,
+          "python": 0.49986733434839153,
+          "relDiff": 2.221035359456728e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.23778332739170058,
+          "python": -0.23778332739170238,
+          "relDiff": 7.58721157957372e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.8684847337443826,
+          "python": 0.8684847337443802,
+          "relDiff": 2.812358766106109e-15
+        },
+        {
+          "name": "provider effect",
+          "provider": "15",
+          "r": -31.86622476816559,
+          "python": -31.866224768165658,
+          "relDiff": 2.1182791619747716e-15,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -664.2064592630652,
+          "python": -664.2064592630652,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-shifted",
+      "fit": "tight",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 1075,
+      "trials": 1075,
+      "events": 513,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 6,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.49986733434839165,
+          "python": 0.49986733434839203,
+          "relDiff": 7.773623758098548e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.23778332739170058,
+          "python": -0.23778332739169922,
+          "relDiff": 5.71959026767865e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.8684847337443826,
+          "python": 0.8684847337443821,
+          "relDiff": 6.391724468422974e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "9",
+          "r": -32.16701257860735,
+          "python": -32.16701257860731,
+          "relDiff": 1.104458696659705e-15,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -664.2064592630652,
+          "python": -664.2064592630652,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-binomial",
+      "fit": "default",
+      "reference": "glm",
+      "binomial": true,
+      "rows": 735,
+      "trials": 7634,
+      "events": 3793,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 5,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.4837579868425169,
+          "python": 0.4837579868425166,
+          "relDiff": 6.884990355641899e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.31565696259846415,
+          "python": -0.3156569625984642,
+          "relDiff": 1.7585910595570028e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.8933560950052806,
+          "python": 0.8933560950052817,
+          "relDiff": 1.2427553031007126e-15
+        },
+        {
+          "name": "provider effect",
+          "provider": "16",
+          "r": 0.013284654517661813,
+          "python": 0.01328465451766125,
+          "relDiff": 4.230824410745836e-14,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -4695.1360769387775,
+          "python": -4695.1360769387775,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-binomial",
+      "fit": "tight",
+      "reference": "glm",
+      "binomial": true,
+      "rows": 735,
+      "trials": 7634,
+      "events": 3793,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 6,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.4837579868425169,
+          "python": 0.4837579868425166,
+          "relDiff": 6.884990355641899e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.31565696259846415,
+          "python": -0.3156569625984642,
+          "relDiff": 1.7585910595570028e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.8933560950052806,
+          "python": 0.8933560950052817,
+          "relDiff": 1.2427553031007126e-15
+        },
+        {
+          "name": "provider effect",
+          "provider": "16",
+          "r": 0.013284654517661813,
+          "python": 0.013284654517661155,
+          "relDiff": 4.949019912569975e-14,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -4695.1360769387775,
+          "python": -4695.1360769387775,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-many",
+      "fit": "default",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 14750,
+      "trials": 14750,
+      "events": 7100,
+      "providers": 500,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 5,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.49222054083297606,
+          "python": 0.4922205408329708,
+          "relDiff": 1.0713814092449581e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.3295215384376268,
+          "python": -0.3295215384376247,
+          "relDiff": 6.4014745645741084e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.845751513655448,
+          "python": 0.8457515136554478,
+          "relDiff": 2.6254118537172423e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "124",
+          "r": -2.247320480938027,
+          "python": -2.247320480937091,
+          "relDiff": 4.165583245933793e-13,
+          "of": 500
+        },
+        {
+          "name": "log-likelihood",
+          "r": -8969.063491962945,
+          "python": -8969.063491962945,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-many",
+      "fit": "tight",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 14750,
+      "trials": 14750,
+      "events": 7100,
+      "providers": 500,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 6,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.49222054083297606,
+          "python": 0.49222054083297084,
+          "relDiff": 1.0601037102002744e-14
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.3295215384376268,
+          "python": -0.3295215384376248,
+          "relDiff": 6.233014707611632e-15
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.845751513655448,
+          "python": 0.8457515136554481,
+          "relDiff": 1.3127059268586212e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "417",
+          "r": -0.0023902198831055365,
+          "python": -0.0023902198831047094,
+          "relDiff": 3.460055800796912e-13,
+          "of": 500
+        },
+        {
+          "name": "log-likelihood",
+          "r": -8969.063491962945,
+          "python": -8969.063491962945,
+          "relDiff": 0
+        }
+      ]
+    },
+    {
+      "id": "lfe-clustered",
+      "fit": "default",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 1075,
+      "trials": 1075,
+      "events": 515,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 5,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.42740141743834803,
+          "python": 0.42740141743834814,
+          "relDiff": 2.5976119388637836e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.29490671841078875,
+          "python": -0.2949067184107889,
+          "relDiff": 5.646987447122232e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.7577119530691988,
+          "python": 0.757711953069199,
+          "relDiff": 2.930461952271101e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "22",
+          "r": 0.0008221002305538113,
+          "python": 0.0008221002305536389,
+          "relDiff": 2.0969236963851137e-13,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -663.0723443250815,
+          "python": -663.0723443250816,
+          "relDiff": 1.7145465150915612e-16
+        }
+      ]
+    },
+    {
+      "id": "lfe-clustered",
+      "fit": "tight",
+      "reference": "glm",
+      "binomial": false,
+      "rows": 1075,
+      "trials": 1075,
+      "events": 515,
+      "providers": 30,
+      "degenerate": 0,
+      "excluded": 0,
+      "iterations": {
+        "python": 6,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.42740141743834803,
+          "python": 0.4274014174383482,
+          "relDiff": 3.8964179082956754e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.29490671841078875,
+          "python": -0.2949067184107889,
+          "relDiff": 5.646987447122232e-16
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.7577119530691988,
+          "python": 0.757711953069199,
+          "relDiff": 2.930461952271101e-16
+        },
+        {
+          "name": "provider effect",
+          "provider": "22",
+          "r": 0.0008221002305538113,
+          "python": 0.0008221002305536641,
+          "relDiff": 1.7896386515689303e-13,
+          "of": 30
+        },
+        {
+          "name": "log-likelihood",
+          "r": -663.0723443250815,
+          "python": -663.0723443250816,
+          "relDiff": 1.7145465150915612e-16
+        }
+      ]
+    },
+    {
+      "id": "lfe-degenerate",
+      "fit": "default",
+      "reference": "glm_nondegenerate",
+      "binomial": false,
+      "rows": 575,
+      "trials": 575,
+      "events": 273,
+      "providers": 22,
+      "degenerate": 2,
+      "excluded": 2,
+      "iterations": {
+        "python": 10,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.5525308857159238,
+          "python": 0.5525308851007512,
+          "relDiff": 1.1133722936524449e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.26378252135746594,
+          "python": -0.26378252122710405,
+          "relDiff": 4.942021453137313e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.7860798184956832,
+          "python": 0.7860798175505991,
+          "relDiff": 1.2022750105469153e-9
+        },
+        {
+          "name": "provider effect",
+          "provider": "18",
+          "r": 0.023315614656156666,
+          "python": 0.02331561487036858,
+          "relDiff": 9.18748738670908e-9,
+          "of": 20
+        }
+      ]
+    },
+    {
+      "id": "lfe-degenerate",
+      "fit": "tight",
+      "reference": "glm_nondegenerate",
+      "binomial": false,
+      "rows": 575,
+      "trials": 575,
+      "events": 273,
+      "providers": 22,
+      "degenerate": 2,
+      "excluded": 2,
+      "iterations": {
+        "python": 11,
+        "glm": 5
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.5525308857159238,
+          "python": 0.5525308851007773,
+          "relDiff": 1.1133250741362998e-9
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.26378252135746594,
+          "python": -0.263782521227104,
+          "relDiff": 4.942023557566027e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.7860798184956832,
+          "python": 0.786079817550635,
+          "relDiff": 1.2022292502753098e-9
+        },
+        {
+          "name": "provider effect",
+          "provider": "18",
+          "r": 0.023315614656156666,
+          "python": 0.02331561487036138,
+          "relDiff": 9.187178470475112e-9,
+          "of": 20
+        }
+      ]
+    },
+    {
+      "id": "lfe-zero-events",
+      "fit": "default",
+      "reference": "glm_nondegenerate",
+      "binomial": false,
+      "rows": 30000,
+      "trials": 30000,
+      "events": 2615,
+      "providers": 600,
+      "degenerate": 22,
+      "excluded": 0,
+      "iterations": {
+        "python": 9,
+        "glm": 7
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.48652220503050053,
+          "python": 0.486522204649043,
+          "relDiff": 7.84049583521383e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.34766936973060064,
+          "python": -0.34766936953701694,
+          "relDiff": 5.568040255368504e-10
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.7997461831083329,
+          "python": 0.7997461826177061,
+          "relDiff": 6.134780906778305e-10
+        },
+        {
+          "name": "provider effect",
+          "provider": "524",
+          "r": -2.6872044151773533,
+          "python": -2.68720441426649,
+          "relDiff": 3.389631914762874e-10,
+          "of": 578
+        }
+      ]
+    },
+    {
+      "id": "lfe-zero-events",
+      "fit": "tight",
+      "reference": "glm_nondegenerate",
+      "binomial": false,
+      "rows": 30000,
+      "trials": 30000,
+      "events": 2615,
+      "providers": 600,
+      "degenerate": 22,
+      "excluded": 0,
+      "iterations": {
+        "python": 13,
+        "glm": 7
+      },
+      "quantities": [
+        {
+          "name": "coefficient",
+          "feature": "x1",
+          "r": 0.48652220503050053,
+          "python": 0.4865222050237529,
+          "relDiff": 1.3869167569633391e-11
+        },
+        {
+          "name": "coefficient",
+          "feature": "x2",
+          "r": -0.34766936973060064,
+          "python": -0.34766936972714935,
+          "relDiff": 9.926945270373705e-12
+        },
+        {
+          "name": "coefficient",
+          "feature": "x3",
+          "r": 0.7997461831083329,
+          "python": 0.7997461830996291,
+          "relDiff": 1.0883222239742567e-11
+        },
+        {
+          "name": "provider effect",
+          "provider": "524",
+          "r": -2.6872044151773533,
+          "python": -2.6872044151611747,
+          "relDiff": 6.020611574121671e-12,
+          "of": 578
+        }
+      ]
+    }
+  ]
+}

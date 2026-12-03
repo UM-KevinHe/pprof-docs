@@ -42,7 +42,7 @@ export default async function AlgorithmPage({ params }: P) {
               {model && <Status impl={model[l]} long />}
             </div>
           ))}
-          {model && <div><span className="lang">Used by</span><Link href="/models/">{model.name}</Link></div>}
+          {model && <div><span className="lang">Used by</span><Link href={model.page ? `/models/${model.id}/` : '/models/'}>{model.name}</Link></div>}
         </div>
       </div>
       <div className="wrap reading">

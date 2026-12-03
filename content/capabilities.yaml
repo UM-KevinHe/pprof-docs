@@ -49,7 +49,9 @@ models:
     group: binary
     name: Logistic fixed effects
     summary: One effect per provider, fitted by SerBIN for thousands of providers.
+    page: true
     lesson: probability-to-provider-effect
+    lede: A model for yes-or-no outcomes such as readmission. Each provider gets its own effect on the log-odds, and the risk factors act the same way at every provider. It gives each provider's expected events at the median provider's effect, and so its standardized ratio and its test.
     equation: '\operatorname{logit} p_{ij} = \gamma_i + Z_{ij}^\top\beta'
     glyph: sig
     r: { status: available, api: fit_logistic_fe(), ref: r/api/fit_logistic_fe }

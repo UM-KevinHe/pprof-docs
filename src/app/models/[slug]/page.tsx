@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DepthRail } from '@/components/DepthRail';
 import { Status } from '@/components/Status';
-import { apiHref, capabilities, LANG_NAME, LANGS, model } from '@/lib/data';
+import { algorithms, apiHref, capabilities, LANG_NAME, LANGS, lessons, model } from '@/lib/data';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -23,6 +23,9 @@ export default async function ModelPage({ params }: { params: Promise<{ slug: st
   const m = model(slug);
   if (!m) notFound();
   const group = capabilities().groups.find((g) => g.id === m.group);
+  // The page is the hub for its model: the lesson that teaches it and the algorithm pages that compute it.
+  const lesson = m.lesson ? lessons().lessons.find((l) => l.slug === m.lesson) : undefined;
+  const computed = algorithms().algorithms.filter((a) => a.model === slug && a.page);
   const { default: Content } = await import(`../../../../content/models/${slug}.mdx`);
   return (
     <>
@@ -39,6 +42,14 @@ export default async function ModelPage({ params }: { params: Promise<{ slug: st
             </div>
           ))}
         </div>
+        {(lesson || computed.length > 0) && (
+          <p className="model-links">
+            {lesson && <span className="grp"><span className="lbl">Learn</span><Link href={`/learn/${lesson.slug}/`}>{lesson.title}</Link></span>}
+            {computed.length > 0 && <span className="grp"><span className="lbl">Computed by</span>{computed.map((a, i) => (
+              <span key={a.slug}>{i > 0 && ', '}<Link href={`/algorithms/${a.slug}/`}>{a.name}</Link></span>
+            ))}</span>}
+          </p>
+        )}
       </div>
       <div className="wrap reading">
         <DepthRail title="From idea to evidence" items={DEPTHS} />

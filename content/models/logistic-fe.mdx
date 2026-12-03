@@ -1,0 +1,170 @@
+<Depth id="idea" n={1}>One effect per provider</Depth>
+
+Each provider gets its own effect on the log-odds of the outcome, and the risk factors act the same way at every provider. A provider's effect is estimated from its own patients alone, and it has a simple meaning: it is the effect at which the readmissions its patients would be expected to have, given their risk factors, add up to the readmissions they had.
+
+<Figure n={1} caption="One simulated facility of 40 patients, whose true effect is 0.5 above the median facility's on the log-odds scale. The risk factors' coefficients are taken as known, as they are once the model has been fitted to every facility. Left, each patient's chance of readmission at the effect you set, filled if the patient was readmitted; right, the readmissions the 40 patients would expect at each effect, against the 12 they had. Move the effect with the slider, or drag across the panel of expected readmissions.">
+  <EffectAndCount />
+</Figure>
+
+The expected count rises with the effect and crosses the observed count once: at the fitted effect, 0.52 above the median here, against the simulation's true 0.5. This is the provider's own equation in the maximum-likelihood fit, and it holds for every provider. At the median facility's effect, the same patients would expect 8.5 readmissions. That count is the denominator of the facility's standardized ratio, 12 / 8.5 = 1.41: the ratio and the effect describe the same difference on two scales.
+
+The effect acts on the log-odds, not on the chance itself. An effect 0.52 above the median multiplies every patient's odds by 1.67, which takes this facility's lowest-risk patient from a 4.0% chance to 6.5%, and its highest-risk patient from 69% to 79%.
+
+<Depth id="model" n={2}>The model</Depth>
+
+For record $j$ of provider $i$, with risk factors $Z_{ij}$,
+
+<Equation n={1}>
+
+$$
+\operatorname{logit}\, p_{ij} = \gamma_i + Z_{ij}^{\top}\beta, \qquad Y_{ij} \sim \operatorname{Bernoulli}(p_{ij}),
+$$
+
+</Equation>
+
+or $Y_{ij} \sim \operatorname{Bin}(N_{ij}, p_{ij})$ for counts out of $N_{ij}$ trials. The $\gamma_i$ are the providers' effects and $\beta$ the risk factors' coefficients, the same at every provider. The model assumes that records are independent given their provider and their risk factors, and that a risk factor has the same effect at every provider. A characteristic of the provider itself, such as its size, cannot be a risk factor: $\gamma_i$ absorbs everything that all of a provider's records share.
+
+The maximum-likelihood fit solves one equation for each provider and one for each risk factor:
+
+<Equation n={2}>
+
+$$
+\sum_j \bigl(Y_{ij} - \hat p_{ij}\bigr) = 0 \ \text{ for every } i, \qquad \sum_i \sum_j \bigl(Y_{ij} - \hat p_{ij}\bigr) Z_{ij} = 0.
+$$
+
+</Equation>
+
+The first is Figure 1's: at its own effect, a provider's observed count equals its expected count. At the median of the providers' effects, $\tilde\gamma$, its expected count is
+
+<Equation n={3}>
+
+$$
+E_i = \sum_j \operatorname{expit}\bigl(\tilde\gamma + Z_{ij}^{\top}\hat\beta\bigr),
+$$
+
+</Equation>
+
+and its indirect standardized ratio is $O_i / E_i$. So the fit gives:
+
+- the coefficients $\hat\beta$, with standard errors, intervals and tests;
+- an effect $\hat\gamma_i$ for every provider, with its variance;
+- each provider's expected count, Equation 3, its indirect standardized ratio and rate, and the direct ones;
+- a test of each provider against the median, by default the exact Poisson-binomial test of its observed count, with a flag of −1, 0 or 1.
+
+### When to use it
+
+- **To judge each provider on its own patients.** Fixed effects assume nothing about how providers' effects relate to their case mix, and they can be fitted for any number of providers. They are the model behind the binary lessons' [standardized ratios and funnels](/learn/standardized-ratios-and-funnel/) and [exact tests](/learn/exact-tests-poisson-binomial/).
+- **Random effects instead** treat the effects as draws from one distribution and pull small providers toward the middle: more accurate on average, but they assume the effects are unrelated to case mix. [Fixed or random effects](/learn/fixed-or-random-effects/) weighs the two.
+- **Small providers** have noisy effects, and a provider with no events or only events has no finite effect at all; the fit holds it at a bound, below. Its test still assesses it, and R's Firth penalty gives it a finite effect.
+- **Several records per patient** call for a patient-clustered variance in tests and intervals: the `cluster` column in pprof_spark, the robust variances in R and Python. Times to an event call for [the Cox model](/models/cox/) instead.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+With one effect per provider, Newton's method would solve a system as large as the number of providers at every step. But a record belongs to one provider, so the providers' block of the information matrix is diagonal, and all three methods use that.
+
+**[SerBIN](/algorithms/serbin/)**, the default in all three packages, takes the exact Newton step at the cost of a $p \times p$ solve: one pass over the records for the sums, then each provider's step in closed form. A fit usually takes five or six steps, and a line search shortens any step that would lower the likelihood.
+
+**[Block ascent Newton](/algorithms/ban/)** (`algorithm = "BAN"` in R, `"Ban"` in Python) alternates between the providers' effects and the coefficients. Each pass is cheaper, but it converges linearly, and slowly when a risk factor sits far from zero; pprof_py centres the risk factors first, R does not.
+
+**[Firth's penalty](/algorithms/firth/)** (`penalty = "firth"`, in R only) adds Jeffreys' prior to the likelihood, which gives a provider with no events or only events a finite effect.
+
+**pprof_spark** runs SerBIN on the cluster. The records cross the network once, each step moves only per-block sums, and the sums are combined in a fixed order with compensated summation, so the result does not depend on how the data are partitioned. The providers' effects stay on the driver, and each step's line search tries eight step lengths in one pass. With `newton = "profile"`, it takes Newton steps on $\beta$ alone and solves each provider's effect inside its task: the same estimate, in one pass over the records per step instead of two.
+
+A provider with no events, or only events, has no finite maximum-likelihood effect: its likelihood keeps rising as $\gamma_i$ moves away. All three packages hold such an effect within 10 of the median effect (`bound`), keep the provider in the fit and flag it.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The same fit, provider effects, standardized ratios and tests in each package. Switch the language here or at the top of the page. Full references: [R](/packages/r/api/fit_logistic_fe/), [Python](/packages/python/api/LogisticFixedEffectModel/), [Spark](/packages/spark/api/LogisticFE/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d  <- sim_kecc(n_providers = 200, seed = 1)
+pd <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+              patient = "patient", cutoff = 10)
+
+fit <- fit_logistic_fe(pd)                  # SerBIN; tol = 1e-5 by default
+summary(fit)                                # beta, with standard errors and tests
+head(coef(fit)$gamma)                       # one effect per provider
+sm  <- standardize(fit, type = "indirect")  # O / E against the median provider
+tst <- test(fit)                            # exact Poisson-binomial test and flags
+```
+
+```python
+from pprof_py import LogisticFixedEffectModel
+
+model = LogisticFixedEffectModel()            # SerBIN; tol=1e-8 by default
+model.fit(df, y_var="readmitted", x_vars=["x1", "x2", "x3"], provider_var="facility")
+model.summary()                               # beta, with standard errors and tests
+model.coefficients_["gamma"][:6]              # one effect per facility
+sm  = model.calculate_standardized_measures()["indirect"]   # O / E against the median
+tst = model.test()                            # exact Poisson-binomial test and flags
+```
+
+```scala
+import pprof.spark.engine.logistic.{LogisticFE, LogisticOptions, LogisticSpec}
+import pprof.spark.engine.logistic.{LogisticProviderTests, LogisticStandardization}
+
+val spec = LogisticSpec(outcome = "readmitted", features = Seq("x1", "x2", "x3"),
+                        provider = "facility", cluster = Some("patient"))
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())   // SerBIN; tol = 1e-8 by default
+fit.coefficients                                         // beta, with standard errors and tests
+val effects = LogisticFE.providerTable(spark, fit)       // one effect per facility
+val sm  = LogisticStandardization.measures(df, fit)("indirect")   // O / E against the median
+val tst = LogisticProviderTests.test(df, fit)            // exact Poisson-binomial test and flags
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, R at its default tolerance and pprof_py give coefficients that agree to $3 \times 10^{-13}$ and standardized ratios to $7 \times 10^{-14}$, and they flag the same 73 providers: 34 below the median and 39 above.
+
+### Where the packages differ
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Newton's method | SerBIN, or block ascent | SerBIN, or block ascent | SerBIN, or profile Newton |
+| Firth's penalty | `penalty = "firth"` | none | none |
+| Stops when the largest change in $\beta$ is below | $10^{-5}$ | $10^{-8}$ | $10^{-8}$ |
+| Iteration limit | 10,000 | 10,000 | 10,000 |
+| Providers left out | fewer than 10 patients, kept in the data and marked | 10 or fewer records | 10 or fewer records |
+| An effect without a finite estimate is held | within 10 of the median | within 10 of the median | within 10 of the median |
+| Default provider test | exact Poisson-binomial, two-sided, against the median | the same | the same |
+
+The tolerances differ more than the results do. SerBIN's steps converge quadratically, so on the fixtures' base case R's default leaves the coefficients within $3.5 \times 10^{-11}$ of the maximum. It stops earlier on effects that the data barely determine. The effect of a provider with no events ends wherever the iterations stop: −7.74 in R on the fixture with such a provider, against the bound, −10.42, in Python. pprof_py's validation report found that the same default in R pprof 1.0.3 left the effects of providers with two events off by up to 0.11, on a million records from 7,000 providers. To compare R with the others, set `tol = 1e-8`.
+
+The size rule decides which providers are fitted at all. R counts patients, or records when there is no patient column, and the others count records: a provider with exactly 10 records, one per patient, is in R's fit and out of Python's and Spark's.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's `LogisticFixedEffectModel` is compared with R's `glm`, fitted with one indicator per provider and converged to $10^{-15}$: a maximum-likelihood fit that shares no code with pprof. pprof_spark's fixtures hold seven synthetic cases: 30 providers of 11 to 60 records; the same with risk factors shifted far from zero; counts out of up to 20 trials; 500 providers; patients with up to three records each; a provider with no events and one with only events; and 600 providers, 22 of which have no events by chance. pprof_spark is tested against both packages on every case. The numbers below are read from the fixtures when the site is built. [How every package is validated](/validation/)
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and R 4.3.3's glm on pprof_spark's logistic fixtures, with pprof_py at its default tolerance: the largest over the three coefficients or over the providers' effects, and the log-likelihood. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <PrecisionFromFixtures model="logistic-fe" />
+</Figure>
+
+<div className="parity">
+  <ParityDigits model="logistic-fe" id="lfe-base" name="coefficient" feature="x1" />
+  <ParityDigits model="logistic-fe" id="lfe-base" name="log-likelihood" />
+</div>
+
+Where a provider has no events or only events, `glm` has to leave it out, while pprof keeps it at the bound, where its records still pull slightly on $\beta$: the coefficients then agree to about $10^{-9}$. Fitted without those two providers, pprof_py matches `glm` to $4 \times 10^{-16}$.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Estimation by SerBIN, binary and binomial outcomes | stats::glm | Verified against R | Verified |
+| Likelihood-ratio and score tests of the risk factors, prediction | stats::glm | Verified against R | Verified |
+| Provider tests: exact Poisson-binomial, score and Wald | R pprof | Verified against R pprof | Verified |
+| Standardized ratios and rates, indirect and direct | R pprof | Verified against R pprof | Verified |
+
+### Known limitations
+
+- R's default tolerance stops poorly determined effects early, as above.
+- R's block ascent depends on where the risk factors' zero lies: centre them first, or use SerBIN.
+- Firth's penalty is in R only; elsewhere the effect of a provider with no events or only events is the bound, not an estimate.
+- pprof_spark's provider tests have no patient-clustered variance; R's and pprof_py's score and Wald tests do.
+
+<Note kind="review">For this page, R pprof 2.0.12's `fit_logistic_fe()` was also run on the fixtures' records; the fixtures' own R values come from `glm` and from the SerBIN routine of R pprof 1.0.3. At its default tolerance its coefficients are within $3.5 \times 10^{-11}$ of `glm`'s on the base case, and within $1.5 \times 10^{-15}$ at $10^{-8}$. On the 500-provider case they stop about $10^{-9}$ away at every tolerance: near the maximum, the line search compares log-likelihoods that differ by less than their rounding error, and rejects the last steps. With `backtrack = FALSE`, or with the guard pprof_py added for the same reason, the fit reaches `glm`'s to $10^{-14}$.</Note>
+
+<Note kind="perf">In pprof_py's validation report, pprof_py fits 5,000,000 records from 7,000 providers in 4.6 seconds, and R in 12.5.</Note>

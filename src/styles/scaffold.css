@@ -658,3 +658,23 @@
 .rp .rp-bar.row { fill: var(--steel); opacity: .7; }
 .rp .rp-val, .rp .rp-note { paint-order: stroke; stroke: var(--plate); stroke-width: 4px; stroke-linejoin: round; }
 .rp-say { min-height: 3em; }
+
+/* Model page: logistic fixed effects */
+.ec-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 6px; }
+.ec-controls .slider { flex: 1 1 320px; max-width: 520px; }
+.ec-btn { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.ec .chart { user-select: none; }
+.ec .ec-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.ec .ec-yes { fill: var(--ink); }
+.ec .ec-no { fill: var(--plate); stroke: var(--ink-3); stroke-width: 1.3; }
+.ec .ec-key { fill: var(--ink-2); font-size: 11.5px; }
+.ec .ec-key-yes { fill: var(--ink); }
+.ec .ec-key-no { fill: var(--ink-3); }
+.ec .ec-obs { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ec .ec-note { fill: var(--ink-2); font-size: 11.5px; paint-order: stroke; stroke: var(--plate); stroke-width: 3px; stroke-linejoin: round; }
+.ec .ec-curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ec .ec-mark { fill: var(--plate); stroke: var(--ink); stroke-width: 1.5; }
+.ec .ec-cursor { stroke: var(--hl); stroke-width: 3; }
+.ec .ec-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
+.ec-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.ec-say { min-height: 4.5em; }

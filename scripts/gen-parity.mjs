@@ -1,4 +1,5 @@
-// Parity exhibits: the reference outputs pprof_spark's fixtures store as hexadecimal doubles, decoded exactly.
+// Parity exhibits for the model pages: the reference outputs pprof_spark's fixtures store as hexadecimal doubles,
+// decoded exactly.
 import { read, write, commit } from './lib.mjs';
 
 const CASES = [
@@ -35,3 +36,47 @@ for (const c of CASES) {
   out.cases.push({ ...c, rows: meta.rows, strata: meta.strata, events: meta.events, features: meta.features, quantities });
 }
 write('parity/cox.json', out);
+
+// Logistic fixed effects: pprof_py's fits against R's glm with one indicator per provider, converged to 1e-15, on
+// pprof_spark's logistic fixtures. Providers with no events or only events have no finite effect: glm leaves them
+// out (its glm_nondegenerate fit), while pprof keeps them at the bound, so they are compared on the others.
+const LOGISTIC = ['lfe-base', 'lfe-shifted', 'lfe-binomial', 'lfe-many', 'lfe-clustered', 'lfe-degenerate', 'lfe-zero-events'];
+const lfe = {
+  source: { repo: 'pprof_spark', commit: commit('pprof_spark'), path: 'fixtures/logistic' },
+  references: { r: 'R 4.3.3, stats::glm', python: 'pprof_py 0.7.0' },
+  cases: [],
+};
+for (const id of LOGISTIC) {
+  const dir = `fixtures/logistic/${id}`;
+  const meta = JSON.parse(read('pprof_spark', `${dir}/case.json`));
+  const R = JSON.parse(read('pprof_spark', `${dir}/r_logistic.json`));
+  const P = JSON.parse(read('pprof_spark', `${dir}/pprof_py.json`));
+  const reference = R.glm ? 'glm' : 'glm_nondegenerate', g = R[reference];
+  const degenerate = new Set([...(meta.zero_events ?? []), ...(meta.all_events ?? [])].map(String));
+  for (const fit of ['default', 'tight']) {
+    const py = P[fit], quantities = [];
+    g.beta.forEach((h, i) => {
+      const a = hexFloat(h), b = hexFloat(py.beta[i]);
+      quantities.push({ name: 'coefficient', feature: meta.features[i], r: a, python: b, relDiff: rel(a, b) });
+    });
+    // glm's provider effects follow its factor levels: the fitted providers, without the degenerate ones, sorted
+    const ids = py.providers.map(String).filter((k) => !degenerate.has(k)).sort((x, y) => Number(x) - Number(y));
+    if (ids.length !== g.gamma.length) throw new Error(`${id}: ${ids.length} providers against glm's ${g.gamma.length}`);
+    let worst = null;
+    ids.forEach((k, j) => {
+      const a = hexFloat(g.gamma[j]), b = hexFloat(py.gamma[py.providers.map(String).indexOf(k)]), d = rel(a, b);
+      if (!worst || d > worst.relDiff) worst = { name: 'provider effect', provider: k, r: a, python: b, relDiff: d, of: ids.length };
+    });
+    quantities.push(worst);
+    if (reference === 'glm') {
+      const a = hexFloat(g.loglik[0]), b = hexFloat(py.loglik[0]);
+      quantities.push({ name: 'log-likelihood', r: a, python: b, relDiff: rel(a, b) });
+    }
+    lfe.cases.push({
+      id, fit, reference, binomial: meta.binomial, rows: meta.rows, trials: meta.trials, events: meta.events,
+      providers: py.providers.length, degenerate: degenerate.size, excluded: py.excluded.length,
+      iterations: { python: Number(py.iterations), glm: Number(g.iterations) }, quantities,
+    });
+  }
+}
+write('parity/logistic-fe.json', lfe);
