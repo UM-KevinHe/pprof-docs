@@ -1,0 +1,49 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "iur_stratified",
+  "title": "iur_stratified()",
+  "model": "reliability",
+  "summary": "Reliability within strata of providers",
+  "description": [
+    "Repeats the variance decomposition of `iur()` within strata of providers."
+  ],
+  "signatures": [
+    "iur_stratified(x, by = NULL, cuts = NULL)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "x",
+          "description": "a `pp_iur` object from `iur()`."
+        },
+        {
+          "name": "by",
+          "description": "one stratification value per provider; default the sizes."
+        },
+        {
+          "name": "cuts",
+          "description": "right-closed cut points of `by`; default its deciles."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "A data frame with one row for all providers and one per stratum: `stratum`, `n_providers`, `iur`.",
+    "items": []
+  },
+  "example": {
+    "language": "r",
+    "code": "r <- iur(\"direct\", estimate = c(0.2, 0.3, 0.25, 0.4, 0.1, 0.35),\n                se = c(0.05, 0.04, 0.06, 0.03, 0.07, 0.03),\n                size = c(40, 60, 30, 90, 20, 80))\niur_stratified(r, cuts = 50)",
+    "source": "man/iur_stratified.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/reliability_iur.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/reliability_iur.R#L301"
+  }
+}

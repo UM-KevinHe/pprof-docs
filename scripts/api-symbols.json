@@ -45,6 +45,16 @@
       "symbol": "iur",
       "rd": "man/iur.Rd",
       "model": "reliability"
+    },
+    {
+      "symbol": "iur_curve",
+      "rd": "man/iur_curve.Rd",
+      "model": "reliability"
+    },
+    {
+      "symbol": "iur_stratified",
+      "rd": "man/iur_stratified.Rd",
+      "model": "reliability"
     }
   ],
   "python": [

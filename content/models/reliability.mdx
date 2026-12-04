@@ -1,0 +1,246 @@
+<Depth id="idea" n={1}>Signal at every size</Depth>
+
+A provider's measure, here the ratio O/E of its observed to its expected readmissions, mixes two things: how the provider really performs, and the chance of which of its patients happened to be readmitted. The chance shrinks as a provider grows, so the same measure is noisier at a small provider than at a large one. From all the providers at once, the inter-unit reliability estimates how much the providers really differ and how much noise one patient adds. Together these give the reliability of a provider of any size: the share of the spread among providers of that size that is real.
+
+<Figure n={1} caption="R pprof's simulated example of 200 providers (seed 1): each provider's ratio O/E from the logistic fixed-effects fit, at the median provider's effect, and its variance from R pprof's bootstrap by patients, 100 resamples with seed 1. The curve is the reliability of a provider of each size from the decomposition of all 200, dashed beyond their sizes; the squares along the bottom are the providers, by number of patients; the dot is the inter-unit reliability. The rings repeat the decomposition on the providers at or below the cut and on those above it, as iur_stratified() does, each at its own effective size. Drag the cut, or use the slider.">
+  <ReliabilityBySize />
+</Figure>
+
+On R pprof's simulated example, the decomposition puts the variance of the providers' true ratios at 0.136, a standard deviation of 0.37, and the noise that one patient adds at a variance of 0.965. Half of a provider's variance is real at 7 patients, 0.8 of it at 28, and 0.9 at 64, more than the largest provider has. The providers, of 15 to 60 patients, have reliabilities from 0.68 to 0.89. The inter-unit reliability, 0.85, is one point on the curve: the reliability at the providers' effective size $n'$ of 40 patients, their mean size less a correction for unequal sizes.
+
+The curve assumes that providers differ as much at every size. The decomposition repeated on either side of a cut checks it: at 30 patients, the 54 smaller providers give 0.79 at their effective size of 22.6, where the curve gives 0.76, and the 146 larger ones 0.86 at 46.4, where it gives 0.87. Wherever a side has more than 50 providers it stays within 0.025 of the curve; the 24 providers of 21 patients or fewer read 0.07 above it, as a variance between providers estimated from 24 of them can.
+
+<Depth id="model" n={2}>The model</Depth>
+
+Each provider's measure is taken as its true value plus noise whose variance shrinks with the provider's size $n_i$, its number of patients:
+
+<Equation n={1}>
+
+$$
+\begin{aligned}
+\hat T_i &= T_i + \varepsilon_i, \\
+\mathrm{Var}(T_i) &= \sigma_b^2, \qquad \mathrm{Var}(\varepsilon_i) = \sigma_w^2 / n_i,
+\end{aligned}
+$$
+
+</Equation>
+
+so that the share of the variance of a provider of size $n$ that is real, its reliability, is
+
+<Equation n={2}>
+
+$$
+R(n) = \frac{\sigma_b^2}{\sigma_b^2 + \sigma_w^2 / n}.
+$$
+
+</Equation>
+
+The variances come from a decomposition like a one-way analysis of variance. Each provider's measure has a noise variance $v_i$: its standard error squared, the variance of its measure over resamples of its patients, or, to first order, a sum of its patients' squared residuals. With $s_w^2$ those variances pooled with weights $n_i - 1$, and $s_t^2$ the spread of the measures about their size-weighted mean, scaled to the effective size $n'$ of $m$ providers with $N$ patients,
+
+<Equation n={3}>
+
+$$
+\begin{aligned}
+n' &= \frac{N - \sum_i n_i^2 / N}{m - 1}, \\
+\hat\sigma_b^2 &= s_t^2 - s_w^2, \qquad \hat\sigma_w^2 = n'\, s_w^2, \\
+\mathrm{IUR} &= \frac{\hat\sigma_b^2}{s_t^2} = \hat R(n').
+\end{aligned}
+$$
+
+</Equation>
+
+[Inter-unit reliability](/algorithms/iur/) derives the estimates. The split-half method skips them: the measures from two random halves of each provider's patients share its true value and not their noise, so their correlation $r$ across providers, by the Spearman–Brown formula $2r/(1 + r)$, gives the reliability of the whole.
+
+So the model gives:
+
+- the inter-unit reliability, with $\hat\sigma_b^2$, $\hat\sigma_w^2$ and $n'$;
+- each provider's reliability $\hat R(n_i)$ at its own size, and the curve at representative sizes: the smallest, the mean size of each tenth of the providers by size, and the largest;
+- the decomposition repeated within strata of providers, by size or any other grouping;
+- for the split-half, six coefficients converted to reliabilities: Pearson's, Spearman's and Kendall's on the measures, and a weighted kappa, Spearman's and Kendall's on the measures cut into five ordered classes.
+
+### When to use it
+
+- **Before ranking or flagging with a measure.** An inter-unit reliability near 1 says that the providers' differences are mostly real; near 0, mostly chance. It belongs to the measure on these providers: over smaller providers, or providers that differ less, the same measure is less reliable.
+- **To choose the size from which a provider's own measure is reported.** The curve gives the size at which a chosen reliability is reached, here 0.8 at 28 patients; each provider's reliability is the curve at its size.
+- **Strata to check the curve,** which assumes that providers differ as much at every size, or in every region. A stratum far from the curve, with enough providers to tell, says that they do not.
+- **The bootstrap, resampling patients,** for any measure computed from patients' outcomes: it needs no standard errors.
+- **The direct method** when the measure's standard errors already hold all of its noise, as a variance by patients does and a logistic model's variance of independent records does not ([below](#direct)).
+- **The split-half as a check** that rests on no variance at all. It weighs every provider alike, so it reads a little below the decomposition when sizes vary.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+The direct method is one pass over the providers' estimates and standard errors. The bootstrap resamples each provider's units with replacement, as many as it has, and recomputes every provider's measure, 100 times by default; the variance of a provider's resampled measures is its $v_i$. The split-half divides each provider's units at random, 10 times by default, converts each split's six coefficients and averages them over the splits. Both treat whatever units they are given as independent, so each patient's outcomes and expected values are summed first: resampling the rows of a patient misses the noise of the patient's own risk, which [the algorithm page](/algorithms/iur/#failures) shows growing with the rows per patient.
+
+None of this touches the model fit: the measure, its expected values and its standard errors come in, and the decomposition of one row per provider runs in milliseconds. pprof_spark has no reliability measure yet; its plan places one after a discrepancy with earlier reference code is resolved. Its Spark tab below computes the direct method's inputs with Spark and decomposes them on the driver.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The logistic fixed-effects fit, each patient's outcomes and expected readmissions at the median provider's effect, and the reliability of the providers' ratios O/E, in each package. Switch the language here or at the top of the page. Full references: R's [`iur()`](/packages/r/api/iur/), [`iur_curve()`](/packages/r/api/iur_curve/) and [`iur_stratified()`](/packages/r/api/iur_stratified/), Python's [`BootstrapIUR`](/packages/python/api/BootstrapIUR/), [`DirectIUR`](/packages/python/api/DirectIUR/) and [`SplitHalfIUR`](/packages/python/api/SplitHalfIUR/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d   <- sim_kecc(n_providers = 200, seed = 1)
+pd  <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+               patient = "patient")
+fit <- fit_logistic_fe(pd)
+fd  <- transform(fit$data, e = plogis(median(coef(fit)$gamma) + fit$linear_predictor))
+p   <- aggregate(cbind(y, e) ~ provider + patient, data = fd, FUN = sum)  # one row per patient
+r   <- iur("bootstrap", obs = p$y, expected = p$e, provider = p$provider, seed = 1)
+r                               # 0.8495: between 0.1362, within 0.9647, effective size 39.99
+iur_curve(r)                    # at representative sizes: 0.68 at 15 patients to 0.89 at 60
+iur_stratified(r, cuts = 30)    # 0.785 for 30 patients or fewer, 0.863 above
+summary(r$iur_providers)        # each provider's reliability at its own size
+iur("split_half", obs = p$y, expected = p$e, provider = p$provider, seed = 1)
+```
+
+```python
+import numpy as np
+from scipy.special import expit
+from pprof_py import LogisticFixedEffectModel
+from pprof_py.measures.iur import BootstrapIUR, SplitHalfIUR
+
+model = LogisticFixedEffectModel()
+model.fit(df, y_var="y", x_vars=["x1", "x2", "x3"], provider_var="provider")
+beta, gamma = model.coefficients_["beta"], model.coefficients_["gamma"]
+df["e"] = expit(np.median(gamma) + df[["x1", "x2", "x3"]].to_numpy() @ beta)
+p = df.groupby(["provider", "patient"], as_index=False)[["y", "e"]].sum()   # one row per patient
+r = BootstrapIUR(n_boot=100, seed=1).fit(p["y"], p["e"], p["provider"])
+r.iur_, r.s2_between_, r.s2_within_, r.n_prime_   # 0.847, from its own resamples
+r.decile_table()                                  # 0.67 at 15 patients to 0.89 at 60
+r.stratified_iur(stratify_cut=[30])               # 0.785 for 30 patients or fewer, 0.860 above
+r.iur_groups_                                     # each provider's reliability at its own size
+SplitHalfIUR(n_iter=10, seed=1).fit(p["y"], p["e"], p["provider"]).summary()
+```
+
+```scala
+import org.apache.spark.sql.functions.{col, count, exp, lit, sum}
+import pprof.spark.engine.logistic.{EffectReference, LogisticFE, LogisticOptions}
+import pprof.spark.engine.logistic.{LogisticProviderTests, LogisticSpec}
+
+// pprof_spark has no reliability measure yet: Spark computes each provider's O / E and its
+// variance by patients, the bootstrap's to first order, and the driver decomposes 200 rows
+val spec = LogisticSpec(outcome = "y", features = Seq("x1", "x2", "x3"), provider = "provider")
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())
+val g0   = LogisticProviderTests.reference(fit, EffectReference.Median)
+val xb   = spec.features.zip(fit.estimates).map { case (x, b) => col(x) * b }.reduce(_ + _)
+val pat  = df.withColumn("e", lit(1.0) / (lit(1.0) + exp(-(xb + g0))))
+  .groupBy("provider", "patient").agg(sum(col("y").cast("double")).as("o"), sum("e").as("e"))
+val fac  = pat.groupBy("provider")
+  .agg(sum("o").as("total_o"), sum("e").as("total_e"), count("*").as("n"))
+val res  = col("o") - col("total_o") / col("total_e") * col("e")    // each patient's residual
+val rows = pat.join(fac, "provider").groupBy("provider", "total_o", "total_e", "n")
+  .agg(sum(res * res).as("rr"))
+  .select(col("n").cast("double"), col("total_o") / col("total_e"),
+          col("rr") / (col("total_e") * col("total_e")))
+  .collect().map(r => (r.getDouble(0), r.getDouble(1), r.getDouble(2)))   // n, O / E, variance
+
+def iur(rows: Array[(Double, Double, Double)]): Double = {   // R pprof's decomposition
+  val (n, t, v) = rows.unzip3
+  val total  = n.sum
+  val within = n.indices.map(i => (n(i) - 1) * v(i)).sum / n.map(_ - 1).sum
+  val nPrime = (total - n.map(x => x * x).sum / total) / (n.length - 1)
+  val mean   = n.indices.map(i => n(i) * t(i)).sum / total
+  val spread = n.indices.map(i => n(i) * math.pow(t(i) - mean, 2)).sum / (nPrime * (n.length - 1))
+  (spread - within) / spread
+}
+iur(rows)                                                     // 0.8499: the direct method
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, 28,173 records of 8,003 patients, R pprof's bootstrap gives 0.8495 and pprof_py's 0.847: each draws its own resamples. Over 200 seeds both average 0.847, with a standard deviation of 0.002, and the direct method on each provider's variance by patients, the bootstrap's to first order and the Spark tab's route, gives 0.8499. The curve runs from 0.68 at 15 patients to 0.89 at 60, and the strata at 30 patients give 0.785 and 0.863 in R, 0.785 and 0.860 in pprof_py. The split-halves' Pearson coefficients give 0.83 in both; over 200 seeds they average 0.822 in R and 0.823 in pprof_py, below the decomposition, since the split-half weighs a small provider as much as a large one.
+
+<h3 id="direct">From standard errors</h3>
+
+The direct method needs one row per provider: the measure, its standard error and its size. Its result is only as good as the standard error. A variance by patients, the sum of each patient's squared residual over $E_i^2$, is the bootstrap's to first order. The variance of $O_i$ that a logistic model gives, $\sum_j p_{ij}(1 - p_{ij})$ over records at the median effect, treats each record as independent, though a patient's records share the patient's own risk.
+
+<CodeTabs>
+
+```r
+O  <- tapply(p$y, p$provider, sum)
+E  <- tapply(p$e, p$provider, sum)
+se <- sqrt(tapply((p$y - (O / E)[p$provider] * p$e)^2, p$provider, sum)) / E   # by patients
+iur("direct", estimate = O / E, se = se, size = table(p$provider))             # 0.8499
+sm <- standardize(fit)                                  # each record as independent
+iur("direct", estimate = sm$ratio, se = sqrt(sm$variance_expected) / sm$expected,
+    size = table(p$provider)[sm$provider])              # 0.8622
+```
+
+```python
+from pprof_py.measures.iur import DirectIUR
+
+g = p["provider"]
+O, E, n = p["y"].groupby(g).sum(), p["e"].groupby(g).sum(), g.value_counts().sort_index()
+res = p["y"] - (O / E)[g].to_numpy() * p["e"]                     # each patient's residual
+se = np.sqrt((res ** 2).groupby(g).sum()) / E                      # by patients
+DirectIUR().fit(sizes=n, estimates=O / E, standard_errors=se).iur_                 # 0.8499
+v = (df["e"] * (1 - df["e"])).groupby(df["provider"]).sum()        # each record as independent
+DirectIUR().fit(sizes=n, estimates=O / E, standard_errors=np.sqrt(v) / E).iur_     # 0.8622
+```
+
+```scala
+import org.apache.spark.sql.functions.countDistinct
+import pprof.spark.engine.logistic.LogisticStandardization
+
+// The tab above is the direct method by patients. The model's variance of O / E, with each
+// record independent, comes with pprof_spark's tests of standardized measures
+val n  = df.groupBy("provider").agg(countDistinct("patient").cast("double").as("n"))
+val sr = LogisticStandardization.test(df, fit, name = "indirect_ratio").join(n, "provider")
+  .select(col("n"), col("estimate"), col("se") * col("se"))
+  .collect().map(r => (r.getDouble(0), r.getDouble(1), r.getDouble(2)))
+iur(sr)                                                       // 0.8622
+```
+
+</CodeTabs>
+
+By patients, the direct method gives 0.8499 in both packages. With the model's variance it gives 0.8622, near the 0.8640 of R's bootstrap on records instead of patients with seed 1: both miss the noise that a patient's own risk adds to all of the patient's records. A standard error by patients, or the bootstrap on patients, belongs with any measure whose patients contribute several records.
+
+<h3 id="differ">Where the packages differ</h3>
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Estimators | `iur()` with `method = "direct"`, `"bootstrap"` or `"split_half"` | `DirectIUR`, `BootstrapIUR`, `SplitHalfIUR` | none |
+| Seed | `seed = NULL`: the session's random numbers; a given seed leaves the session's state as it was | `BootstrapIUR(seed=123)`; `SplitHalfIUR(seed=None)` | |
+| The splits' seeds | one stream for all splits | `seed`, `seed + 1`, ...; 0, 1, ... without a seed | |
+| Each provider's reliability | `iur_providers`, direct and bootstrap | `iur_groups_`, bootstrap only | |
+| The curve | `iur_curve()`: sizes and reliabilities | `decile_table()`: one row of reliabilities | |
+| Strata | `iur_stratified()`, direct and bootstrap | `stratified_iur()`, bootstrap only | |
+| Split-half results | the six coefficients' means, with each split's | the same, as six attributes and `summary()` | |
+
+Given the same units, the two packages compute the same things. Their defaults about randomness differ. Without a seed, R's bootstrap and split-half draw new resamples and splits each time. pprof_py's bootstrap seeds itself with 123, and its split-half seeds its ten splits with 0 to 9 when it is given no seed and with $s$ to $s + 9$ when it is given $s$: it draws the same ten splits on every call, and runs with seeds $s$ and $s + 1$ share nine of their ten splits. Repeated runs that should differ take seeds at least ten apart in pprof_py.
+
+pprof_py computes each provider's reliability and the strata only from a bootstrap. For the direct method, both are a line away: the curve at each size, $\hat\sigma_b^2 / (\hat\sigma_b^2 + \hat\sigma_w^2 / n_i)$, from `s2_between_` and `s2_within_`, and a `DirectIUR` fitted to each stratum's providers.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+The method's own checks, pprof_py's tests against earlier reference code, are on [the algorithm page](/algorithms/iur/#validation). For this page, `scripts/data/reliability-parity.py` compared R pprof 2.0.12 with pprof_py 0.7.0 end to end, on the code section's data. Their random number generators differ, so the script records R's 100 resamples and 10 splits, replaying R pprof's own sampler, and hands them to pprof_py's estimators in place of their own samplers.
+
+<Figure n={2} caption="Largest difference between R pprof 2.0.12 and pprof_py 0.7.0 on the code section's data: the reliability, the variances, the effective size and the resampled ratios relative to their own magnitude; each provider's reliability, the curve, the strata and the coefficients as plain differences. The bootstrap and split-half rows use R's resamples and splits in both packages; the second row starts from each package's own logistic fit. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <ReliabilityParity />
+</Figure>
+
+Given the same resamples and splits, the two packages agree to rounding, within $5 \times 10^{-16}$, in everything they report. From each package's own fit, the expected readmissions agree within $4 \times 10^{-14}$ and the direct method within $2 \times 10^{-14}$. On their own samplers they agree as statistics do: over 200 seeds, R's bootstraps average 0.8471 and pprof_py's 0.8469, each with a standard deviation of 0.0017, a difference of 0.0002 with a standard error of 0.0002; their split-halves' Pearson coefficients average 0.8223 and 0.8228, with standard deviations of 0.006.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Direct method | `iur("direct")` | `DirectIUR` | None |
+| Bootstrap | `iur("bootstrap")` | `BootstrapIUR` | None |
+| Split-half, six coefficients | `iur("split_half")` | `SplitHalfIUR` | None |
+| Each provider's reliability | `iur_providers` | `iur_groups_`, bootstrap | None |
+| The curve | `iur_curve()`, `plot()` | `decile_table()`, `reliability()` | None |
+| Strata | `iur_stratified()` | `stratified_iur()`, bootstrap | None |
+| Any measure of the units | `measure =` | `measure_fn=` | None |
+
+### Known limitations
+
+- pprof_spark has no reliability measure.
+- Neither package gives the inter-unit reliability an interval. A bootstrap's seeds show only its Monte Carlo error, 0.002 here; over 40 data sets simulated as the code section's, the direct method's estimate varies more than ten times as much, with a standard deviation of 0.02.
+- Neither package truncates an estimate below 0, which a measure that spreads less than its noise gives.
+- The bootstrap and the split-half treat their units as independent, so a patient's records are summed first.
+- pprof_py's split-half without a seed draws the same splits every time, and its seeds share splits.
+- pprof_py's direct method has no reliability per provider and no strata.
+
+<Note kind="review">For this page, the code blocks were run in R pprof 2.0.12 and pprof_py 0.7.0 on the same data, written with 17 significant digits. The Scala blocks were checked against pprof_spark's source, and their arithmetic, run step by step in pandas, gives the direct method's 0.849858 and 0.862248 to every digit. The strata in Figure 1, at every cut from 20 to 55 patients, are R pprof's `iur_stratified()` to $10^{-7}$. The 40 data sets of the known limitations are `sim_kecc()`'s seeds 1 to 40, fitted and decomposed in R pprof 2.0.12.</Note>

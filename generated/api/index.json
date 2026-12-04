@@ -63,6 +63,24 @@
   },
   {
     "lang": "r",
+    "symbol": "iur_curve",
+    "title": "iur_curve()",
+    "summary": "Reliability at representative provider sizes",
+    "model": "reliability",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
+    "symbol": "iur_stratified",
+    "title": "iur_stratified()",
+    "summary": "Reliability within strata of providers",
+    "model": "reliability",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
     "symbol": "null_model",
     "title": "null_model()",
     "summary": "Null distributions for provider statistics",

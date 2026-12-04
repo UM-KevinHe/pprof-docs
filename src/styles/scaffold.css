@@ -872,3 +872,30 @@
 .rd .rd-params { fill: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .rd-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .rd-say { min-height: 6em; }
+/* Model page: inter-unit reliability */
+.iu-controls { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; margin-bottom: 6px; }
+.iu-controls .slider { flex: 1 1 260px; max-width: 420px; }
+.iu-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+.iu-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; vertical-align: -1px; box-sizing: border-box; }
+.iu-legend .curve { width: 22px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; }
+.iu-legend .all { border-radius: 50%; background: var(--ink); }
+.iu-legend .lo { border-radius: 1.5px; background: var(--steel); opacity: .65; }
+.iu-legend .hi { border-radius: 1.5px; background: var(--ink-2); opacity: .8; }
+.iu-legend .ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); }
+.iu .chart { user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: ew-resize; }
+.iu .iu-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.iu .iu-axis { stroke: var(--ink-3); stroke-width: 1; }
+.iu .iu-unit.lo { fill: var(--steel); opacity: .65; }
+.iu .iu-unit.hi { fill: var(--ink-2); opacity: .8; }
+.iu .iu-curve { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.iu .iu-curve.out { stroke-width: 1.5; stroke-dasharray: 4 4; }
+.iu .iu-handle { stroke: var(--hl); stroke-width: 3; }
+.iu .iu-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
+.iu .iu-ring { fill: var(--plate); stroke-width: 2; }
+.iu .iu-ring.lo { stroke: var(--steel); }
+.iu .iu-ring.hi { stroke: var(--ink-2); }
+.iu .iu-all { fill: var(--ink); }
+.iu .iu-label { font-size: 12px; font-variant-numeric: tabular-nums; fill: var(--ink-2); paint-order: stroke; stroke: var(--plate); stroke-width: 3px; stroke-linejoin: round; }
+.iu .iu-label.all { fill: var(--ink); font-weight: 600; }
+.iu-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.iu-say { min-height: 6em; }

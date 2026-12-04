@@ -244,7 +244,9 @@ models:
   - id: reliability
     group: shared
     name: Inter-unit reliability
-    summary: How much between-provider variation is signal.
+    summary: How much of the spread in a provider measure is signal, at each provider size.
+    page: true
+    lede: "How much of the spread in a provider measure is real and how much is the chance in each provider's patients. The inter-unit reliability splits the measure's variance across providers in two, and from the parts gives a provider of any size its own reliability."
     lesson: reliability
     equation: '\mathrm{IUR} = \sigma_b^2 / (\sigma_b^2 + \sigma_w^2 / n'')'
     glyph: scatter
