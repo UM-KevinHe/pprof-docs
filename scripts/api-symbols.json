@@ -23,7 +23,13 @@
     },
     {
       "symbol": "var_select",
-      "rd": "man/var_select.Rd"
+      "rd": "man/var_select.Rd",
+      "model": "penalized-logistic"
+    },
+    {
+      "symbol": "cv",
+      "rd": "man/cv.Rd",
+      "model": "penalized-logistic"
     },
     {
       "symbol": "iur",
@@ -85,8 +91,16 @@
     },
     {
       "symbol": "PenalizedLogistic",
-      "file": "pprof_py/models/logistic/penalized.py",
+      "file": "pprof_py/models/logistic/penalized.py"
+    },
+    {
+      "symbol": "ProviderPenalizedLogistic",
+      "file": "pprof_py/models/logistic/provider_penalized.py",
       "model": "penalized-logistic"
+    },
+    {
+      "symbol": "ProviderPenalizedLogisticCV",
+      "file": "pprof_py/models/logistic/provider_penalized.py"
     },
     {
       "symbol": "PenalizedCoxPH",
@@ -96,6 +110,11 @@
         "file": "README.md",
         "after": "### Penalized Cox regression"
       }
+    },
+    {
+      "symbol": "ProviderPenalizedCoxPH",
+      "file": "pprof_py/models/survival/provider_coxph.py",
+      "model": "provider-penalized-cox"
     },
     {
       "symbol": "BootstrapIUR",

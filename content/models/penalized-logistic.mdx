@@ -1,0 +1,275 @@
+<Depth id="idea" n={1}>Risk factors compete; providers do not</Depth>
+
+A risk-adjustment model should include the risk factors that predict the outcome and leave out the rest. A penalized model makes that choice by fitting many models at once. It adds a penalty λ on the size of the risk factors' coefficients to the deviance: at a large λ every coefficient is exactly zero, and as λ falls the risk factors enter one at a time, the most useful first. The providers' effects are never penalized. Every provider keeps its own effect at every λ, so a risk factor is judged by what it predicts within providers, not by how it tracks the differences between them.
+
+<Figure n={1} caption="200 simulated providers with six candidate risk factors, three with real effects (the rings at the right mark the coefficients the simulation used) and three without. Above, R pprof's lasso path: each coefficient as the penalty falls, copper above zero, petrol below, steel while the risk factor is left out. Below, the path's cross-validated deviance per record, ± 1 standard error, with the folds formed as R pprof or as pprof_py forms them, the other design dashed; the dotted lines mark the minimum and the largest penalty within one standard error of it. Drag the yellow marker, or use the slider.">
+  <SelectionPath />
+</Figure>
+
+In the figure, x1 enters at the second penalty, x3 at the 6th and x2 at the 12th; the three without effects follow from the 32nd. Cross-validation then picks λ: ten times, the path is fitted without a tenth of the data and scored on it. R pprof's folds split every provider's patients. Its deviance is lowest at λ = 0.00126, where x4 and x5 are in as well, and the largest penalty within one standard error of that, λ = 0.0171, keeps exactly x1, x2 and x3. pprof_py's folds hold out whole providers by default, and the fit cannot know their effects. The deviance is higher, its standard error 2.6 times larger, and the one-standard-error rule picks λ = 0.0299, which leaves x2 out. Over 20 seeds for the folds, R's design kept exactly the three real risk factors 20 times, pprof_py's once.
+
+<Depth id="model" n={2}>The model</Depth>
+
+For record $j$ of provider $i$, with risk factors $Z_{ij}$, the model is that of [logistic fixed effects](/models/logistic-fe/), $\operatorname{logit}\, p_{ij} = \gamma_i + Z_{ij}^{\top}\beta$. For each λ the fit minimizes
+
+<Equation n={1}>
+
+$$
+-\frac{1}{n}\, \ell(\gamma, \beta) + \lambda \sum_k m_k\, \lvert \beta_k \rvert ,
+$$
+
+</Equation>
+
+the lasso, where $\ell$ is the log-likelihood of the $n$ records and $m_k$ a multiplier for each risk factor: 1 by default, 0 for a risk factor that should always stay in. The risk factors are standardized first, centred and divided by their standard deviation over records, so that the penalty does not depend on their units, and the coefficients are returned on the original scale. The provider effects $\gamma$ appear only in $\ell$. Two other penalties replace the sum:
+
+<Equation n={2}>
+
+$$
+\begin{aligned}
+&\lambda \sum_g m_g\, \lVert \beta_g \rVert_2 , \\
+&\lambda \sum_k m_k \Bigl(\alpha\, \lvert \beta_k \rvert + \tfrac{1 - \alpha}{2}\, \beta_k^2\Bigr),
+\end{aligned}
+$$
+
+</Equation>
+
+the group lasso, whose groups of coefficients enter or leave together ($m_g$ is the square root of the group's size by default), and the elastic net, pprof_py's only, which mixes the lasso ($\alpha = 1$) with a ridge penalty. The path starts at the smallest λ at which every penalized coefficient is zero, from the scores at the fit with the providers alone, and any risk factors left unpenalized:
+
+<Equation n={3}>
+
+$$
+\lambda_{\max} = \max_k \frac{\bigl\lvert \tilde Z_k^{\top} (y - \hat p_0) \bigr\rvert}{n\, m_k},
+$$
+
+</Equation>
+
+with $\tilde Z_k$ the standardized risk factor and $\hat p_0$ that fit's probabilities. By default the path has 100 penalties, equally spaced on the log scale down to $10^{-4}\lambda_{\max}$, each fitted from the solution at the one before.
+
+Cross-validation chooses λ. The records are split into $K$ folds, ten by default; each fold's records are left out in turn, the path is fitted to the rest at the same penalties, and the left-out records are scored by their deviance $D_k(\lambda)$. With $n_k$ records in fold $k$,
+
+<Equation n={4}>
+
+$$
+\mathrm{CV}(\lambda) = \frac{1}{K} \sum_{k=1}^{K} \frac{D_k(\lambda)}{n_k},
+$$
+
+</Equation>
+
+whose minimum is at $\lambda_{\min}$. The largest λ with $\mathrm{CV}(\lambda)$ within one standard error of that minimum, $\lambda_{1\mathrm{se}}$, gives up a little fit for a smaller model, and is the usual choice.
+
+So the fit gives:
+
+- the path: every risk factor's coefficient, and every provider's effect, at each λ;
+- the cross-validated deviance and its standard error at each λ, with $\lambda_{\min}$ and $\lambda_{1\mathrm{se}}$;
+- the risk factors kept at the chosen λ.
+
+The penalized coefficients are shrunk toward zero: at $\lambda_{1\mathrm{se}}$, R gives 0.352, −0.135 and 0.181 for the three risk factors whose true coefficients are 0.5, −0.4 and 0.3. To profile providers with the chosen risk factors, fit them again without a penalty, as [logistic fixed effects](/models/logistic-fe/) does.
+
+### When to use it
+
+- **To choose risk factors among many candidates,** judged by what they predict within providers.
+- **With a categorical risk factor,** whose indicators should enter or leave together: give them one group in the group lasso.
+- **With correlated risk factors,** the lasso tends to keep one and drop the other, as [coordinate descent's failure modes](/algorithms/coordinate-descent/#failures) show. pprof_py's elastic net spreads the weight between them.
+- **Not for the final estimates.** Refit the chosen risk factors without a penalty. The refit's standard errors take the choice as given, and so understate the uncertainty.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+The penalty has a corner at zero, which is what sets coefficients to exactly zero, and also why Newton's method does not apply. Both packages use [coordinate descent](/algorithms/coordinate-descent/): one coefficient or group at a time, each step a soft-threshold in closed form, with warm starts down the path (Friedman, Hastie and Tibshirani, 2010).
+
+**R pprof** ports grplasso 1.0 (Yang, Wu and He). For the logistic model, cycles of coordinate descent on the standardized risk factors, each group orthonormalized, alternate with one Newton step on the provider effects, which are kept within the median ± 10, until no coefficient changes by more than $10^{-4}$ in a cycle. An active set starts each λ from the coefficients that are not zero and adds those that violate the optimality conditions. In the linear model the provider effects are profiled out exactly, by centring within providers, and in the Cox model they are absorbed by one baseline hazard per provider.
+
+**pprof_py**'s `ProviderPenalizedLogistic` alternates the same two layers: Newton steps on the provider effects, then a proximal Newton solve for β with coordinate descent inside, until no coefficient changes by more than $10^{-7}$, relative to the larger of 1 and its size. Its `PenalizedLinear` and `PenalizedCoxPH` know nothing of providers and follow glmnet 4.1-8's conventions; the providers enter them as columns or as strata, as the sections below show.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The same fit in each package: the lasso path, its cross-validation, and the risk factors kept. pprof_spark has no penalized models. Switch the language here or at the top of the page. Full references: R's [`var_select()`](/packages/r/api/var_select/) and [`cv()`](/packages/r/api/cv/), Python's [`ProviderPenalizedLogistic`](/packages/python/api/ProviderPenalizedLogistic/) and [`ProviderPenalizedLogisticCV`](/packages/python/api/ProviderPenalizedLogisticCV/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+s  <- sim_kecc(n_providers = 200, n_covariates = 6,
+               beta = c(0.5, -0.4, 0.3, 0, 0, 0), seed = 1)
+pd <- pp_data(s, y = "y", x = paste0("x", 1:6),
+              provider = "provider", patient = "patient")
+path <- var_select(pd)                   # the lasso; penalty = "group_lasso" takes a group
+cvp  <- cv(path, seed = 1)               # ten folds, each splitting every provider's patients
+cvp$lambda_1se                           # 0.0171
+cvp$selected_1se                         # x1, x2 and x3
+coef(path, lambda = cvp$lambda_1se)$beta
+```
+
+```python
+import numpy as np
+from pprof_py import ProviderPenalizedLogisticCV
+
+cols = [f"x{j}" for j in range(1, 7)]
+patients = df["patient"].unique()
+fold = dict(zip(patients, np.random.default_rng(1).integers(0, 10, len(patients))))
+model = ProviderPenalizedLogisticCV(fold_id=df["patient"].map(fold))   # folds of patients
+model.fit(df[cols], df["y"], provider_id=df["provider"])
+model.lambda_1se_                        # 0.0226
+model.coef_                              # at lambda_1se, the default se_rule
+effects = model.gamma_ + model.intercept_    # each provider's effect there
+```
+
+```scala
+// pprof_spark has no penalized models. Choose the risk factors with R pprof or pprof_py,
+// then fit them, unpenalized, at scale:
+import pprof.spark.engine.logistic.{LogisticFE, LogisticOptions, LogisticSpec}
+
+val spec = LogisticSpec(outcome = "y", features = Seq("x1", "x2", "x3"),
+                        provider = "provider", cluster = Some("patient"))
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())
+fit.coefficients                                       // beta, unshrunk, with standard errors
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, 28,173 records of 8,003 patients with 6,937 events, R pprof's cross-validation keeps x1, x2 and x3 at $\lambda_{1\mathrm{se}} = 0.0171$, and x4 and x5 as well at $\lambda_{\min} = 0.00126$. pprof_py, given folds of patients as in the Python tab, keeps the same three at $\lambda_{1\mathrm{se}} = 0.0226$, with coefficients 0.317, −0.065 and 0.148. Without `fold_id` it holds out whole providers: with `random_state=1` its $\lambda_{1\mathrm{se}}$ is 0.0299, and it keeps x1 and x3 only.
+
+<h3 id="differ">Where the packages differ</h3>
+
+| | R pprof | pprof_py |
+| --- | --- | --- |
+| Penalties | lasso, group lasso | lasso, elastic net, group lasso, sparse group lasso |
+| Risk factors left unpenalized | `penalize`; multipliers as given | `penalty_factor` 0; the factors rescaled to sum to the number of columns, as glmnet does |
+| Cross-validation folds | patients, within every provider | whole providers (`ProviderPenalizedLogisticCV`); rows for the linear and Cox models; `fold_id` overrides |
+| A provider with all its patients left out | predicted at the median provider effect | predicted at the intercept, with no provider effect |
+| Cross-validated deviance | per record, the mean of the folds' means; per event for the Cox model | the mean of the folds' totals; per event for the Cox model, glmnet's grouped deviance |
+| The choice | both $\lambda_{\min}$ and $\lambda_{1\mathrm{se}}$, with the risk factors each keeps | the coefficients at $\lambda_{1\mathrm{se}}$ (`se_rule`) |
+| Convergence | no coefficient changing by more than $10^{-4}$ in a cycle | for the provider models, no coefficient changing by more than $10^{-7}$, relative to the larger of 1 and its size; for the others, the optimality conditions met within $10^{-8}$ |
+
+The folds decide what cross-validation measures. R pprof's split every provider's patients, so every provider is in every training set and the left-out patients are predicted with their own provider's effect: the deviance measures what the risk factors add within providers, which is what they are for. pprof_py's default leaves whole providers out, and predicts their patients with no provider effect at all, so the providers' own differences enter every fold's deviance. On the code section's data its deviance per record is 1.0653 at its minimum against R's 1.0354, its standard error 0.0157 against 0.0061, and its one-standard-error rule moves to a penalty at which x2 is still out. Folds of patients, passed as `fold_id` as in the Python tab, put every provider back in every training set, as in R's design.
+
+The penalties' scale differs when some columns are unpenalized. pprof_py rescales its penalty factors to sum to the number of columns, glmnet's convention, and R pprof keeps its multipliers as given. With x1 unpenalized, pprof_py's path at λ is R's at 6/5 × λ; with 200 provider indicators unpenalized, as in the linear section, at 206/6 × λ. The paths themselves agree.
+
+<h3 id="groups">Groups of risk factors</h3>
+
+<CodeTabs>
+
+```r
+grp <- var_select(pd, penalty = "group_lasso", group = c(1, 1, 2, 2, 3, 3))
+cv(grp, seed = 1)$selected_1se           # whole groups enter together
+```
+
+```python
+grp = ProviderPenalizedLogisticCV(penalty_type="group_lasso", groups=[1, 1, 2, 2, 3, 3],
+                                  fold_id=df["patient"].map(fold))
+grp.fit(df[cols], df["y"], provider_id=df["provider"])
+grp.coef_
+```
+
+```scala
+// pprof_spark has no penalized models.
+```
+
+</CodeTabs>
+
+Here x1 and x2, x3 and x4, and x5 and x6 make three groups. Both packages keep the first two at $\lambda_{1\mathrm{se}}$, so x4, which has no effect, comes in with x3: the group lasso is for the indicators of one categorical risk factor, not for unrelated risk factors that happen to share a group.
+
+<h3 id="linear">Linear outcomes</h3>
+
+For a continuous outcome, R pprof's `var_select()` fits the linear model, with the provider effects profiled out exactly. pprof_py's `PenalizedLinear` has no providers, but takes each provider's indicator as an unpenalized column; its penalties are then R's times 6/206.
+
+<CodeTabs>
+
+```r
+lin <- sim_kecc(n_providers = 200, n_covariates = 6, type = "continuous",
+                beta = c(0.5, -0.4, 0.3, 0, 0, 0), seed = 1)
+pl  <- pp_data(lin, y = "y", x = paste0("x", 1:6),
+               provider = "provider", patient = "patient")
+cvl <- cv(var_select(pl), seed = 1)      # the linear model: providers profiled out
+cvl$selected_1se
+```
+
+```python
+import pandas as pd
+from pprof_py import PenalizedLinearCV
+
+d   = pd.get_dummies(lin["provider"], dtype=float)
+X   = pd.concat([lin[cols], d], axis=1)
+pf  = [1] * len(cols) + [0] * d.shape[1]          # the providers' columns are never penalized
+cvl = PenalizedLinearCV(penalty_factor=pf, fit_intercept=False, random_state=1)
+cvl.fit(X, lin["y"])                              # its lambdas are R's times 6 / 206
+cvl.coef_[:len(cols)]
+```
+
+```scala
+// pprof_spark has no penalized models: fit the chosen risk factors, unpenalized.
+import pprof.spark.engine.linear.{LinearFE, LinearSpec}
+
+val fit = LinearFE.fit(lin, LinearSpec(outcome = "y", features = Seq("x1", "x2", "x3"),
+                                       provider = "provider"))
+```
+
+</CodeTabs>
+
+Both keep x1, x2 and x3 at $\lambda_{1\mathrm{se}}$, and x6 as well at $\lambda_{\min}$. With 206 columns, pprof_py's cross-validation takes a few minutes on these 28,173 records, where R's, with the providers profiled out, takes seconds.
+
+<h3 id="survival">Time to event</h3>
+
+For a survival outcome, R pprof's `var_select()` fits the Cox model stratified by provider, whose baseline hazards absorb the provider effects, as in [the Cox model](/models/cox/). pprof_py's `PenalizedCoxPH` fits the same model with the provider as its strata. Its `ProviderPenalizedCoxPH` fits a different one: provider effects as unpenalized parameters against one baseline hazard for all providers, which R pprof does not offer. Both packages also penalize the discrete-time survival model (`var_select(model = "discrete")`, `ProviderPenalizedDiscreteSurvival`).
+
+<CodeTabs>
+
+```r
+sv  <- sim_kecc(n_providers = 200, n_covariates = 6, type = "survival",
+                beta = c(0.5, -0.4, 0.3, 0, 0, 0), seed = 1)
+ps  <- pp_data(sv, time = "stop", start = "start", event = "event",
+               x = paste0("x", 1:6), provider = "provider", patient = "patient")
+cvs <- cv(var_select(ps), seed = 1)      # the Cox model stratified by provider
+cvs$selected_1se
+```
+
+```python
+from pprof_py import PenalizedCoxPHCV
+
+cvs = PenalizedCoxPHCV(random_state=1)            # the Cox model stratified by provider
+cvs.fit(sv[cols], start=sv["start"], stop=sv["stop"], event=sv["event"], strata=sv["provider"])
+cvs.coef_
+```
+
+```scala
+// pprof_spark has no penalized models: fit the chosen risk factors, unpenalized.
+import pprof.spark.engine.cox.{CoxPH, CoxSpec}
+
+val fit = CoxPH.fit(sv, CoxSpec(time = "stop", event = "event", features = Seq("x1", "x2", "x3"),
+                                strata = Some("provider"), entry = Some("start")))
+```
+
+</CodeTabs>
+
+Both keep x1, x2 and x3 at $\lambda_{1\mathrm{se}}$. pprof_py's folds here are records, stratified by whether they end in an event, so one patient's records can fall in different folds; R pprof's are patients.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_spark has no penalized models, so no fixture covers them. pprof_py's own tests compare `ProviderPenalizedLogistic`'s lasso and group lasso paths, provider effects included, with those of grplasso 1.0, from which R pprof's are ported, and `PenalizedCoxPH` with glmnet 4.1-8, with strata, offsets, weights and delayed entry among the cases. For `PenalizedLinear`, which the linear section uses, its documentation reports a check against glmnet 4.1-8 rather than a test. For this page, `scripts/data/penalized-parity.py` compared R pprof 2.0.12 with pprof_py 0.7.0 along six paths of the code section's data, at R's penalties and with both packages tightened.
+
+<Figure n={2} caption="Relative difference between R pprof 2.0.12 and pprof_py 0.7.0 along six penalized paths of the code section's data, both packages tightened: the largest difference anywhere on the path, relative to the largest coefficient (for the provider effects, the largest effect). pprof_py's penalties are rescaled where its convention differs. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <PenalizedParity />
+</Figure>
+
+The two packages minimize the same objective. Tightened, they agree within $3.8 \times 10^{-10}$ along every path, relative to its largest coefficient or provider effect. At both packages' defaults the logistic lasso paths agree within $3.8 \times 10^{-5}$.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Logistic lasso with provider effects | `var_select()` | Matches R pprof | None |
+| Group lasso | `var_select(penalty = "group_lasso")` | Matches R pprof | None |
+| Elastic net | None | `alpha` | None |
+| Unpenalized risk factors | `penalize` | `penalty_factor`; penalties rescaled | None |
+| Cross-validation | `cv()`, folds of patients within providers | whole providers by default; `fold_id` | None |
+| Linear lasso with provider effects | `var_select()` | provider indicators as unpenalized columns; matches R pprof | None |
+| Cox lasso stratified by provider | `var_select()` | `PenalizedCoxPH` with strata; matches R pprof | Planned |
+| Cox lasso with provider effects, one baseline | None | `ProviderPenalizedCoxPH` | None |
+
+### Known limitations
+
+- pprof_spark has no penalized models; the penalized Cox model is planned.
+- pprof_py's cross-validation of the provider logistic model holds out whole providers unless given `fold_id`, which on the code section's data leaves out a real risk factor at $\lambda_{1\mathrm{se}}$.
+- R pprof has no elastic net, and pprof_py no linear model with provider effects among its penalized classes.
+- pprof_py's penalties differ from R pprof's by a constant factor whenever a column is unpenalized.
+- No test compares pprof_py's `PenalizedLinear` or `ProviderPenalizedCoxPH` with another package; for `PenalizedLinear`, its documentation reports one check against glmnet.
+
+<Note kind="review">For this page the cross-validation was repeated with seeds 1 to 20 for the folds, in both designs (`scripts/data/penalized200.py` prints the choices). R pprof's $\lambda_{1\mathrm{se}}$ kept exactly x1, x2 and x3 every time; pprof_py's whole-provider folds kept x1 and x3 nineteen times and all three once. At $\lambda_{\min}$ both designs always kept a risk factor without an effect: x5 every time, and x4 as well in 9 of R's 20. With folds of patients passed as `fold_id`, for three seeds of the assignment, pprof_py's $\lambda_{1\mathrm{se}}$ kept x1, x2 and x3 each time.</Note>

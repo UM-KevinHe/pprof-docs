@@ -101,8 +101,9 @@ algorithms:
     summary: 'Lasso, elastic net and group lasso paths with provider effects unpenalized.'
     lede: "The penalized models select risk factors by shrinking some coefficients to exactly zero. Coordinate descent solves them one coefficient at a time: every update is a closed-form soft-threshold, the provider effects are refitted without penalty, and a whole path of penalties is traced from warm starts."
     usedBy: Penalized models
+    model: penalized-logistic
     packages: [r, python]
-    entry: { r: 'var_select(pd, penalty = "lasso")', python: 'PenalizedLinear().fit(X, ...)' }
+    entry: { r: 'var_select(pd, penalty = "lasso")', python: 'ProviderPenalizedLogistic().fit(X, ...)' }
     page: true
   - slug: poisson-binomial
     group: inference

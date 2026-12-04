@@ -1,0 +1,82 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "cv",
+  "title": "cv()",
+  "model": "penalized-logistic",
+  "summary": "Cross-validation of a selection path",
+  "description": [
+    "Chooses the penalty of a `var_select()` path by K-fold cross-validation of the binomial deviance (the squared error for a continuous outcome; for a survival outcome, the partial-likelihood deviance per event of the held-out rows within their own strata and risk sets for the Cox model, the binomial deviance per person-period for the discrete-time model). Folds are formed within every provider over its patients (rows when there is no patient column), so that each provider is present in every training set whenever it has at least two units; a provider held out entirely is predicted with the median provider effect of the training fit."
+  ],
+  "signatures": [
+    "cv(object, ...)\n\n## S3 method for class 'pp_lasso'\ncv(object, n_folds = 10, folds = NULL, seed = NULL, ...)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "object",
+          "description": "a path from `var_select()`; every fold refits it with the same settings and penalties."
+        },
+        {
+          "name": "...",
+          "description": "unused."
+        },
+        {
+          "name": "n_folds",
+          "description": "number of folds. Default 10."
+        },
+        {
+          "name": "folds",
+          "description": "optional fold membership (integers from 1) of the rows of `data$data`; rows of excluded providers are ignored."
+        },
+        {
+          "name": "seed",
+          "description": "optional seed for the fold assignment; the random-number state of the session is restored afterwards."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `pp_cv`:",
+    "items": [
+      {
+        "name": "lambda",
+        "description": "the penalty sequence of the full-data path."
+      },
+      {
+        "name": "cve, cvse",
+        "description": "the cross-validated deviance per row, event or person-period (mean over folds of the fold means) and its standard error across folds."
+      },
+      {
+        "name": "lambda_min, lambda_1se",
+        "description": "the penalty with the smallest `cve` and the largest penalty whose `cve` is within one standard error of it."
+      },
+      {
+        "name": "selected_min, selected_1se",
+        "description": "the covariates selected at those penalties."
+      },
+      {
+        "name": "fit",
+        "description": "the path on the full data."
+      },
+      {
+        "name": "folds",
+        "description": "the fold of each row of the fitted data."
+      }
+    ]
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 20, n_covariates = 6, seed = 1)\npd <- pp_data(d, y = \"y\", x = paste0(\"x\", 1:6), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\ncvp <- cv(var_select(pd, n_lambda = 20), n_folds = 5, seed = 1)\ncvp\ncvp$selected_min",
+    "source": "man/cv.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/select_cv.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/select_cv.R#L48"
+  }
+}

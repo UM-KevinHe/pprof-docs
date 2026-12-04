@@ -817,3 +817,35 @@
 .fv .fv-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; cursor: ew-resize; }
 .fv-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
 .fv-say { min-height: 6em; }
+/* Model page: penalized models */
+.sx-controls { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; margin-bottom: 6px; }
+.sx-controls .slider { flex: 1 1 260px; max-width: 420px; }
+.sx-jump { display: flex; gap: 8px; }
+.sx-jump .btn { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.sx-jump .btn[aria-pressed="true"] { border-color: var(--ink-2); }
+.sx-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+.sx-legend .sw { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.4px solid var(--ink); }
+.sx-legend .sw.pos { border-top-color: var(--copper); }
+.sx-legend .sw.neg { border-top-color: var(--petrol); }
+.sx-legend .sw.zero { border-top: 1.4px solid var(--steel); }
+.sx-legend .sw.dev { height: 10px; border: 0; vertical-align: -1px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.sx-legend .sw.other { border-top: 1.6px dashed var(--steel); }
+.sx-legend .ring { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid var(--ink); margin-right: 7px; vertical-align: -1px; }
+.sx .chart { user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: ew-resize; }
+.sx .sx-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.sx .sx-zero { stroke: var(--ink-3); stroke-width: 1; }
+.sx .sx-mark { stroke: var(--steel); stroke-width: 1; stroke-dasharray: 2 3; }
+.sx .sx-path { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.sx .sx-path.pos { stroke: var(--copper); }
+.sx .sx-path.neg { stroke: var(--petrol); }
+.sx .sx-path.zero { stroke: var(--steel); stroke-width: 1.4; }
+.sx .sx-truth { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.sx .sx-name { fill: var(--ink-2); font-size: 12px; }
+.sx .sx-band { fill: color-mix(in srgb, var(--ink) 14%, transparent); }
+.sx .sx-cv { fill: none; stroke: var(--ink); stroke-width: 2; }
+.sx .sx-other { fill: none; stroke: var(--steel); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.sx .sx-note { fill: var(--ink-2); font-size: 11.5px; paint-order: stroke; stroke: var(--plate); stroke-width: 3px; stroke-linejoin: round; }
+.sx .sx-handle { stroke: var(--hl); stroke-width: 3; }
+.sx .sx-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; }
+.sx-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.sx-say { min-height: 6em; }

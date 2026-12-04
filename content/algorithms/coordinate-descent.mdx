@@ -94,6 +94,6 @@ Located in each package's source at the commits this site was built from.
 
 <Section id="validation" n={7}>Validation</Section>
 
-The site's catalog lists pprof_py's penalized models as verified against glmnet. pprof_py's tests compare its provider group-lasso paths with golden paths from R's grplasso, and its penalized Cox model with an R reference. pprof_spark has no penalized models, so there is no parity row.
+pprof_py's tests compare its provider lasso and group-lasso paths with golden paths from grplasso 1.0, from which R pprof's are ported, and its penalized Cox model with glmnet 4.1-8. [The penalized models page](/models/penalized-logistic/#evidence) compares R pprof with pprof_py along six paths: tightened, they agree within $3.8 \times 10^{-10}$ of the largest coefficient. pprof_spark has no penalized models, so there is no parity row.
 
 <Note kind="review">For this page R pprof 2.0.12's linear path was run on simulated data: 40 providers and eight risk factors, three with real effects. Along the default path of 100 penalties, the KKT conditions of equation 4, recomputed from the returned coefficients with the providers profiled out, hold to within $5 \times 10^{-5}$ in the standardized score, and to $4 \times 10^{-11}$ relative to $\lambda$ at $\lambda = 0.43$. The three real risk factors entered first, at the 2nd, 9th and 12th penalties.</Note>

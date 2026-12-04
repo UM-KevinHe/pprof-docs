@@ -1,6 +1,15 @@
 [
   {
     "lang": "r",
+    "symbol": "cv",
+    "title": "cv()",
+    "summary": "Cross-validation of a selection path",
+    "model": "penalized-logistic",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
     "symbol": "fit_cox",
     "title": "fit_cox()",
     "summary": "Cox model with provider strata or a pooled baseline",
@@ -48,6 +57,7 @@
     "symbol": "var_select",
     "title": "var_select()",
     "summary": "Variable selection with unpenalized provider effects",
+    "model": "penalized-logistic",
     "package": "pprof",
     "version": "2.0.12"
   },
@@ -146,7 +156,34 @@
     "symbol": "PenalizedLogistic",
     "title": "PenalizedLogistic",
     "summary": "Elastic-net-penalized logistic regression.",
+    "model": null,
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "ProviderPenalizedCoxPH",
+    "title": "ProviderPenalizedCoxPH",
+    "summary": "Penalized Cox PH with explicit provider effects.",
+    "model": "provider-penalized-cox",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "ProviderPenalizedLogistic",
+    "title": "ProviderPenalizedLogistic",
+    "summary": "Two-layer provider-penalized logistic regression.",
     "model": "penalized-logistic",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "ProviderPenalizedLogisticCV",
+    "title": "ProviderPenalizedLogisticCV",
+    "summary": "Cross-validated two-layer provider-penalized logistic regression.",
+    "model": null,
     "package": "pprof_py",
     "version": "0.7.0"
   },

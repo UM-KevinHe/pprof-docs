@@ -1,0 +1,237 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "ProviderPenalizedCoxPH",
+  "title": "ProviderPenalizedCoxPH",
+  "model": "provider-penalized-cox",
+  "summary": "Penalized Cox PH with explicit provider effects.",
+  "description": [
+    "Minimizes the penalized negative log-partial-likelihood with provider-specific intercepts (\u03b3) treated as unpenalized first-class parameters:",
+    "J(\u03b3, \u03b2) = \u2212c \u00b7 \u2113(\u03b3, \u03b2) + \u03bb \u00b7 penalty(\u03b2)",
+    "The linear predictor for observation j is:",
+    "\u03b7_j = \u03b3_{provider(j)} + X_j @ \u03b2 + offset_j",
+    "The optimization uses a two-layer architecture:",
+    "\u2022 **Outer layer:** update provider effects \u03b3 via one-step Newton (`algorithms/provider_effects.py`), with median-bounding.",
+    "\u2022 **Inner layer:** update covariate coefficients \u03b2 via the penalized proximal-Newton solver from `algorithms/coordinate_descent.py`.",
+    "Both \u03b3 and \u03b2 are warm-started from the previous \u03bb's converged solution."
+  ],
+  "signatures": [
+    "class ProviderPenalizedCoxPH(penalty_type=\"elastic_net\", alpha=None, groups=None, group_multiplier=None, penalty_factor=None, n_lambda=100, lambda_min_ratio=None, lambda_path=None, standardize=True, orthogonalize=True, ties=\"breslow\", fit_intercept=False, provider_bound=10.0, provider_backtrack=False, provider_max_iter=20, provider_tol=1e-06, max_outer_iter=100, outer_tol=1e-07, max_inner_iter=1000, inner_tol=1e-10)",
+    "ProviderPenalizedCoxPH.fit(X, duration=None, event=None, start=None, stop=None, strata=None, offset=None, sample_weight=None, *, provider_id=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "penalty_type",
+          "type": "str",
+          "default": "'elastic_net'",
+          "description": "`'elastic_net'`, `'group_lasso'`, or `'sparse_group_lasso'`."
+        },
+        {
+          "name": "alpha",
+          "type": "float or None",
+          "default": "None",
+          "description": "Mixing parameter.  `'elastic_net'`: 0 = ridge, 1 = lasso (glmnet convention; `None` means 1).  `'group_lasso'`: the pure group lasso; only `None` or 0 is accepted.  `'sparse_group_lasso'`: required; 0 = group lasso, 1 = lasso."
+        },
+        {
+          "name": "groups",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "Group labels per feature (required for group penalties)."
+        },
+        {
+          "name": "group_multiplier",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "Per-group penalty multiplier; `None` = `sqrt(group_size)`."
+        },
+        {
+          "name": "penalty_factor",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "n_lambda",
+          "type": "int",
+          "default": "100",
+          "description": ""
+        },
+        {
+          "name": "lambda_min_ratio",
+          "type": "float or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "lambda_path",
+          "type": "float, sequence, or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "standardize",
+          "type": "bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "orthogonalize",
+          "type": "bool",
+          "default": "True",
+          "description": "Group penalties only.  Orthogonalize each penalized group within itself (on its weighted, centered columns), so the group penalty is the standardized group lasso `GroupLassoCoxPH` and R's `grplasso` fit; `False` fits the plain group lasso on the standardized columns."
+        },
+        {
+          "name": "ties",
+          "type": "str",
+          "default": "'breslow'",
+          "description": ""
+        },
+        {
+          "name": "fit_intercept",
+          "type": "bool",
+          "default": "False",
+          "description": ""
+        },
+        {
+          "name": "provider_bound",
+          "type": "float",
+          "default": "10.0",
+          "description": "Clamp \u03b3 to `median(\u03b3) \u00b1 bound`."
+        },
+        {
+          "name": "provider_backtrack",
+          "type": "bool",
+          "default": "False",
+          "description": "Placeholder for backtracking line search on \u03b3."
+        },
+        {
+          "name": "provider_max_iter",
+          "type": "int",
+          "default": "20",
+          "description": "Maximum two-layer (\u03b3\u2013\u03b2) alternation iterations per \u03bb."
+        },
+        {
+          "name": "provider_tol",
+          "type": "float",
+          "default": "1e-6",
+          "description": "Convergence tolerance on `max|\u0394\u03b3|`."
+        },
+        {
+          "name": "max_outer_iter",
+          "type": "int",
+          "default": "100",
+          "description": "Max proximal-Newton outer iterations for the \u03b2 solver."
+        },
+        {
+          "name": "outer_tol",
+          "type": "float",
+          "default": "1e-7",
+          "description": "Convergence tolerance for the outer \u03b2 solver loop.  Provider models use 1e-7 (looser than the 1e-9 default in non-provider penalized models) because the two-layer \u03b3\u2013\u03b2 alternation provides additional implicit convergence pressure."
+        },
+        {
+          "name": "max_inner_iter",
+          "type": "int",
+          "default": "1000",
+          "description": ""
+        },
+        {
+          "name": "inner_tol",
+          "type": "float",
+          "default": "1e-10",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "DataFrame or ndarray, shape ``(n, p)``",
+          "default": null,
+          "description": "duration, event, start, stop, strata, offset, sample_weight : Standard survival data (see `PenalizedCoxPH`)."
+        },
+        {
+          "name": "provider_id",
+          "type": "array-like, shape ``(n,)``",
+          "default": null,
+          "description": "Provider identifier per observation.  Must have >= 2 distinct values."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "coef_path_",
+      "description": "Covariate coefficients \u03b2 (original units) at each \u03bb."
+    },
+    {
+      "name": "gamma_path_",
+      "description": "Provider effects \u03b3 at each \u03bb."
+    },
+    {
+      "name": "lambda_path_",
+      "description": ""
+    },
+    {
+      "name": "lambda_max_",
+      "description": ""
+    },
+    {
+      "name": "provider_labels_",
+      "description": "Sorted unique provider labels from `fit`."
+    },
+    {
+      "name": "n_providers_",
+      "description": ""
+    },
+    {
+      "name": "n_provider_iter_path_",
+      "description": "Two-layer iterations per \u03bb."
+    },
+    {
+      "name": "provider_converged_path_",
+      "description": "`log_likelihood_path_`, `deviance_ratio_path_`, `n_nonzero_path_` : From `_PenalizedCoxPHBase`."
+    },
+    {
+      "name": "groups_, n_groups_, group_weights_, kkt_violation_path_",
+      "description": ""
+    },
+    {
+      "name": "alpha_",
+      "description": "The mixing parameter used (see `alpha`)."
+    },
+    {
+      "name": "gamma_, coef_, lambda_",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "predict_linear_with_provider",
+      "signature": "predict_linear_with_provider(X, provider_id=None, offset=None, lambda_value=None)",
+      "summary": "Linear predictor including provider effects."
+    },
+    {
+      "name": "predict_provider_effect",
+      "signature": "predict_provider_effect(provider_id=None, lambda_value=None)",
+      "summary": "Estimated provider effect \u03b3_i."
+    },
+    {
+      "name": "summary",
+      "signature": "summary()",
+      "summary": "Per-lambda path summary with provider convergence info."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/survival/provider_coxph.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/survival/provider_coxph.py#L181"
+  }
+}

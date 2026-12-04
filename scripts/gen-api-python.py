@@ -29,7 +29,7 @@ def params(lines):
             name, typ = (bullet.group(1), bullet.group(2)) if bullet else l.split(' : ', 1)
             m = re.search(r',?\s*default\s*[=:]?\s*(.+)$', typ)
             cur = {'name': name.strip(), 'type': (typ[:m.start()] if m else typ).strip().rstrip(','),
-                   'default': m.group(1).strip() if m else None, 'description': ''}
+                   'default': re.sub(r'``(.+?)``', r'\1', m.group(1).strip()) if m else None, 'description': ''}
             res.append(cur)
         elif cur is not None and l.strip():
             cur['description'] += ' ' + l.strip()
@@ -39,8 +39,10 @@ def params(lines):
 
 def paragraphs(lines):
     # a docstring's "- item" lines become paragraphs of their own instead of running together;
-    # "* item" lines, an RST list, become paragraphs marked "• ", which the API page shows as a list
+    # "* item" lines, an RST list, become paragraphs marked "• ", which the API page shows as a list;
+    # RST's "::" before a literal block is shown as ":", or dropped after a space ("text ::"), as RST renders it
     text = re.sub(r'(^|\n)-\s+', '\n\n', '\n'.join(lines))
+    text = re.sub(r'(\S)( ?)::[ \t]*(?=\n|$)', lambda m: m.group(1) + ('' if m.group(2) else ':'), text)
     text = re.sub(r'(^|\n)\*\s+', '\n\n\u2022 ', text)
     return [re.sub(r'\s+', ' ', p).strip() for p in text.split('\n\n') if p.strip()]
 

@@ -1,0 +1,208 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "ProviderPenalizedLogisticCV",
+  "title": "ProviderPenalizedLogisticCV",
+  "model": null,
+  "summary": "Cross-validated two-layer provider-penalized logistic regression.",
+  "description": [
+    "Fits the full regularization path on all data, then selects lambda.min or lambda.1se via k-fold cross-validation on binomial deviance. Folds are assigned at the **provider level** so that all observations from a provider fall into the same fold, preserving the two-layer structure."
+  ],
+  "signatures": [
+    "class ProviderPenalizedLogisticCV(penalty_type=\"elastic_net\", alpha=None, groups=None, group_multiplier=None, provider_bound=10.0, n_lambda=100, lambda_min_ratio=None, lambda_path=None, penalty_factor=None, standardize=True, orthogonalize=True, fit_intercept=True, max_outer_iter=100, outer_tol=1e-07, max_inner_iter=1000, inner_tol=1e-10, provider_max_iter=10, n_folds=10, fold_id=None, se_rule=\"1se\", random_state=None, provider_tol=None)",
+    "ProviderPenalizedLogisticCV.fit(X, y, provider_id=None, sample_weight=None, offset=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "penalty_type",
+          "type": "str",
+          "default": "'elastic_net'",
+          "description": "One of 'elastic_net', 'group_lasso', 'sparse_group_lasso'."
+        },
+        {
+          "name": "alpha",
+          "type": "float or None",
+          "default": "None",
+          "description": "See `ProviderPenalizedLogistic`."
+        },
+        {
+          "name": "groups",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "group_multiplier",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "provider_bound",
+          "type": "float",
+          "default": "10.0",
+          "description": ""
+        },
+        {
+          "name": "n_lambda",
+          "type": "int",
+          "default": "100",
+          "description": ""
+        },
+        {
+          "name": "lambda_min_ratio",
+          "type": "float or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "lambda_path",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "penalty_factor",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "standardize",
+          "type": "bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "orthogonalize",
+          "type": "bool",
+          "default": "True",
+          "description": "Group penalties only; see `ProviderPenalizedLogistic`."
+        },
+        {
+          "name": "fit_intercept",
+          "type": "bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "max_outer_iter",
+          "type": "int",
+          "default": "100",
+          "description": ""
+        },
+        {
+          "name": "outer_tol",
+          "type": "float",
+          "default": "1e-7",
+          "description": "See `ProviderPenalizedLogistic` for rationale."
+        },
+        {
+          "name": "max_inner_iter",
+          "type": "int",
+          "default": "1000",
+          "description": ""
+        },
+        {
+          "name": "inner_tol",
+          "type": "float",
+          "default": "1e-10",
+          "description": ""
+        },
+        {
+          "name": "provider_max_iter",
+          "type": "int",
+          "default": "10",
+          "description": ""
+        },
+        {
+          "name": "n_folds",
+          "type": "int",
+          "default": "10",
+          "description": ""
+        },
+        {
+          "name": "fold_id",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "User-supplied fold assignments (overrides n_folds)."
+        },
+        {
+          "name": "se_rule",
+          "type": "{\"1se\", \"min\"}",
+          "default": "\"1se\"",
+          "description": "If True, select lambda.1se; else lambda.min."
+        },
+        {
+          "name": "random_state",
+          "type": "int or None",
+          "default": "None",
+          "description": "Seed for the fold assignment. With `None` (the default) the folds, and so the selected lambda, change between calls."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "ndarray or DataFrame, shape (n, p)",
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "ndarray, shape (n,)",
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "provider_id",
+          "type": "ndarray, shape (n,)",
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "sample_weight, offset",
+          "type": "ndarray or None",
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "predict_proba",
+      "signature": "predict_proba(X, provider_id=None, lambda_value=None, which=None)",
+      "summary": "Predicted probabilities at the selected lambda."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, provider_id=None, lambda_value=None, which=None, threshold=0.5)",
+      "summary": "Binary predictions at the selected lambda."
+    },
+    {
+      "name": "test",
+      "signature": "test(providers=None, *, lambda_value=None, which=None)",
+      "summary": "Provider-effect tests at the selected lambda (unless `lambda_value` or `which` is given)."
+    },
+    {
+      "name": "predict_provider_effect",
+      "signature": "predict_provider_effect(which=None)",
+      "summary": "Provider effects at the selected lambda."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/logistic/provider_penalized.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/provider_penalized.py#L711"
+  }
+}

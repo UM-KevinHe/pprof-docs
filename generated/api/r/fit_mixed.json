@@ -85,7 +85,7 @@
   },
   "example": {
     "language": "r",
-    "code": "\\donttest{\nd <- sim_kecc(n_providers = 20, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_logistic_re(pd)\nfit\nfit_cre <- fit_logistic_cre(pd, decompose = \"x1\")\n}",
+    "code": "d <- sim_kecc(n_providers = 20, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_logistic_re(pd)\nfit\nfit_cre <- fit_logistic_cre(pd, decompose = \"x1\")",
     "source": "man/fit_mixed.Rd"
   },
   "source": {

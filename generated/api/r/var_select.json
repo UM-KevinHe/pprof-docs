@@ -4,6 +4,7 @@
   "version": "2.0.12",
   "symbol": "var_select",
   "title": "var_select()",
+  "model": "penalized-logistic",
   "summary": "Variable selection with unpenalized provider effects",
   "description": [
     "Lasso and group-lasso paths for the logistic model with fixed provider effects, $\\mathrm{logit}\\, p_{ij} = \\gamma_i + Z_{ij}^\\top\\beta$ (and, by the outcome, the linear, Cox and discrete-time models below), where the provider effects (and any covariate named in `penalize`'s complement) are never penalized. The objective at penalty $\\lambda$ is $$-\\frac{1}{n}\\,\\ell(\\gamma, \\beta) + \\lambda \\sum_j m_j |\\beta_j| \\qquad \\text{or} \\qquad -\\frac{1}{n}\\,\\ell(\\gamma, \\beta) + \\lambda \\sum_g m_g \\|\\beta_g\\|_2,$$ solved by coordinate descent on standardized covariates (each penalized group orthonormalized) with one Newton step on the provider effects per cycle (for the logistic model; the linear model profiles them out in closed form, see Details), warm starts along a decreasing sequence of $\\lambda$, and an active-set strategy.",

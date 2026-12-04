@@ -71,6 +71,18 @@ function paragraphs(t) {                          // a block's text, with a list
   });
   return out;
 }
+// The usage as R prints it: an S3 method's \method{generic}{class}( becomes a comment line and generic(.
+const usage = (t) => (t || '').trim().replace(/\\method\{([^}]+)\}\{([^}]+)\}\(/g, "## S3 method for class '$2'\n$1(");
+function example(t) {                             // the examples, without the \donttest{ } and \dontrun{ } wrappers
+  let s = (t || '').trim();
+  for (let i; (i = s.search(/\\dont(test|run)\{/)) >= 0;) {
+    const open = s.indexOf('{', i);
+    let depth = 0, j = open;
+    for (; j < s.length; j++) { if (s[j] === '{') depth++; else if (s[j] === '}' && --depth === 0) break; }
+    s = s.slice(0, i) + s.slice(open + 1, j).replace(/^\n/, '') + s.slice(j + 1);
+  }
+  return s.trim();
+}
 const desc = read('pprof', 'DESCRIPTION');
 const version = /^Version:\s*(\S+)/m.exec(desc)[1];
 for (const s of symbols.r) {
@@ -83,10 +95,10 @@ for (const s of symbols.r) {
     lang: 'r', package: 'pprof', version, symbol: s.symbol, title: s.title ?? `${s.symbol}()`, model: s.model,
     summary: clean(rawBlock(rd, 'title')),
     description: [...paragraphs(rawBlock(rd, 'description')), ...paragraphs(rawBlock(rd, 'details'))],
-    signatures: [(block(rd, 'usage') || '').trim()],
+    signatures: [usage(block(rd, 'usage'))],
     paramGroups: [{ title: 'Arguments', params: items(rawBlock(rd, 'arguments') || '') }],
     value: { intro: valueIntro, items: items(value) },
-    example: { language: 'r', code: (block(rd, 'examples') || '').trim(), source: s.rd },
+    example: { language: 'r', code: example(block(rd, 'examples')), source: s.rd },
     source: { repo: 'UM-KevinHe/pprof', path: rFile || s.rd, commit: commit('pprof'),
       url: sourceUrl('pprof', rFile || s.rd, rFile ? lineOf(rSrc, s.anchor ?? `${s.symbol} <- function`) : undefined) },
   });

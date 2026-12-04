@@ -4,7 +4,7 @@
   "version": "0.7.0",
   "symbol": "PenalizedLogistic",
   "title": "PenalizedLogistic",
-  "model": "penalized-logistic",
+  "model": null,
   "summary": "Elastic-net-penalized logistic regression.",
   "description": [
     "Fits the regularization path over a grid of lambda values using the proximal-Newton + cyclic coordinate descent algorithm. Matches `glmnet(family=\"binomial\")` in lambda sequence, standardization, and convergence conventions."

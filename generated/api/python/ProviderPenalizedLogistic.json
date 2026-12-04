@@ -1,0 +1,201 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "ProviderPenalizedLogistic",
+  "title": "ProviderPenalizedLogistic",
+  "model": "penalized-logistic",
+  "summary": "Two-layer provider-penalized logistic regression.",
+  "description": [
+    "Unpenalized provider effects gamma_k (bounded by median-clamp) combined with penalized covariate effects beta (elastic net, group lasso, or sparse group lasso).",
+    "Matches R `grplasso` for the binomial family: `pp.lasso` (the lasso, `penalty_type=\"elastic_net\"` with `alpha=1`) and `grp.lasso` with `prov.char` (`penalty_type=\"group_lasso\"`). With a single provider the group path is `GroupLassoLogistic`'s."
+  ],
+  "signatures": [
+    "class ProviderPenalizedLogistic(penalty_type=\"elastic_net\", alpha=None, groups=None, group_multiplier=None, provider_bound=10.0, n_lambda=100, lambda_min_ratio=None, lambda_path=None, penalty_factor=None, standardize=True, orthogonalize=True, fit_intercept=True, max_outer_iter=100, outer_tol=1e-07, max_inner_iter=1000, inner_tol=1e-10, provider_max_iter=10, provider_tol=None)",
+    "ProviderPenalizedLogistic.fit(X, y, provider_id=None, sample_weight=None, offset=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "penalty_type",
+          "type": "str",
+          "default": "'elastic_net'",
+          "description": "One of 'elastic_net', 'group_lasso', 'sparse_group_lasso'."
+        },
+        {
+          "name": "alpha",
+          "type": "float or None",
+          "default": "None",
+          "description": "Mixing parameter.  'elastic_net': 0 = ridge, 1 = lasso (`None` means 1).  'group_lasso': the pure group lasso; only `None` or 0 is accepted.  'sparse_group_lasso': required; 0 = group lasso, 1 = lasso."
+        },
+        {
+          "name": "groups",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "Group labels (required for group_lasso/sparse_group_lasso); 0 marks unpenalized columns, which must be contiguous."
+        },
+        {
+          "name": "group_multiplier",
+          "type": "array-like or None",
+          "default": "None",
+          "description": "One multiplier per penalized group; default sqrt(group size)."
+        },
+        {
+          "name": "provider_bound",
+          "type": "float",
+          "default": "10.0",
+          "description": "Maximum provider-effect deviation from median."
+        },
+        {
+          "name": "n_lambda",
+          "type": "int",
+          "default": "100",
+          "description": ""
+        },
+        {
+          "name": "lambda_min_ratio",
+          "type": "float or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "lambda_path",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "penalty_factor",
+          "type": "array-like or None",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "standardize",
+          "type": "bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "orthogonalize",
+          "type": "bool",
+          "default": "True",
+          "description": "Group penalties only.  Orthogonalize each penalized group within itself, so the group penalty is the standardized group lasso that `GroupLassoLogistic` and R's `grp.lasso` fit; `False` fits the plain group lasso on the standardized columns."
+        },
+        {
+          "name": "fit_intercept",
+          "type": "bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "max_outer_iter",
+          "type": "int",
+          "default": "100",
+          "description": ""
+        },
+        {
+          "name": "outer_tol",
+          "type": "float",
+          "default": "1e-7",
+          "description": "Convergence tolerance for the outer \u03b2 solver loop.  Provider models use 1e-7 (looser than the 1e-9 default in non-provider penalized models) because the two-layer \u03b3\u2013\u03b2 alternation provides additional implicit convergence pressure."
+        },
+        {
+          "name": "max_inner_iter",
+          "type": "int",
+          "default": "1000",
+          "description": ""
+        },
+        {
+          "name": "inner_tol",
+          "type": "float",
+          "default": "1e-10",
+          "description": ""
+        },
+        {
+          "name": "provider_max_iter",
+          "type": "int",
+          "default": "10",
+          "description": "Maximum provider-effect Newton steps per outer iteration."
+        },
+        {
+          "name": "provider_tol",
+          "type": "float or None",
+          "default": "None",
+          "description": "Convergence tolerance for the provider-effect Newton loop. When *None*, falls back to `outer_tol`.  Matches the dedicated `provider_tol` parameter on `ProviderPenalizedCoxPH`."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "X",
+          "type": "ndarray or DataFrame, shape (n, p)",
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "ndarray, shape (n,)",
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "provider_id",
+          "type": "ndarray, shape (n,)",
+          "default": null,
+          "description": "Provider identifiers."
+        },
+        {
+          "name": "sample_weight, offset",
+          "type": "ndarray or None",
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "coef_at",
+      "signature": "coef_at(lambda_value)",
+      "summary": "Covariate coefficients at an arbitrary lambda: linear interpolation in log(lambda) between"
+    },
+    {
+      "name": "intercept_at",
+      "signature": "intercept_at(lambda_value)",
+      "summary": "Intercept at an arbitrary lambda (log-lambda interpolation, as `coef_at`)."
+    },
+    {
+      "name": "predict_provider_effect",
+      "signature": "predict_provider_effect(which=-1)",
+      "summary": "Provider effects at a given lambda index."
+    },
+    {
+      "name": "predict_proba",
+      "signature": "predict_proba(X, provider_id=None, lambda_value=None, which=-1)",
+      "summary": "Predicted probabilities."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, provider_id=None, lambda_value=None, which=-1, threshold=0.5)",
+      "summary": "Binary predictions."
+    },
+    {
+      "name": "test",
+      "signature": "test(providers=None, *, test_method=\"poibin_exact\", reference=\"median\", null_model=None, alternative=\"two_sided\", level=0.95, critical=None, lambda_value=None, which=-1)",
+      "summary": "Provider-effect tests at one point of the path (by default, the last)."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/logistic/provider_penalized.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/logistic/provider_penalized.py#L33"
+  }
+}

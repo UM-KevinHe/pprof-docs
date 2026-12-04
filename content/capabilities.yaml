@@ -46,6 +46,7 @@ models:
     group: continuous
     name: 'Penalized linear: lasso, elastic net, group lasso'
     summary: Selects risk factors; the provider effects stay unpenalized.
+    see: /models/penalized-logistic/#linear
     equation: '\min\ \ell(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: path
     r: { status: available, api: var_select(), ref: r/api/var_select }
@@ -108,19 +109,12 @@ models:
     group: binary
     name: 'Penalized logistic: lasso, elastic net, group lasso'
     summary: Selects risk factors with the provider effects unpenalized.
+    page: true
+    lede: Variable selection for yes-or-no outcomes. A penalty on the risk factors' coefficients sets the weakest to exactly zero, the provider effects carry none, and cross-validation chooses how strong the penalty is, so the fit says which risk factors to keep. Linear and survival outcomes have sections of their own.
     equation: '\min\ {-\ell}(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: path
     r: { status: available, api: var_select(), ref: r/api/var_select }
-    python: { status: verified, api: PenalizedLogistic, reference: glmnet, ref: python/api/PenalizedLogistic }
-    spark: { status: none }
-  - id: provider-penalized-logistic
-    group: binary
-    name: Provider-penalized logistic
-    summary: Shrinks the provider effects themselves, with penalized covariates.
-    equation: '\min\ {-\ell} + \lambda_1 \textstyle\sum_i \gamma_i^2 + \lambda_2 \sum_k |\beta_k|'
-    glyph: pathdots
-    r: { status: none }
-    python: { status: available, api: ProviderPenalizedLogistic }
+    python: { status: verified, api: ProviderPenalizedLogistic, reference: grplasso, ref: python/api/ProviderPenalizedLogistic }
     spark: { status: none }
   - id: cox
     group: survival
@@ -159,6 +153,7 @@ models:
     group: survival
     name: 'Penalized Cox: lasso, elastic net, group lasso'
     summary: Risk-factor selection for time to event, with cross-validation.
+    see: /models/penalized-logistic/#survival
     equation: '\min\ {-\log L}(\beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: path
     r: { status: available, api: var_select(), ref: r/api/var_select }
@@ -166,12 +161,13 @@ models:
     spark: { status: planned }
   - id: provider-penalized-cox
     group: survival
-    name: Provider-penalized Cox
-    summary: Penalized provider effects alongside penalized covariates.
-    equation: '\min\ {-\log L} + \lambda_1 \textstyle\sum_i \gamma_i^2 + \cdots'
+    name: Penalized Cox with provider effects
+    summary: Unpenalized provider effects against one baseline hazard, with penalized risk factors.
+    see: /models/penalized-logistic/#survival
+    equation: '\min\ {-\log L}(\gamma, \beta) + \lambda \textstyle\sum_k |\beta_k|'
     glyph: pathdots
     r: { status: none }
-    python: { status: available, api: ProviderPenalizedCoxPH }
+    python: { status: available, api: ProviderPenalizedCoxPH, ref: python/api/ProviderPenalizedCoxPH }
     spark: { status: none }
   - id: discrete-survival
     group: survival
