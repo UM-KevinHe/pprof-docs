@@ -1,0 +1,58 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "calibrate",
+  "title": "calibrate()",
+  "model": "reference-distributions",
+  "summary": "Calibrate a test result with a null model",
+  "description": [
+    "Refers the statistics of a `test()` or `test_measure()` result to a null model: the adjusted statistic $(z - \\mathrm{null\\_mean}) / \\mathrm{null\\_sd}$ replaces the standard normal in the p-values and flags, and the confidence limits are those of the inverted calibrated test, $\\hat\\theta - (\\mathrm{null\\_mean} \\pm c\\, \\mathrm{null\\_sd})\\, se$, so that a limit excludes the null value exactly when the provider is flagged.",
+    "For a Wald-type test the limits are $\\hat\\theta - (\\mathrm{null\\_mean} \\pm c\\, \\mathrm{null\\_sd})\\, se$; for a modified score test of `test.logistic_fe()` they invert the calibrated statistic (the set of null values at which the adjusted statistic lies within $\\pm c$), for a mid-p test the calibrated mid-p rule; the exact Poisson test cannot be calibrated."
+  ],
+  "signatures": [
+    "calibrate(\n  x,\n  null_model,\n  level = NULL,\n  alternative = NULL,\n  critical = NULL,\n  ci_location = NULL\n)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "x",
+          "description": "a test result."
+        },
+        {
+          "name": "null_model",
+          "description": "a `pp_null` object, or a function of `x` returning one (for instance `function(t) null_model(\"empirical\", t, n_groups = 4)`)."
+        },
+        {
+          "name": "level, alternative",
+          "description": "default to the settings of `x`."
+        },
+        {
+          "name": "critical",
+          "description": "optional critical value for the flags and limits instead of the normal quantile for `level`."
+        },
+        {
+          "name": "ci_location",
+          "description": "location at which the confidence limits are centred: `NULL` (default) uses the null mean, so that a limit excludes the null value exactly when the provider is flagged; a number or one value per provider centres the limits elsewhere, for instance `0` for limits of the form $\\hat\\theta \\pm c\\, \\mathrm{null\\_sd}\\, se$ that ignore the null location."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "`x` with the columns `z_adjusted`, `null_mean`, `null_sd` and `null_group` added, `p` and `flag` recomputed from the adjusted statistic, and `lower`/`upper` recomputed where a standard error is available (for `test_measure()` results on the transformed scale, mapped back; for the log-ratio Wald and mid-p tests of `test.cox()` on the ratio scale, the mid-p limits by root finding); the settings are recorded in the `test` attribute. The exact Poisson test cannot be calibrated.",
+    "items": []
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 40, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\ntst <- test(fit_logistic_fe(pd), statistic = \"wald\", variance = \"robust\")\ncalibrate(tst, null_model(\"fixed\", sd = 1.5))",
+    "source": "man/calibrate.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/null_models.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L405"
+  }
+}

@@ -1,0 +1,214 @@
+<Depth id="idea" n={1}>What not different looks like</Depth>
+
+A provider test turns each provider's difference from the reference provider into a statistic $z$, and flags the provider when $z$ lies far out in a reference distribution. The usual reference is N(0, 1): the distribution $z$ would have if the model had captured every difference between providers but the provider's own. When it has not, ordinary providers spread wider than N(0, 1), and too many are flagged. pprof offers three references: N(0, 1), a normal null fixed in advance, and an empirical null fitted to the providers' own statistics, separately for providers of similar size.
+
+<Figure n={1} caption="R pprof's simulated example of 200 providers (seed 1): each square is a provider's score statistic against the median provider's effect, with the patient-clustered variance, in four groups of 50 by number of patients. The shaded span is where the chosen reference does not flag, and the curve is that reference, drawn to the scale of the group's 50 squares. Choose the reference; the slider sets the fixed null's standard deviation.">
+  <NullsBySize />
+</Figure>
+
+In R pprof's `sim_kecc()`, every provider's effect is drawn from a normal distribution with a standard deviation of 0.5 on the log-odds scale, so the providers really do differ. Against N(0, 1), 72 of the 200 are flagged: 35 above the median provider and 37 below. Within each group, the statistics spread 1.72 to 2.25 times as wide as N(0, 1). The empirical null takes that spread as what not different looks like: fitted within each group, it flags 8, 5 above and 3 below, the providers that stand out from others of their size. A fixed N(0, 2²) flags 11.
+
+The two references answer different questions. N(0, 1) asks whether a provider differs from the median provider; the empirical null asks whether it differs more than providers of its size usually do. Which is right depends on what the extra spread is: case mix and coding that the model should have removed, or differences in care, which the flags are for. The data cannot tell them apart, and [the lesson](/learn/funnel-too-narrow/) shows both cases.
+
+<Depth id="model" n={2}>The model</Depth>
+
+A provider test gives each provider $i$ a statistic $z_i$: the score, Wald, likelihood-ratio or mid-p statistic of [the provider tests](/models/provider-tests/). A reference distribution gives each group $g$ of providers a normal distribution $N(\mu_g, \sigma_g^2)$, and the test refers each provider to its own group's:
+
+<Equation n={1}>
+
+$$
+z^{*}_i = \frac{z_i - \mu_{g(i)}}{\sigma_{g(i)}}, \qquad p_i = 2\,\bar\Phi\big(\lvert z^{*}_i\rvert\big),
+$$
+
+</Equation>
+
+where $\bar\Phi$ is the normal upper tail; the provider is flagged above or below when $\lvert z^{*}_i\rvert$ exceeds $c$, 1.96 at the 95% level, and a one-sided test uses one tail. The three references differ only in where $\mu_g$ and $\sigma_g$ come from:
+
+- **theoretical:** $\mu = 0$ and $\sigma = 1$ for every provider, the default;
+- **fixed:** a $\mu$ and a $\sigma$ given in advance, the same for every provider;
+- **empirical:** $\hat\mu_g$ and $\hat\sigma_g$ estimated from the statistics of the providers in group $g$, by a robust fit that lets the bulk of the group set them and caps the pull of providers far from it, as [the empirical null](/algorithms/empirical-null/) derives.
+
+The groups are formed by size, because what a model misses grows with it: a provider's statistic divides its difference by a standard error that shrinks as the provider grows, while the part of the difference the model does not explain stays. Both packages make four groups by default. R pprof sorts the providers by size and deals them into consecutive blocks of $\lceil m/4 \rceil$; pprof_py cuts at the quartiles of size. A single group gives one empirical null for all.
+
+Limits follow by inverting the calibrated test, so that a limit excludes the reference value exactly when the provider is flagged. For a Wald statistic $z_i = (\hat\theta_i - \theta_0)/\mathrm{se}_i$, with $\hat\theta_i$ the provider's estimate and $\mathrm{se}_i$ its standard error, they are
+
+<Equation n={2}>
+
+$$
+\hat\theta_i - \big(\mu_{g(i)} \pm c\,\sigma_{g(i)}\big)\,\mathrm{se}_i ,
+$$
+
+</Equation>
+
+which are not centred at the estimate unless $\mu_{g(i)} = 0$. Score and mid-p limits come from the same inversion, by root finding.
+
+So the calibration gives:
+
+- for every provider, the calibrated statistic $z^{*}_i$, its p-value and flag, the null's $\mu$, $\sigma$ and group, and limits where the test has them;
+- for an empirical null, a table of its groups: their sizes, $\hat\mu_g$ and $\hat\sigma_g$, and whether each fit converged.
+
+### When to use it
+
+- **N(0, 1)** when the model accounts for everything that should not count against a provider, so that a flag means a difference from the reference provider. It is the default in all three packages, and the only reference of pprof_spark's provider tests.
+- **A fixed null** when the reference must not move with the providers being judged: a spread estimated in an earlier period or on a larger population, so that this year's flags mean what last year's did.
+- **An empirical null** when the statistics spread wider than N(0, 1) for reasons the model cannot remove, so that N(0, 1) flags many ordinary providers, most of them large. It needs enough providers in each group: with 50, its standard deviation is uncertain by about 16%.
+- **Not an empirical null** when many providers really differ in the way the flags are meant to find: it takes their spread as ordinary, and flags only the extremes.
+- **For limits, a calibrated Wald test.** Its limits are equation 2 under any null, where an inverted score test may have none on one side, as the differences below explain.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+A reference distribution costs little beside the tests. The empirical null sorts the providers by size and, in each group, fits a location and a scale to the group's statistics by iteratively reweighted least squares: R pprof calls `MASS::rlm` with an intercept alone, and pprof_py reimplements that fit, down to its iteration counts. Their defaults differ: Huber's estimate, 20 iterations to $10^{-4}$, in R pprof; Tukey's bisquare, up to 1,000 iterations to $10^{-8}$, in pprof_py, which are EmpiNull's settings. [The empirical null](/algorithms/empirical-null/) derives both estimators and shows how they fail.
+
+The calibration needs every provider's statistic before any provider can be judged, a step over all the providers between the tests and the flags. Wald limits are equation 2; R pprof's score limits and both packages' mid-p limits are found by root finding on the calibrated test. pprof_spark has the theoretical and the fixed null, on its tests of standardized measures, where it applies them to the statistics in the same pass.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The logistic fixed-effects fit, its score tests with the patient-clustered variance, and the empirical null, in each package; then the Wald tests calibrated the same way, and a fixed null. Switch the language here or at the top of the page. Full references: R's [`null_model()`](/packages/r/api/null_model/) and [`calibrate()`](/packages/r/api/calibrate/), Python's [`EmpiricalNull`](/packages/python/api/EmpiricalNull/) and [`FixedNull`](/packages/python/api/FixedNull/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+
+d   <- sim_kecc(n_providers = 200, seed = 1)
+pd  <- pp_data(d, y = "y", x = c("x1", "x2", "x3"), provider = "provider",
+               patient = "patient")
+fit <- fit_logistic_fe(pd)
+tst <- test(fit, statistic = "score", variance = "robust")   # z against N(0, 1)
+nul <- null_model("empirical", tst)          # four groups by patients, Huber's fit
+nul                                          # each group's centre and spread
+cal <- calibrate(tst, nul)                   # z_adjusted, p-values and flags
+table(cal$flag)                              # 3 below, 192 not different, 5 above
+wld <- test(fit, statistic = "wald", variance = "robust",
+            null_model = "empirical")        # limits that match the flags
+calibrate(tst, null_model("fixed", sd = 2))  # a null fixed in advance
+```
+
+```python
+from pprof_py import LogisticFixedEffectModel
+from pprof_py.inference import EmpiricalNull, FixedNull, HUBER_RLM
+
+model = LogisticFixedEffectModel()
+model.fit(df, y_var="y", x_vars=["x1", "x2", "x3"], provider_var="provider",
+          obs_id_var="patient")                  # patients, for the clustered tests
+patients = df.groupby("provider")["patient"].nunique()[model.provider_ids_].to_numpy()
+tst  = model.test(test_method="robust_score")    # z against N(0, 1)
+null = EmpiricalNull.fit(tst["z_raw"], size=patients, grouping="rank",
+                         estimator=HUBER_RLM)    # R's four groups and Huber's fit
+null.diagnostics                                 # each group's centre and spread
+cal  = model.test(test_method="robust_score", null_model=null)   # z_adjusted, p-values, flags
+cal["flag"].value_counts()                       # 3 below, 192 not different, 5 above
+wld  = model.test(test_method="robust_wald", null_model=EmpiricalNull.fitter(
+           size=patients, grouping="rank", estimator=HUBER_RLM))   # limits that match the flags
+model.test(test_method="robust_score", null_model=FixedNull(sd=2))  # a null fixed in advance
+```
+
+```scala
+// pprof_spark has no empirical null yet, and its provider tests refer z to N(0, 1) only.
+// Its tests of a standardized measure, the provider effect among them, take a fixed null:
+import pprof.spark.engine.logistic.{LogisticFE, LogisticOptions, LogisticSpec}
+import pprof.spark.engine.logistic.{LogisticStandardization, NullModel}
+
+val spec = LogisticSpec(outcome = "y", features = Seq("x1", "x2", "x3"),
+                        provider = "provider", cluster = Some("patient"))
+val fit  = LogisticFE.fit(df, spec, LogisticOptions())
+val tst  = LogisticStandardization.test(df, fit, name = "gamma",   // Wald tests of the effects
+                                        nullModel = NullModel.Fixed(mean = 0.0, sd = 2.0))
+```
+
+</CodeTabs>
+
+On 200 providers simulated by `sim_kecc()` with seed 1, 28,173 records of 8,003 patients, both packages put 50 providers in each group, fit the same nulls, from $N(0.10, 1.72^2)$ for the 15 to 29 patients of the smallest providers to $N({-0.54}, 2.17^2)$ for the 52 to 60 of the largest, and flag the same 8 providers. The calibrated Wald tests flag 3 below and 14 above, with limits that exclude the median provider's effect for exactly those 17; the fixed N(0, 2²) flags 5 below and 6 above.
+
+<h3 id="survival">Survival measures</h3>
+
+The tests of a Cox fit's standardized ratios take a null the same way, and both packages document an empirical null grouped by quartiles of person-time for them:
+
+<CodeTabs>
+
+```r
+sv  <- sim_kecc(n_providers = 200, type = "survival", seed = 1)
+ps  <- pp_data(sv, x = c("x1", "x2", "x3"), provider = "provider",
+               patient = "patient", time = "stop", start = "start", event = "event")
+cox <- fit_cox(ps, strata = "provider", ties = "breslow")
+by_time <- function(t) null_model("empirical", t, size = t$person_time,
+                                  grouping = "quantile")    # quartiles of person-time
+mid <- test(cox, statistic = "midp", null_model = by_time)   # mid-p tests of O / E
+table(mid$flag)                                            # 6 below, 186 not different, 8 above
+```
+
+```python
+from pprof_py import CoxPH
+
+cols = ["x1", "x2", "x3"]
+cox  = CoxPH(ties="breslow")
+cox.fit(sv[cols], start=sv["start"], stop=sv["stop"], event=sv["event"], strata=sv["provider"])
+rows = dict(start=sv["start"], stop=sv["stop"], event=sv["event"], provider_id=sv["provider"])
+time = cox.calculate_standardized_measures(sv[cols], **rows)["indirect"]["person_time"]
+mid  = cox.test(sv[cols], **rows, null_model=EmpiricalNull.fitter(
+           size=time.to_numpy(), estimator=HUBER_RLM))   # quartiles of person-time
+mid["flag"].value_counts()                               # 6 below, 186 not different, 8 above
+```
+
+```scala
+// pprof_spark's Cox tests refer z to N(0, 1) only
+import pprof.spark.engine.cox.{CoxPH, CoxProviderTests, CoxSpec}
+
+val cox = CoxPH.fit(sv, CoxSpec(time = "stop", event = "event", features = Seq("x1", "x2", "x3"),
+                                strata = Some("provider"), entry = Some("start")))
+CoxProviderTests.test(sv, cox, "provider")      // mid-p tests of O / E against 1
+```
+
+</CodeTabs>
+
+Against N(0, 1), the mid-p tests flag 29 of the 200 providers above and 35 below; the empirical null by person-time flags 8 above and 6 below, in both packages. Person-time, though, is cut short by the events the tests count: a provider whose patients die sooner accumulates less of it. Here the groups' centres run from 1.10 for the providers with the least person-time to −1.41 for those with the most, so the null takes in part of the differences the tests look for. Grouped by patients instead, as R pprof does when the test result is all it is given (`null_model = "empirical"`), the centres stay between −0.23 and 0.19, and the null flags 14 above and 6 below.
+
+<h3 id="differ">Where the packages differ</h3>
+
+| | R pprof | pprof_py | pprof_spark |
+| --- | --- | --- | --- |
+| Nulls | theoretical, fixed, empirical | the same | theoretical, fixed |
+| Tests that take one | every model's `test()` but the exact Cox test, `test_measure()`, and `calibrate()` after any | every model's `test()` but the exact Cox test, and `test_standardized()` | tests of standardized measures only |
+| Size for the groups | patients, or records, from the test result | given as `size` | |
+| Groups | four, consecutive blocks by rank | four, cut at the quartiles of size | |
+| Robust fit | Huber's, 20 iterations to $10^{-4}$ | the bisquare, up to 1,000 iterations to $10^{-8}$ | |
+| Wald limits | equation 2 | equation 2 (`interval="inversion"`) | equation 2, for measures |
+| Limits centred on the estimate | `ci_location = 0` | `interval="scale_only"` | `interval = "scale_only"` |
+| Score limits | the calibrated test inverted | none | |
+| A group too small to fit | an error, or N(0, 1) with a warning | the same | |
+
+The defaults differ in both the groups and the fit. On the code section's data, pprof_py's quartiles put 51, 49, 52 and 48 providers in the groups where R's blocks put 50 in each, which moves 3 providers, and its bisquare spreads differ from R's Huber ones by up to 3.6%; here the flags still agree. Set the grouping and the estimator when results must match, as the Python tab does.
+
+R pprof inverts every calibrated test, so its limits always agree with its flags; but the patient-clustered score statistic cannot rise above $O_i / \sqrt{\textstyle\sum_k O_{ik}^2}$, the provider's events over the root of the sum of its patients' squared event counts, however low the reference effect is set. Where that ceiling lies below the calibrated critical value $\mu_{g(i)} + c\,\sigma_{g(i)}$, no reference effect below the estimate is rejected, and the lower limit is $-\infty$: under the empirical null, for 105 of the 200 providers, and the upper limit for 2 more by the same argument. pprof_py gives score tests no limits. For limits, calibrate a Wald test, as both tabs do.
+
+pprof_spark's provider tests have no reference but N(0, 1). Its tests of standardized measures, the provider effect among them (`name = "gamma"`), take the theoretical null or a fixed one, with pprof_py's two forms of limits and its bounds.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+pprof_py's own tests compare its null models with EmpiNull 1.2.0's `fit_pci`, the reference implementation of empirical-null calibration, on eight configurations: groups by quartile and by rank, sizes with ties, Huber's estimate and the bisquare, a common mean, providers left out of the fit, a one-sided test and a fixed null. The nulls, calibrated statistics, p-values, flags and limits agree within $10^{-12}$. Its robust estimator is compared with `MASS::rlm` on seven samples, for the Huber, bisquare and MM presets, down to the iteration counts. pprof_spark's fixed null, its two forms of limits and its bounds are checked against pprof_py's outputs on two of its fixtures; it has no empirical null to check. For this page, `scripts/data/reference-parity.py` compared R pprof 2.0.12's null models with pprof_py 0.7.0's on the code section's data and its survival version.
+
+<Figure n={2} caption="Relative difference between R pprof 2.0.12 and pprof_py 0.7.0, both with R's settings unless the row says otherwise: for the nulls, the largest difference in a group's centre or spread, relative to its spread; the calibrated statistics relative to the largest; p-values element by element; limits relative to the largest finite limit. The Cox rows use the survival data, grouped by quartiles of person-time. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <ReferenceParity />
+</Figure>
+
+With the same settings, the two packages' nulls, calibrated statistics and p-values agree within $10^{-12}$; every provider lands in the same group, and every case flags the same providers. The Wald limits differ by about $2 \times 10^{-10}$, the distance between the two packages' fits of the provider effects at R pprof's default tolerance, and the Cox mid-p limits, found by root finding in both, within $10^{-11}$.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Theoretical null | the default | the default | the default |
+| Fixed null | `null_model("fixed")` | `FixedNull`; verified against EmpiNull | on tests of measures; verified against pprof_py |
+| Empirical null by size group | `null_model("empirical")` | `EmpiricalNull`; verified against EmpiNull | Planned |
+| Calibrated provider tests | `null_model` in `test()`, or `calibrate()` | `null_model` in `test()` | None |
+| Calibrated tests of measures | `test_measure()` | `test_standardized()` | `LogisticStandardization.test` |
+| Limits from the calibrated test | Wald, score, mid-p | Wald, mid-p | Wald, for measures |
+
+### Known limitations
+
+- pprof_spark has no empirical null, and its provider tests take no null at all; only its tests of standardized measures take a fixed one.
+- The two packages' defaults differ in both the groups and the robust fit.
+- R pprof's calibrated score limits are infinite where the patient-clustered statistic cannot reach the critical value, and pprof_py's score tests have no limits.
+- The exact Cox test cannot be calibrated, in either package.
+- Grouping the survival tests by person-time, as both packages document, groups providers partly by their outcome.
+- R pprof's documentation says pprof_py groups by rank; `EmpiricalNull.fit` groups by quartile unless told otherwise.
+
+<Note kind="review">For this page, both packages' defaults were also run on the code section's statistics: the groups differ by 3 providers and the spreads by up to 3.6%, and the flags agree. On the survival example, the empirical null by quartiles of person-time and by blocks of patients were both fitted in R pprof 2.0.12; pprof_py 0.7.0 reproduced the first, the one its documentation gives.</Note>

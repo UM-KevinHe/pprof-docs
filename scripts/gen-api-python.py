@@ -81,11 +81,16 @@ def show(node):
 
 def signature(fn):
     a = fn.args
-    pos = a.args[1:] if a.args and a.args[0].arg == 'self' else a.args
+    pos = a.args[1:] if a.args and a.args[0].arg in ('self', 'cls') else a.args   # a method's own first argument
     defaults = [None] * (len(pos) - len(a.defaults)) + list(a.defaults)
     parts = [x.arg + ('=' + show(d) if d is not None else '') for x, d in zip(pos, defaults)]
+    if a.vararg:
+        parts.append('*' + a.vararg.arg)
     if a.kwonlyargs:
-        parts += ['*'] + [x.arg + ('=' + show(d) if d is not None else '') for x, d in zip(a.kwonlyargs, a.kw_defaults)]
+        parts += ([] if a.vararg else ['*']) + [x.arg + ('=' + show(d) if d is not None else '')
+                                               for x, d in zip(a.kwonlyargs, a.kw_defaults)]
+    if a.kwarg:
+        parts.append('**' + a.kwarg.arg)
     return parts
 
 def example(cfg):

@@ -232,12 +232,15 @@ models:
   - id: reference-distributions
     group: shared
     name: Reference distributions
-    summary: Theoretical and size-stratified empirical nulls for the statistics.
+    summary: Theoretical, fixed and size-grouped empirical nulls for the providers' statistics.
+    page: true
+    lede: "What a provider's statistic is referred to before it is flagged: N(0, 1), a normal null fixed in advance, or an empirical null fitted to the providers' own statistics within groups of similar size. The choice decides which providers are flagged as much as the statistics do."
+    lesson: funnel-too-narrow
     equation: 'Z \sim N(\hat\mu, \hat\sigma^2)'
     glyph: bell
-    r: { status: available, api: null_model() }
-    python: { status: available, api: empirical_null }
-    spark: { status: in-progress, api: null models }
+    r: { status: available, api: null_model(), ref: r/api/null_model }
+    python: { status: verified, api: EmpiricalNull, reference: EmpiNull, ref: python/api/EmpiricalNull }
+    spark: { status: in-progress, api: NullModel }
   - id: reliability
     group: shared
     name: Inter-unit reliability

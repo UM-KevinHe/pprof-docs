@@ -1,0 +1,37 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "FixedNull",
+  "title": "FixedNull",
+  "model": "reference-distributions",
+  "summary": "A normal null with caller-supplied mean and SD (for example `sd=1.81`).",
+  "description": [],
+  "signatures": [],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": []
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "parameters",
+      "signature": "parameters(z)",
+      "summary": ""
+    },
+    {
+      "name": "describe",
+      "signature": "describe()",
+      "summary": ""
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/inference/empirical_null/models.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/empirical_null/models.py#L69"
+  }
+}

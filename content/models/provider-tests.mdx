@@ -88,7 +88,7 @@ with $M_0$ the measure at the reference effect, so that the test asks the same q
 - **The score test** costs one pass over a provider's records. From about 30 expected events it nearly agrees with the exact test; the [lesson](/learn/exact-tests-poisson-binomial/) shows where it does not.
 - **The Wald test** needs a finite estimate. For the two providers above, held at the bound with standard errors near 34, it gives $z = {-0.29}$ and $0.29$ and flags neither. It is the test of the linear and random-effects models, whose estimates always exist.
 - **Several records per patient** call for the clustered variance, in R pprof or pprof_py. On the 200 simulated providers, with one to six records per patient, the clustered score test changes 13 of the score test's flags.
-- **When providers differ more than the model allows,** every test flags too many, most of all among large providers; a null model fitted to the providers' own statistics recalibrates them (`null_model`): [the empirical null](/algorithms/empirical-null/) and [the lesson](/learn/funnel-too-narrow/).
+- **When providers differ more than the model allows,** every test flags too many, most of all among large providers; a null model fitted to the providers' own statistics recalibrates them (`null_model`): [reference distributions](/models/reference-distributions/), [the empirical null](/algorithms/empirical-null/) and [the lesson](/learn/funnel-too-narrow/).
 - **One direction only,** such as more readmissions than expected, calls for a one-sided test (`alternative = "greater"`), which flags providers above the reference at a lower bar and never flags any below it.
 
 <Depth id="computation" n={3}>How it is computed</Depth>

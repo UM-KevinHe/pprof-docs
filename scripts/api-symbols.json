@@ -32,6 +32,16 @@
       "model": "penalized-logistic"
     },
     {
+      "symbol": "null_model",
+      "rd": "man/null_models.Rd",
+      "model": "reference-distributions"
+    },
+    {
+      "symbol": "calibrate",
+      "rd": "man/calibrate.Rd",
+      "model": "reference-distributions"
+    },
+    {
       "symbol": "iur",
       "rd": "man/iur.Rd",
       "model": "reliability"
@@ -115,6 +125,16 @@
       "symbol": "ProviderPenalizedCoxPH",
       "file": "pprof_py/models/survival/provider_coxph.py",
       "model": "provider-penalized-cox"
+    },
+    {
+      "symbol": "EmpiricalNull",
+      "file": "pprof_py/inference/empirical_null/models.py",
+      "model": "reference-distributions"
+    },
+    {
+      "symbol": "FixedNull",
+      "file": "pprof_py/inference/empirical_null/models.py",
+      "model": "reference-distributions"
     },
     {
       "symbol": "BootstrapIUR",

@@ -1,6 +1,15 @@
 [
   {
     "lang": "r",
+    "symbol": "calibrate",
+    "title": "calibrate()",
+    "summary": "Calibrate a test result with a null model",
+    "model": "reference-distributions",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
     "symbol": "cv",
     "title": "cv()",
     "summary": "Cross-validation of a selection path",
@@ -54,6 +63,15 @@
   },
   {
     "lang": "r",
+    "symbol": "null_model",
+    "title": "null_model()",
+    "summary": "Null distributions for provider statistics",
+    "model": "reference-distributions",
+    "package": "pprof",
+    "version": "2.0.12"
+  },
+  {
+    "lang": "r",
     "symbol": "var_select",
     "title": "var_select()",
     "summary": "Variable selection with unpenalized provider effects",
@@ -85,6 +103,24 @@
     "title": "DirectIUR",
     "summary": "Direct IUR from pre-computed group-level estimates and SEs.",
     "model": "reliability",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "EmpiricalNull",
+    "title": "EmpiricalNull",
+    "summary": "A null estimated from the z-statistics, overall or per group.",
+    "model": "reference-distributions",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
+    "symbol": "FixedNull",
+    "title": "FixedNull",
+    "summary": "A normal null with caller-supplied mean and SD (for example `sd=1.81`).",
+    "model": "reference-distributions",
     "package": "pprof_py",
     "version": "0.7.0"
   },

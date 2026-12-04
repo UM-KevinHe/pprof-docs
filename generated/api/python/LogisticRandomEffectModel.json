@@ -16,7 +16,7 @@
   ],
   "signatures": [
     "class LogisticRandomEffectModel(max_iter_pirls=100, tol_pirls=1e-08, max_iter_outer=200, tol_outer=1e-07, sigma_upper=np.inf, stage2=True, verbose=True, optimizer_stage1=\"bobyqa\", optimizer_stage2=\"nelder-mead\")",
-    "LogisticRandomEffectModel.fit(X, y_var, x_vars=None, provider_var=None, cluster_vars=None, offset_var=None, include_intercept=True, verbose=None)"
+    "LogisticRandomEffectModel.fit(X, y_var, x_vars=None, provider_var=None, cluster_vars=None, offset_var=None, include_intercept=True, verbose=None, **kwargs)"
   ],
   "paramGroups": [
     {

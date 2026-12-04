@@ -1,0 +1,121 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "EmpiricalNull",
+  "title": "EmpiricalNull",
+  "model": "reference-distributions",
+  "summary": "A null estimated from the z-statistics, overall or per group.",
+  "description": [
+    "Build with `fit()`, or with `from_parameters()` when the mean and SD were estimated elsewhere."
+  ],
+  "signatures": [
+    "EmpiricalNull.fit(z, *, groups=None, size=None, n_groups=4, grouping=\"quantile\", order=None, fit_mask=None, common_mean=None, estimator=DEFAULT_ESTIMATOR, min_group_size=3, small_group=\"error\")"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": []
+    },
+    {
+      "title": "fit()",
+      "params": [
+        {
+          "name": "z",
+          "type": "ZFrame, pandas.Series, or array-like",
+          "default": null,
+          "description": "Per-provider z-statistics. Missing values are not used in the fit."
+        },
+        {
+          "name": "groups",
+          "type": "array-like, optional",
+          "default": null,
+          "description": "Explicit group label per provider. Every provider receives its group's parameters, including providers with missing z or left out of the fit. Providers with a missing label get no parameters."
+        },
+        {
+          "name": "size, n_groups, grouping, order",
+          "type": "optional",
+          "default": null,
+          "description": "Build groups from a size variable instead (see `assign_groups()`); `order` breaks ties in size for `grouping=\"rank\"` (for example provider IDs). With neither `groups` nor `size` (or `n_groups=1`) the null is overall."
+        },
+        {
+          "name": "fit_mask",
+          "type": "array-like of bool, optional",
+          "default": null,
+          "description": "Providers eligible for the fit (`True`); the others are still calibrated with their group's parameters."
+        },
+        {
+          "name": "common_mean",
+          "type": "None, bool, or float",
+          "default": null,
+          "description": "`None`/`False`: each group's own fitted mean. `True`: the mean of all eligible finite z-values. A number: that value. Group SDs are kept as fitted either way."
+        },
+        {
+          "name": "estimator",
+          "type": "callable",
+          "default": null,
+          "description": "Called on each group's eligible z-values; returns a `LocationScale` or a `(mean, sd)` tuple. The default is bisquare M-estimation to tight convergence (EmpiNull's default); `HUBER_RLM`, `BISQUARE_RLM`, and `MM_RLM` reproduce `MASS::rlm` with MASS defaults."
+        },
+        {
+          "name": "min_group_size",
+          "type": "int",
+          "default": null,
+          "description": "Minimum number of eligible values needed to fit a group (at least 2)."
+        },
+        {
+          "name": "small_group",
+          "type": "{\"error\", \"theoretical\"}",
+          "default": null,
+          "description": "Raise for a group below `min_group_size`, or use N(0, 1) for it (with an `EmpiricalNullWarning`)."
+        }
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "name": "mean, sd",
+      "description": "Per-provider null parameters (each provider carries its group's values)."
+    },
+    {
+      "name": "group",
+      "description": "Group label per provider (all 1 for an overall null)."
+    },
+    {
+      "name": "diagnostics",
+      "description": "One row per group: `group, n_providers, n_fitted, fitted_mean, null_mean, null_sd, converged, n_iter, fallback, note`."
+    },
+    {
+      "name": "index",
+      "description": "Providers the null was fitted on, when known; used to check alignment."
+    }
+  ],
+  "methods": [
+    {
+      "name": "fitter",
+      "signature": "fitter(**options)",
+      "summary": "A callable that fits this null to z-statistics with the given `fit()` options."
+    },
+    {
+      "name": "from_parameters",
+      "signature": "from_parameters(mean, sd, *, group=None, index=None)",
+      "summary": "Wrap per-provider null means and SDs estimated elsewhere."
+    },
+    {
+      "name": "parameters",
+      "signature": "parameters(z)",
+      "summary": ""
+    },
+    {
+      "name": "describe",
+      "signature": "describe()",
+      "summary": ""
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/inference/empirical_null/models.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/inference/empirical_null/models.py#L88"
+  }
+}

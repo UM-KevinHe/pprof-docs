@@ -189,7 +189,7 @@
     },
     {
       "name": "test",
-      "signature": "test(providers=None, *, lambda_value=None, which=None)",
+      "signature": "test(providers=None, *, lambda_value=None, which=None, **kwargs)",
       "summary": "Provider-effect tests at the selected lambda (unless `lambda_value` or `which` is given)."
     },
     {

@@ -13,7 +13,7 @@
   ],
   "signatures": [
     "class LinearRandomEffectModel(max_iter_inner=100, max_iter_outer=200, tol_outer=1e-08, theta_upper=np.inf, reml=True, verbose=True, optimizer=\"powell\")",
-    "LinearRandomEffectModel.fit(X, y_var, x_vars=None, provider_var=None, cluster_vars=None, offset_var=None, weights_var=None, include_intercept=True, reml=None, verbose=None)"
+    "LinearRandomEffectModel.fit(X, y_var, x_vars=None, provider_var=None, cluster_vars=None, offset_var=None, weights_var=None, include_intercept=True, reml=None, verbose=None, **kwargs)"
   ],
   "paramGroups": [
     {

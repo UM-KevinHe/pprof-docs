@@ -1,0 +1,93 @@
+{
+  "lang": "r",
+  "package": "pprof",
+  "version": "2.0.12",
+  "symbol": "null_model",
+  "title": "null_model()",
+  "model": "reference-distributions",
+  "summary": "Null distributions for provider statistics",
+  "description": [
+    "A null model gives, for every provider, the mean and standard deviation of the normal distribution its z statistic is referred to: $z_{adj} = (z - \\mathrm{null\\_mean}) / \\mathrm{null\\_sd}$. Three kinds exist: the theoretical null $N(0, 1)$, a fixed null with values given by the caller (for instance a known scale inflation), and the empirical null estimated robustly from the statistics themselves, overall or within groups of providers of similar size. Any of them can be handed to `calibrate()`, `test()` or `test_measure()`."
+  ],
+  "signatures": [
+    "null_model(\n  kind = c(\"empirical\", \"theoretical\", \"fixed\"),\n  z = NULL,\n  size = NULL,\n  groups = NULL,\n  n_groups = 4,\n  grouping = c(\"rank\", \"quantile\", \"cut\"),\n  estimator = c(\"huber\", \"bisquare\", \"mm\"),\n  tuning = NULL,\n  maxit = 20,\n  acc = 1e-04,\n  common_mean = NULL,\n  fit_mask = NULL,\n  min_group_size = 3,\n  small_group = c(\"error\", \"theoretical\"),\n  mean = 0,\n  sd = 1\n)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Arguments",
+      "params": [
+        {
+          "name": "kind",
+          "description": "`\"empirical\"` (default), `\"theoretical\"` or `\"fixed\"`."
+        },
+        {
+          "name": "z",
+          "description": "for the empirical null, the provider statistics: a numeric vector, optionally named by provider, or a test result from `test()` or `test_measure()`, whose statistic, provider identifiers and (for `test()`) sizes are used."
+        },
+        {
+          "name": "size",
+          "description": "one size per provider used to form the groups (patients, say); taken from a test result when `z` is one. Ignored when `groups` is given."
+        },
+        {
+          "name": "groups",
+          "description": "explicit group label per provider; missing labels get no parameters."
+        },
+        {
+          "name": "n_groups",
+          "description": "number of size groups. Default 4; 1 fits one overall null."
+        },
+        {
+          "name": "grouping",
+          "description": "`\"rank\"` (default; the providers sorted by size are dealt into `n_groups` consecutive blocks of `ceiling(n / n_groups)`, the last block holding the remainder, as the KECC production code for the PPPW and SFR measures and pprof_py do), `\"quantile\"` (groups by the empirical quantiles of `size`, a size equal to a break going to the lower group, as the production SMR and SHR code and `EmpiNull` do) or `\"cut\"` (the sorted providers cut by `cut()` into `n_groups` intervals of equal length, the `Group_EN` of the KECC measures paper)."
+        },
+        {
+          "name": "estimator",
+          "description": "robust location-scale estimator of each group, all fitted with `MASS::rlm()` on an intercept-only model: `\"huber\"` (default; Huber's psi with the MAD scale, the production choice), `\"bisquare\"` (Tukey's biweight with the MAD scale) or `\"mm\"` (MM-estimation: an S-estimate of scale followed by bisquare steps)."
+        },
+        {
+          "name": "tuning",
+          "description": "tuning constant of the psi function; `MASS` defaults 1.345 (Huber) and 4.685 (bisquare)."
+        },
+        {
+          "name": "maxit, acc",
+          "description": "iteration limit and convergence tolerance of `MASS::rlm()` (defaults 20 and 1e-4; `EmpiNull`'s robust calibration uses 1000 and 1e-8 with the bisquare)."
+        },
+        {
+          "name": "common_mean",
+          "description": "`NULL` (default; each group's own fitted location), `TRUE` (the mean of all eligible statistics) or a number: replaces the groups' locations, the scales are kept as fitted."
+        },
+        {
+          "name": "fit_mask",
+          "description": "logical, one per provider: the providers that enter the fits (`TRUE`); the others are still calibrated with their group's parameters."
+        },
+        {
+          "name": "min_group_size",
+          "description": "the smallest number of eligible statistics a group may have. Default 3."
+        },
+        {
+          "name": "small_group",
+          "description": "`\"error\"` (default) or `\"theoretical\"` (a group below `min_group_size` gets the theoretical null, with a warning)."
+        },
+        {
+          "name": "mean, sd",
+          "description": "mean and standard deviation of a fixed null."
+        }
+      ]
+    }
+  ],
+  "value": {
+    "intro": "An object of class `pp_null`: a list with `kind` (`\"theoretical\"`, `\"fixed\"` or `\"empirical\"`), `mean`, `sd` and `group` (one per provider for the empirical null, named when the statistics were; single values otherwise), `diagnostics` (one row per group: `group`, `n_providers`, `n_fitted`, `min_size`, `median_size`, `max_size`, `mean_z`, `sd_z`, `null_mean`, `null_sd`, `converged`, `n_iter`, `note`) and `settings`.",
+    "items": []
+  },
+  "example": {
+    "language": "r",
+    "code": "d <- sim_kecc(n_providers = 40, seed = 1)\npd <- pp_data(d, y = \"y\", x = c(\"x1\", \"x2\", \"x3\"), provider = \"provider\",\n              patient = \"patient\", message = FALSE)\nfit <- fit_logistic_fe(pd)\ntst <- test(fit, statistic = \"score\", variance = \"robust\")\nnul <- null_model(\"empirical\", tst, n_groups = 2)\nnul\nhead(calibrate(tst, nul))",
+    "source": "man/null_models.Rd"
+  },
+  "source": {
+    "repo": "UM-KevinHe/pprof",
+    "path": "R/null_models.R",
+    "commit": "d780cf50e11e4e5ff9008f14732e35cf632762f0",
+    "url": "https://github.com/UM-KevinHe/pprof/blob/d780cf50e11e4e5ff9008f14732e35cf632762f0/R/null_models.R#L81"
+  }
+}
