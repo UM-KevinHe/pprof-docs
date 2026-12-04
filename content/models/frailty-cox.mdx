@@ -1,0 +1,183 @@
+<Depth id="idea" n={1}>One multiplier for each facility</Depth>
+
+In [the Cox model](/models/cox/), each provider keeps a baseline hazard of its own, and providers are compared afterwards, through their observed and expected events. The shared frailty model brings the comparison into the model. All the patients of a facility share one unobserved multiplier of their hazards, the facility's frailty, and the frailties are drawn from one gamma distribution with mean 1 and variance $\theta$. The risk factors act the same way at every facility, as before; $\theta$ is the one new parameter, and it says how much facilities differ beyond their patients' risk factors.
+
+<Figure n={1} caption="The 200 simulated facilities of the code section, fitted by pprof_py with Breslow's ties. Below, how likely each frailty variance θ is, relative to the estimate, with the coefficients and the baseline refitted at each θ; the band is the 95% profile-likelihood interval, and the steel dot is where R's survival package stops at its defaults. Above, the population of facility multipliers that θ implies, gamma with mean 1 and variance θ, its middle 95% shaded; dotted, the population at the estimate. Drag the yellow marker, or use the slider.">
+  <FrailtyVariance />
+</Figure>
+
+On the 200 simulated facilities of [the code section](#code), the likelihood peaks at $\hat\theta = 0.244$. A variance is hard to read, but the population it implies is not: the middle 95% of facilities have multipliers from 0.28 to 2.18, so a patient at a facility at the top of that range faces 7.8 times the hazard of a patient with the same risk factors at a facility at the bottom. The data pin $\theta$ down only to between 0.191 and 0.312, the 95% profile-likelihood interval, across which that ratio runs from 6.0 to 10.7. R's survival package, at its defaults, stops its search at 0.266: inside the interval, but short of the maximum, as [the packages' differences](#differ) explain.
+
+<Depth id="model" n={2}>The model</Depth>
+
+For record $j$ of provider $i$, at risk on the interval $(s_{ij}, t_{ij}]$ with risk factors $Z_{ij}$, the hazard at time $t$ is
+
+<Equation n={1}>
+
+$$
+\begin{aligned}
+\lambda_{ij}(t) &= w_i\, \lambda_0(t)\, \exp\!\left(Z_{ij}^{\top}\beta\right), \\
+w_i &\sim \operatorname{Gamma}(\text{mean } 1,\ \text{variance } \theta).
+\end{aligned}
+$$
+
+</Equation>
+
+All providers share the baseline hazard $\lambda_0$, and differ only through their frailties $w_i$. The model assumes that the frailties are independent of each other and of the risk factors, and that patients are independent given their provider's frailty. Unlike under stratification by provider, a characteristic of the provider itself can be a risk factor.
+
+$\beta$, the baseline and $\theta$ maximize the likelihood with every frailty integrated out, which for gamma frailties has a closed form. With $a = 1/\theta$, $\eta_{ij} = Z_{ij}^{\top}\beta$, $D_i$ the provider's events and $\Lambda_i = \sum_j e^{\eta_{ij}}\bigl[\Lambda_0(t_{ij}) - \Lambda_0(s_{ij})\bigr]$ the events it would be expected to have at $w_i = 1$,
+
+<Equation n={2}>
+
+$$
+\begin{aligned}
+L(\beta, \Lambda_0, \theta) &= \prod_{i,j} \bigl(d\Lambda_0(t_{ij})\, e^{\eta_{ij}}\bigr)^{\delta_{ij}} \\
+&\quad \times \prod_i \frac{a^{a}\, \Gamma(a + D_i)}{\Gamma(a)\, (a + \Lambda_i)^{a + D_i}},
+\end{aligned}
+$$
+
+</Equation>
+
+where $\delta_{ij}$ is 1 if the record ends in an event and $\Lambda_0$, the baseline cumulative hazard, is a step function with a jump at every event time. Figure 1's lower panel is this likelihood, maximized over $\beta$ and the baseline at each $\theta$. Given the data, each provider's frailty has a gamma distribution, whose mean
+
+<Equation n={3}>
+
+$$
+\hat w_i = \frac{a + D_i}{a + \Lambda_i}
+$$
+
+</Equation>
+
+is the provider's predicted multiplier: its ratio of observed to expected events, $D_i/\Lambda_i$, pulled toward 1, with weight $\Lambda_i/(\Lambda_i + a)$ on the ratio. A provider expecting few events stays near 1, and one expecting many keeps nearly its own ratio, as [the frailty lesson](/learn/frailty-random-effects/#shrinkage) shows.
+
+So the fit gives:
+
+- the coefficients $\hat\beta$, with standard errors, and the frailty variance $\hat\theta$;
+- each provider's predicted multiplier $\hat w_i$, a ratio of observed to expected events shrunk toward 1, whose reference is a typical provider, $w = 1$, rather than the national rate;
+- the baseline cumulative hazard, from which a patient's survival curve follows, at its own provider's $\hat w_i$ or at a typical provider's.
+
+### When to use it
+
+- **To measure how much providers differ.** $\hat\theta$, and the range of multipliers it implies, describe the spread of providers' hazards beyond their patients' risk factors, with an interval from the profile likelihood, as in Figure 1.
+- **To predict each provider's multiplier.** Small providers are pulled toward 1, which on average brings their predictions closer to the truth than their own ratios, as [the lesson's simulation](/learn/frailty-random-effects/#shrinkage) shows. A provider with no events still gets a finite, positive prediction.
+- **To judge each provider on its own patients,** use [the stratified Cox model](/models/cox/) and [its tests](/models/provider-tests/) instead: a frailty makes a small provider with a real problem look typical, by construction.
+- **When providers' effects may follow their case mix,** $\hat\beta$ borrows from comparisons between providers and inherits their bias; stratification by provider does not.
+
+<Depth id="computation" n={3}>How it is computed</Depth>
+
+Equation 2 has a closed form, unlike [the logistic random-effects likelihood](/models/logistic-re/#computation), but it is to be maximized over $\beta$, $\theta$ and a jump of the baseline at every event time, all coupled through every $\Lambda_i$. Given the frailties, though, the model is an ordinary Cox model with offsets $\log w_i$, and both packages that fit it build on that.
+
+**[EM](/algorithms/frailty-em/)**, in pprof_py (Klein, 1992). Each iteration is a complete Cox fit with offsets $\log \hat w_i$, then every provider's gamma posterior, from which Newton's method on one equation moves $\theta$. EM stops when $\beta$ and $\theta$ change by less than $10^{-6}$ in an iteration (`tol`), or after 50 iterations (`max_iter`) with a warning. On the code section's data it climbs from $\theta = 0.1$, its start, through 0.146, 0.189, 0.217 and 0.231 to 0.24443, in 36 iterations: a fit stopped early here would be too close to zero, not too far from it, as pprof_py's warning has it.
+
+**A penalized partial likelihood**, in R's survival package. At a fixed $\theta$, `coxph` treats the log frailties as coefficients, penalized by the log-density of their gamma distribution. Its solution is EM's at that $\theta$ (Therneau, Grambsch and Pankratz, 2003), and the I-likelihood it reports is equation 2 plus the number of events. A search then moves $\theta$: 0, 1 and 2 here, then Brent's method on $\sqrt\theta$, until the I-likelihood changes by a relative $10^{-5}$ or less (`frailty(eps = )`), for at most 10 iterations (`coxph.control(outer.max = )`).
+
+Neither package estimates the variance of $\hat\theta$. Both fit at a fixed $\theta$, which is how Figure 1's profile and interval were computed: by pprof_py, at every 0.005 from 0.10 to 0.45, with R's I-likelihood agreeing within $10^{-4}$ at four of them.
+
+<Depth id="code" n={4}>Fit it</Depth>
+
+The same fit in each package. R pprof has no frailty model, so the R tab uses the survival package, whose `coxph` R pprof's Cox model calls; pprof_spark has none yet. Switch the language here or at the top of the page. Full reference: [Python](/packages/python/api/FrailtyCoxPH/).
+
+<CodeTabs>
+
+```r
+library(pprof)
+library(survival)
+
+s   <- sim_kecc(n_providers = 200, type = "survival", seed = 1)
+fit <- coxph(Surv(start, stop, event) ~ x1 + x2 + x3 +
+               frailty(provider, distribution = "gamma", eps = 1e-12),
+             data = s, ties = "breslow",
+             control = coxph.control(outer.max = 100))
+fit$history[[1]]$done                       # TRUE once the search for theta has finished
+tail(fit$history[[1]]$history[, "theta"], 1)   # theta, as print(fit) reports it
+coef(fit)                                   # beta
+w <- exp(fit$frail)                         # each facility's posterior mean frailty
+```
+
+```python
+import pandas as pd
+from pprof_py import FrailtyCoxPH
+
+model = FrailtyCoxPH(ties="breslow")
+model.fit(
+    df[["x1", "x2", "x3"]],
+    start=df["start"], stop=df["stop"], event=df["event"],
+    frailty=df["provider"],                  # one gamma frailty per facility
+)
+model.converged_                             # True once beta and theta have settled
+model.theta_                                 # theta
+model.summary()                              # beta, with standard errors given the frailties
+w = pd.Series(model.frailty_, index=model.frailty_labels_)   # posterior mean frailties
+```
+
+```scala
+// pprof_spark has no shared frailty model yet; it is planned. Its Cox measures give each
+// facility's observed and expected deaths, which equation 3 shrinks for a theta from elsewhere.
+import org.apache.spark.sql.functions.{col, lit}
+import pprof.spark.engine.cox.{CoxMeasures, CoxPH, CoxSpec, Standardization}
+
+val spec = CoxSpec(time = "stop", event = "event", features = Seq("x1", "x2", "x3"),
+                   strata = Some("provider"), entry = Some("start"))
+val fit  = CoxPH.fit(df, spec)
+val a    = 1 / 0.2444                                // 1 / theta, from pprof_py or R
+val sm   = CoxMeasures.standardized(df, fit, "provider")(Standardization.Indirect)
+sm.withColumn("shrunk", (lit(a) + col("observed")) / (lit(a) + col("expected")))
+```
+
+</CodeTabs>
+
+On 200 facilities simulated by `sim_kecc()` with seed 1, 28,173 records of 8,003 patients with 3,310 deaths, pprof_py converges in 36 iterations to $\hat\theta = 0.24443$, within $1.4 \times 10^{-5}$ of the maximum, with coefficients of 0.477, −0.366 and 0.272. R, with the settings above, takes 26 outer iterations to 0.24444. The two agree to $2.5 \times 10^{-5}$ in $\hat\theta$, $1.6 \times 10^{-6}$ in the coefficients and $4.7 \times 10^{-5}$ in the posterior means, which run from 0.30 to 3.73.
+
+The Spark tab's shrunken ratios are not the model's posterior means. Their expected deaths come from the stratified fit and a baseline fitted without frailties, so their reference is the national rate, which weights facilities by their expected deaths, while the frailties average 1 over facilities. With $\theta = 0.2444$ they run 3.8% to 10.7% above pprof_py's posterior means, and rank the facilities almost the same way (rank correlation 0.9997).
+
+<h3 id="differ">Where the packages differ</h3>
+
+| | R's survival package | pprof_py |
+| --- | --- | --- |
+| Fitting | Penalized partial likelihood at each $\theta$, and a search over $\theta$ | EM, with $\theta$ updated at every iteration |
+| Search for $\theta$ | $\theta = 0$ and 1, then Brent's method on $\sqrt\theta$ | Newton's method on [the EM page's](/algorithms/frailty-em/#derivation) equation 4 |
+| Default stopping | the I-likelihood changing by a relative $10^{-5}$, or 10 outer iterations, without a warning | $\beta$ and $\theta$ changing by $10^{-6}$, or 50 iterations, with a warning |
+| $\theta$ reported | `print(fit)`: the last $\theta$ fitted; `fit$history[[1]]$theta`: the next one the search would try | `theta_` |
+| Ties | Breslow's or Efron's | Breslow's; with Efron's, EM does not settle on tied times |
+| Case weights | $\theta$'s likelihood counts events unweighted | as rows repeated by their weights |
+| Standard errors of $\hat\beta$ | `se(coef)`, allowing for the frailties' estimation, and `se2` | given the frailties, and marked approximate |
+| Marginal log-likelihood | the I-likelihood, equation 2 plus the number of events | not reported: `log_likelihood_` is the Cox fit's, given the frailties |
+| Interval for $\theta$ | none; refit with `frailty(theta = )` to profile it | none; refit with `theta_fixed=True` to profile it |
+
+R's defaults end the search for $\theta$ early, and silently. On the code section's data it stops after its 10 outer iterations at 0.266, with `fit$history[[1]]$done` FALSE, 0.224 below the maximum of the log-likelihood, and its coefficients differ from pprof_py's by up to 0.19%. Allowed more iterations alone, it stops after 11 at 0.257, because the I-likelihood changed by less than its relative tolerance, $10^{-5}$ of about 27,600, or 0.28. On [the EM page's](/algorithms/frailty-em/) example, 60 providers simulated with $\theta = 0.3$, it stops at 0.524, where the maximum is at 0.3717. With `frailty(eps = 1e-12)` and `coxph.control(outer.max = 100)`, as in the R tab, it lands within $3.5 \times 10^{-5}$ of the maximum on both.
+
+What R reports as $\theta$ needs care. `print(fit)` shows the last $\theta$ the search fitted, the one its coefficients and frailties belong to; `fit$history[[1]]$theta` holds the next one the search would have tried. At the defaults on the code section's data, they are 0.266 and 0.257.
+
+Case weights mean different things to the two packages. pprof_py's weighted fit is the same as its fit to the data with each row repeated as many times as its weight. R's is not, because its likelihood for $\theta$ counts each provider's events without their weights. With weights of 1 to 3 on the EM page's example, pprof_py gives 0.4278 both ways, while R gives 0.4498 weighted and 0.4278 with the rows repeated. At a fixed $\theta$ the two agree; only the estimate of $\theta$ differs. In R, weights that are not whole numbers also need `robust = FALSE` beside a frailty term: survival 3.5-8 turns to a robust variance for them by default, which fails with one.
+
+pprof_py's EM needs Breslow's ties. Its E-step reads each provider's expected events from the baseline of its Cox fit: under Breslow's ties the expected events add up to the observed ones, but under Efron's they add up to more, 1,487 against 1,450 on the EM page's example with times rounded up to the nearest half. The frailties' mean then sinks below 1, further at every iteration, and $\theta$ grows as it sinks: 0.594 at the cap of 50 iterations, 29 after 1,000, 698 after 20,000. R's penalized likelihood has no such drift, and converges to 0.369. Without tied event times the two tie methods agree, as on the code section's data.
+
+pprof_py's standard errors of $\hat\beta$ take the frailties as known: on the code section's data they are 1.4% to 1.9% smaller than R's `se(coef)`, and 1.1% to 1.5% smaller than its `se2`.
+
+<Depth id="evidence" n={5}>How we know it is right</Depth>
+
+No package in the pprof ecosystem has fixtures for this model, and pprof_py's test suite at the pinned commit has no test of `FrailtyCoxPH`. For this page, pprof_py 0.7.0 was compared with survival 3.5-8 in R 4.3.3 on eight cases, by `scripts/data/frailty-parity.py`: the code section's data, as it is and stratified by `x2`; the EM page's two examples, 60 providers simulated with $\theta = 0.3$ and with $\theta = 0.05$; the first with its times rounded up to the nearest half, under Breslow's ties and under Efron's; and the first with an offset, and with case weights. R used its exact computation (`sparse = FALSE`) and kept times as given (`timefix = FALSE`): by default it treats times closer together than $1.5 \times 10^{-8}$ of their average size as tied, which on the $\theta = 0.3$ example moves the coefficient by a relative $1.9 \times 10^{-6}$.
+
+<Figure n={2} caption="Relative difference between pprof_py 0.7.0 and R 4.3.3 with survival 3.5-8 on the code section's 200 facilities. At the same θ, pprof_py's estimate: the coefficients, the posterior mean frailties and the marginal log-likelihood. Then the estimates of θ, with both searches tightened. Further right is closer; double precision ends near 10⁻¹⁶.">
+  <FrailtyParity />
+</Figure>
+
+At the same $\theta$ the two packages solve the same equations, and they agree as far as their tolerances allow: within $1.5 \times 10^{-10}$ in the coefficients and $8.6 \times 10^{-9}$ in the posterior means, on every case but Efron's ties, and on the code section's data to the last digit in the marginal log-likelihood. Their estimates of $\theta$ agree less closely, because R's search stops on the I-likelihood, which near its maximum changes with the square of $\theta$'s error. Tightened, R lands within $3.6 \times 10^{-5}$ of pprof_py on every case but the two where the packages fit different models: case weights, and Efron's ties.
+
+| Feature | R | Python | Spark |
+| --- | --- | --- | --- |
+| Gamma frailty, Breslow's ties, right-censored or (start, stop] records | survival's `coxph` | Matches survival | Planned |
+| Strata and offsets | survival's `coxph` | Matches survival | Planned |
+| Posterior mean frailties | survival's `coxph` | Matches survival | Planned |
+| Case weights | survival's `coxph` | As repeated rows; $\hat\theta$ differs from survival's | Planned |
+| Efron's ties | survival's `coxph` | Does not converge on tied times | Planned |
+
+### Known limitations
+
+- R pprof and pprof_spark have no shared frailty model: in R, survival's `coxph` fits it, and pprof_spark's is planned.
+- pprof_py's EM does not converge with Efron's ties when event times are tied; use Breslow's, its default.
+- R's defaults end the search for $\theta$ early without a warning; use the R tab's settings, and check `fit$history[[1]]$done`.
+- Neither package gives a standard error or an interval for $\hat\theta$, and pprof_py's standard errors of $\hat\beta$ take the frailties as known.
+- pprof_py has no test of `FrailtyCoxPH` at the pinned commit; this page's comparison is the only one so far.
+
+<Note kind="review">For this page, R's search was traced on the EM page's example, where an earlier check had found R's estimate, 0.4929, 0.98 below the likelihood's maximum. 0.4929 was the next $\theta$ R's search would have tried: it had stopped after 10 outer iterations at 0.524, without finishing. Allowed to finish, R reaches 0.37170, against pprof_py's 0.37169, and its I-likelihood less the number of events, −11973.905, is the maximum of that page's profile.</Note>

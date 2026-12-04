@@ -44,9 +44,9 @@ The gain is on average, not facility by facility. P186, the smallest facility, h
 
 <Section id="variance" n={4}>How much facilities differ</Section>
 
-The frailty variance is estimated from all the facilities together: the more their ratios spread beyond what their expected deaths allow by chance, the larger it is. pprof_py's `FrailtyCoxPH` maximizes the marginal likelihood by EM (Klein, 1992), alternating between each facility's posterior and an ordinary Cox fit with $\log \hat w_i$ as offsets, as [the algorithm page](/algorithms/frailty-em/) works through. On these data it converges in 36 iterations, to $\theta = 0.244$ and coefficients of 0.477, −0.366 and 0.273, close to the stratified model's. R's survival package, which fits the same model by penalized likelihood, gives 0.257.
+The frailty variance is estimated from all the facilities together: the more their ratios spread beyond what their expected deaths allow by chance, the larger it is. pprof_py's `FrailtyCoxPH` maximizes the marginal likelihood by EM (Klein, 1992), alternating between each facility's posterior and an ordinary Cox fit with $\log \hat w_i$ as offsets, as [the algorithm page](/algorithms/frailty-em/) works through. On these data it converges in 36 iterations, to $\theta = 0.244$ and coefficients of 0.477, −0.366 and 0.272, close to the stratified model's. R's survival package, which fits the same model by penalized likelihood, reaches the same $\theta$ once its search is allowed to finish; at its defaults it stops early, at 0.266, as [the model page](/models/frailty-cox/#differ) explains.
 
-<Note kind="impl">pprof_py's own frailty estimates average 1 over facilities, the mean of the gamma distribution, while the standardized ratio's reference is the national rate, which weights facilities by their expected deaths. Here its estimates run 8 to 11% below the posterior means of Figure 2, and they rank the facilities the same way (rank correlation 0.9997).</Note>
+<Note kind="impl">pprof_py's own frailty estimates average 1 over facilities, the mean of the gamma distribution, while the standardized ratio's reference is the national rate, which weights facilities by their expected deaths. Here its estimates run 3.7% to 9.7% below the posterior means of Figure 2, and they rank the facilities almost the same way (rank correlation 0.9997).</Note>
 
 <Section id="which" n={5}>Which estimate to report</Section>
 
@@ -64,9 +64,10 @@ Only pprof_py fits the shared frailty model. The data are those of [the first su
 # R pprof has no frailty model; the survival package fits one by penalized likelihood
 library(survival)
 fit_f <- coxph(Surv(start, stop, event) ~ x1 + x2 + x3 +
-                 frailty(provider, distribution = "gamma"),
-               data = s, ties = "breslow")
-fit_f$history[[1]]$theta    # frailty variance, 0.257 here
+                 frailty(provider, distribution = "gamma", eps = 1e-12),
+               data = s, ties = "breslow",
+               control = coxph.control(outer.max = 100))   # the defaults stop early
+fit_f                       # "Variance of random effect", 0.244 here
 ```
 
 ```python

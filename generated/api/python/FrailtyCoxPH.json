@@ -1,0 +1,115 @@
+{
+  "lang": "python",
+  "package": "pprof_py",
+  "version": "0.7.0",
+  "symbol": "FrailtyCoxPH",
+  "title": "FrailtyCoxPH",
+  "model": "frailty-cox",
+  "summary": "Shared Gamma-frailty Cox Proportional Hazards regression.",
+  "description": [
+    "The frailty is modeled as a positive, mean-one Gamma random effect shared by all rows belonging to the same `frailty` group. The model is fit by EM, with an ordinary weighted `CoxPH` fit in each M-step."
+  ],
+  "signatures": [
+    "class FrailtyCoxPH(ties=\"breslow\", theta=None, theta_fixed=False, max_iter=50, tol=1e-06, cox_max_iter=20, cox_eps=1e-09, confidence_level=0.95)",
+    "FrailtyCoxPH.fit(X, duration=None, event=None, start=None, stop=None, strata=None, offset=None, sample_weight=None, frailty=None)"
+  ],
+  "paramGroups": [
+    {
+      "title": "Constructor",
+      "params": [
+        {
+          "name": "ties",
+          "type": "{\"breslow\", \"efron\"} or TieMethod",
+          "default": "\"breslow\"",
+          "description": "Tie-breaking convention used by the underlying Cox model."
+        },
+        {
+          "name": "theta",
+          "type": "float or None",
+          "default": "None",
+          "description": "Initial (and, when `theta_fixed=True`, fixed) frailty variance. If None, starts at 0.1."
+        },
+        {
+          "name": "theta_fixed",
+          "type": "bool",
+          "default": "False",
+          "description": "If True, do not update the frailty variance during EM."
+        },
+        {
+          "name": "max_iter",
+          "type": "int",
+          "default": "50",
+          "description": "Maximum number of outer EM iterations. EM's convergence rate for the frailty variance is slower when theta is small -- low cluster-level heterogeneity carries little information about theta, so the E/M alternation contracts slowly even though each individual iteration is cheap. A `ConvergenceWarning` is raised if `max_iter` is reached without meeting `tol`; in that case `theta_` is typically biased away from zero relative to where a longer run would settle, so prefer inspecting `theta_history_` and refitting with a larger `max_iter` over trusting the point estimate as-is."
+        },
+        {
+          "name": "tol",
+          "type": "float",
+          "default": "1e-6",
+          "description": "Relative convergence tolerance for beta and theta."
+        },
+        {
+          "name": "cox_max_iter",
+          "type": "int",
+          "default": "20",
+          "description": "Newton-Raphson iterations used by each conditional Cox fit."
+        },
+        {
+          "name": "cox_eps",
+          "type": "float",
+          "default": "1e-9",
+          "description": "Convergence tolerance passed to each conditional Cox fit."
+        },
+        {
+          "name": "confidence_level",
+          "type": "float",
+          "default": "0.95",
+          "description": "Confidence level for the conditional fixed-effect intervals."
+        }
+      ]
+    },
+    {
+      "title": "fit()",
+      "params": []
+    }
+  ],
+  "attributes": [],
+  "methods": [
+    {
+      "name": "predict_linear",
+      "signature": "predict_linear(X, offset=None)",
+      "summary": "Return the fixed-effects linear predictor `X @ beta + offset`."
+    },
+    {
+      "name": "predict_partial_hazard",
+      "signature": "predict_partial_hazard(X, offset=None, frailty=None)",
+      "summary": "Return `exp(X @ beta + offset)` with optional fitted frailty."
+    },
+    {
+      "name": "predict",
+      "signature": "predict(X, offset=None, frailty=None)",
+      "summary": "Alias for `predict_partial_hazard`."
+    },
+    {
+      "name": "predict_cumulative_hazard",
+      "signature": "predict_cumulative_hazard(X, offset=None, stratum=None, frailty=None)",
+      "summary": "Return subject-specific cumulative hazard from the fitted frailty model."
+    },
+    {
+      "name": "predict_survival_function",
+      "signature": "predict_survival_function(X, offset=None, stratum=None, frailty=None)",
+      "summary": "Return subject-specific survival from the fitted frailty model."
+    },
+    {
+      "name": "summary",
+      "signature": "summary()",
+      "summary": "Return a fixed-effect coefficient table in the CoxPH style."
+    }
+  ],
+  "example": null,
+  "source": {
+    "repo": "UM-KevinHe/pprof_py",
+    "path": "pprof_py/models/survival/frailty_coxph.py",
+    "commit": "070f9af519424d3c074d5ef132fe46c1fc1d43fe",
+    "url": "https://github.com/UM-KevinHe/pprof_py/blob/070f9af519424d3c074d5ef132fe46c1fc1d43fe/pprof_py/models/survival/frailty_coxph.py#L39"
+  }
+}

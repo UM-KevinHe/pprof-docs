@@ -138,11 +138,13 @@ models:
     group: survival
     name: Shared frailty Cox
     summary: A gamma frailty shared within providers, fitted by EM.
+    page: true
     lesson: frailty-random-effects
+    lede: A model for times to events in which all the patients of a provider share one unobserved multiplier of their hazards, its frailty, drawn from a gamma distribution with mean 1. Its variance measures how much providers differ beyond their patients' risk factors, and each provider's multiplier is predicted from its own events and that distribution together, so that small providers are pulled toward 1.
     equation: '\lambda(t) = w_i\, \lambda_0(t)\, e^{Z^\top\beta}'
     glyph: survband
     r: { status: none }
-    python: { status: available, api: FrailtyCoxPH }
+    python: { status: available, api: FrailtyCoxPH, ref: python/api/FrailtyCoxPH }
     spark: { status: planned }
   - id: time-varying-cox
     group: survival

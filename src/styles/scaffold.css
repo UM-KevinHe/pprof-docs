@@ -789,3 +789,31 @@
   .fa-ref .slider { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
   .fa-ref .slider label { grid-column: 1 / -1; }
 }
+/* Model page: shared frailty Cox */
+.fv-controls { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-bottom: 4px; }
+.fv-controls .slider { flex: 1 1 300px; max-width: 520px; }
+.fv-btn { height: 34px; font-size: 13.5px; padding: 0 12px; }
+.fv-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--f-sans); font-size: 13px; color: var(--ink-2); margin: 2px 0 6px; }
+.fv-legend .sw { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2.2px solid var(--ink); }
+.fv-legend .sw.mid, .fv-legend .sw.iv { height: 10px; border: 0; vertical-align: -1px; }
+.fv-legend .sw.mid { background: color-mix(in srgb, var(--steel) 30%, transparent); }
+.fv-legend .sw.iv { background: color-mix(in srgb, var(--petrol) 14%, transparent); }
+.fv-legend .sw.hat { border-top: 2px dotted var(--ink-3); }
+.fv-legend .mk { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; background: var(--steel); }
+.fv .chart { user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.fv .fv-panel { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.fv .fv-axis { stroke: var(--ink-3); stroke-width: 1; }
+.fv .fv-one { stroke: var(--plate-line); stroke-width: 1; stroke-dasharray: 3 3; }
+.fv .fv-mid { fill: color-mix(in srgb, var(--steel) 30%, transparent); }
+.fv .fv-edge { stroke: var(--steel); stroke-width: 1; }
+.fv .fv-pop { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.fv .fv-hat { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.fv .fv-band { fill: color-mix(in srgb, var(--petrol) 14%, transparent); }
+.fv .fv-like { fill: none; stroke: var(--ink); stroke-width: 2; }
+.fv .fv-val, .fv .fv-note { fill: var(--ink-2); font-size: 11.5px; paint-order: stroke; stroke: var(--plate); stroke-width: 3px; stroke-linejoin: round; }
+.fv .fv-val { fill: var(--ink); font-weight: 600; }
+.fv .fv-r { fill: var(--steel); stroke: var(--plate); stroke-width: 1.5; }
+.fv .fv-handle { stroke: var(--hl); stroke-width: 3; }
+.fv .fv-knob { fill: var(--hl); stroke: var(--ink); stroke-width: 1.5; cursor: ew-resize; }
+.fv-readouts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; }
+.fv-say { min-height: 6em; }

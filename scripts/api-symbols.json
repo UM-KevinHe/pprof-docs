@@ -42,6 +42,11 @@
       }
     },
     {
+      "symbol": "FrailtyCoxPH",
+      "file": "pprof_py/models/survival/frailty_coxph.py",
+      "model": "frailty-cox"
+    },
+    {
       "symbol": "LogisticFixedEffectModel",
       "file": "pprof_py/models/logistic/fixed_effect.py",
       "model": "logistic-fe",

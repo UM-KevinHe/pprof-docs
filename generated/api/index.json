@@ -80,6 +80,15 @@
   },
   {
     "lang": "python",
+    "symbol": "FrailtyCoxPH",
+    "title": "FrailtyCoxPH",
+    "summary": "Shared Gamma-frailty Cox Proportional Hazards regression.",
+    "model": "frailty-cox",
+    "package": "pprof_py",
+    "version": "0.7.0"
+  },
+  {
+    "lang": "python",
     "symbol": "LinearFixedEffectModel",
     "title": "LinearFixedEffectModel",
     "summary": "Linear Fixed Effect model.",
