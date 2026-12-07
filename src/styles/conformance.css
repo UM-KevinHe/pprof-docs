@@ -61,6 +61,8 @@
 .rc-k.small { width: 7px; height: 7px; opacity: .45; }
 .rc-k.py { width: 8px; height: 8px; border-radius: 0; transform: rotate(45deg); background: var(--ink-2); }
 
+.tol tr[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
+.tol tr:target td { background: var(--hl-wash); }
 .rc-bound td { vertical-align: top; }
 .rc-bound td:first-child { color: var(--ink-2); }
 .rc-bound td:first-child code { color: var(--ink); }

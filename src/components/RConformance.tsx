@@ -242,7 +242,7 @@ export function RConformance() {
               {group.label.includes('glm') ? 'Against glm' : group.label.includes('lm') ? 'Against lm' : 'Against pprof_py'}, the largest of {count(detail.n)}{' '}
               {detail.n === 1 ? 'difference' : 'differences'}, {detail.basis === 'largest' ? 'relative to the largest reference value' : 'each relative to its reference value'}
               {typeof value === 'number' && <>: <b className={at(detail.within, setting) ? '' : 'rc-bad'}>{show(value)}</b></>}.
-              {' '}Class <code>{detail.class}</code>, {CLASSES[detail.class].text}.
+              {' '}Class <a href={`#${detail.class}`}><code>{detail.class}</code></a>, {CLASSES[detail.class].text}.
               {flagged && <> Flags: {count(flagged[0])} of {count(flagged[1])} the same.</>}
               {detail.iterations && <> Iterations: {at(detail.iterations, setting)}.</>}
             </p>
