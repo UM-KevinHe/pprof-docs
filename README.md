@@ -12,7 +12,7 @@ The visual design is the Arrowhead system from the documentation prototype: the 
 | Model catalog, 20 models and 5 components | `/models/` | `content/capabilities.yaml` |
 | Cox proportional hazards, in five depths | `/models/cox/` | `content/models/cox.mdx`, plus parity values generated from pprof_spark's fixtures |
 | API reference: `fit_cox()`, `CoxPH`, `CoxPH` | `/packages/<lang>/api/<symbol>/` | generated from the Rd file, the Python docstrings and the Scala source |
-| Validation | `/validation/` | generated from pprof_spark's project context and fixtures |
+| Validation | `/validation/` | generated from pprof_spark's project context and fixtures; its section on R pprof from `src/lib/rConformance.ts` |
 | Lessons | `/learn/` | `content/lessons/index.yaml` |
 | From a probability to a provider effect | `/learn/probability-to-provider-effect/` | `content/lessons/probability-to-provider-effect.mdx` |
 | Standardized ratios and the funnel plot | `/learn/standardized-ratios-and-funnel/` | `content/lessons/standardized-ratios-and-funnel.mdx` |
@@ -49,6 +49,8 @@ npm run preview     # serve out/ at http://localhost:3000
 - `generated/parity/cox.json` from the hexadecimal doubles in pprof_spark's fixtures (`scripts/gen-parity.mjs`)
 - `generated/validation/tolerances.json` from the tolerance table in pprof_spark's `docs/PROJECT_CONTEXT.md`
 - `generated/algorithms/*.json`: where each algorithm lives in the three packages, found by the anchors in `scripts/algorithm-sources.json`, and its worst parity ratios from pprof_spark's `docs/parity/matrix.md` (`scripts/gen-algorithms.mjs`). A moved function fails generation, so links cannot go stale.
+
+The validation page's section on R pprof is not generated at build time, since it needs R: `scripts/data/r-conformance.R` runs R pprof, installed from `.repos/pprof`, on pprof_spark's fixtures and writes `src/lib/rConformance.ts`, which is committed. Run it again when the pin of pprof or of pprof_spark moves; it prints how many checks are within tolerance.
 
 `generated/` is committed, so the site builds without fetching anything. CI regenerates it on every build and prints what changed, so a change in a source repository shows up in the pull request that bumps its pin.
 

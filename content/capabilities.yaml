@@ -17,7 +17,7 @@ models:
     lede: A model for continuous outcomes, such as a lab value or a cost. Each provider gets its own intercept, and the risk factors act the same way at every provider. The fit has a closed form, with no iteration, and gives each provider's effect, its test and its standardized difference. Random and correlated random effects have sections of their own.
     equation: 'y_{ij} = \gamma_i + Z_{ij}^\top\beta + \varepsilon_{ij}'
     glyph: lines
-    r: { status: available, api: fit_linear_fe(), ref: r/api/fit_linear_fe }
+    r: { status: verified, api: fit_linear_fe(), reference: R's lm, ref: r/api/fit_linear_fe }
     python: { status: verified, api: LinearFixedEffectModel, reference: R's lm, ref: python/api/LinearFixedEffectModel }
     spark: { status: verified, api: LinearFE, lifecycle: experimental, ref: spark/api/LinearFE }
   - id: linear-re
@@ -61,7 +61,7 @@ models:
     lede: A model for yes-or-no outcomes such as readmission. Each provider gets its own effect on the log-odds, and the risk factors act the same way at every provider. It gives each provider's expected events at the median provider's effect, and so its standardized ratio and its test.
     equation: '\operatorname{logit} p_{ij} = \gamma_i + Z_{ij}^\top\beta'
     glyph: sig
-    r: { status: available, api: fit_logistic_fe(), ref: r/api/fit_logistic_fe }
+    r: { status: verified, api: fit_logistic_fe(), reference: "R's glm, at tol = 1e-8", ref: r/api/fit_logistic_fe }
     python: { status: verified, api: LogisticFixedEffectModel, reference: R pprof, ref: python/api/LogisticFixedEffectModel }
     spark: { status: verified, api: LogisticFE, lifecycle: experimental, ref: spark/api/LogisticFE }
   - id: logistic-re
@@ -125,7 +125,7 @@ models:
     page: true
     lesson: follow-up-to-hazard-ratio
     lede: A model for times to events such as death, hospitalization or transplant. Each provider keeps its own baseline hazard, and the risk factors act the same way at every provider. It gives each provider's expected events, and so its standardized ratio of observed to expected.
-    r: { status: available, api: fit_cox(), ref: r/api/fit_cox }
+    r: { status: verified, api: fit_cox(), reference: pprof_py, ref: r/api/fit_cox }
     python: { status: verified, api: CoxPH, reference: R, ref: python/api/CoxPH }
     spark: { status: verified, api: CoxPH, lifecycle: experimental, ref: spark/api/CoxPH }
   - id: frailty-cox

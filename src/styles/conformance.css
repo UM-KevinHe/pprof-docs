@@ -1,0 +1,82 @@
+/* The validation page's section on R pprof (src/components/RConformance.tsx). */
+.rc { margin: 8px 0 26px; }
+.rc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px; background: var(--plate); border-radius: var(--r-l) var(--r-l) 0 0; }
+.rc-top .field { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.rc-call { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); }
+.rc-top .readouts { margin-left: auto; gap: 4px 28px; }
+
+.rc-model { padding: 18px 18px 6px; border: 1px solid var(--plate); border-top: 0; }
+.rc-model h3 { font-family: var(--f-sans); font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.rc-model h3 a { color: var(--ink); text-decoration-color: var(--plate-line); text-underline-offset: 3px; }
+.rc-model h3 a:hover { color: var(--petrol); }
+.rc-note { font-size: 13px; line-height: 1.5; color: var(--ink-2); max-width: 86ch; margin: 0 0 8px; }
+
+.rc-grid { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 12.5px; margin: 6px -3px 12px; }
+.rc-grid thead th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 2px 6px 4px; vertical-align: bottom; line-height: 1.3; }
+.rc-grid thead .rc-group { font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--plate-line); }
+.rc-grid tbody th { text-align: left; font-weight: 400; padding: 4px 10px 4px 0; min-width: 190px; max-width: 250px; line-height: 1.3; }
+.rc-grid tbody th code { display: block; font-family: var(--f-mono); font-size: 12px; color: var(--ink); }
+.rc-grid tbody th span { color: var(--ink-3); font-size: 12px; }
+.rc-grid td { padding: 0; min-width: 84px; height: 1px; }           /* the height lets the button fill the cell */
+.rc-cell {
+  display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 40px;
+  padding: 4px 8px; border: 0; border-radius: var(--r-s); cursor: pointer; text-align: left; white-space: nowrap;
+  font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--petrol-wash);
+  transition: background-color .2s, box-shadow .12s;
+}
+.rc-cell.out { background: var(--copper-wash); color: var(--copper-ink); font-weight: 600; }
+.rc-cell em { font-style: normal; font-weight: 500; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; }
+.rc-cell:hover, .rc-cell:focus-visible { box-shadow: inset 0 0 0 1.5px var(--ink-3); outline: none; }
+.rc-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.rc-none { text-align: center; color: var(--ink-3); background: var(--paper-2); border-radius: var(--r-s); }
+
+/* the detail stays in view at the bottom of the window while the grids scroll past */
+.rc-detail {
+  position: sticky; bottom: 0; z-index: 2; padding: 14px 18px 8px; min-height: 206px; background: var(--plate);
+  border-top: 1px solid var(--plate-line); border-radius: 0 0 var(--r-l) var(--r-l);
+}
+.rc-lead code { font-family: var(--f-mono); font-size: .84em; }
+.rc-what { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); max-width: 96ch; margin: 0 0 6px; }
+.rc-what b { color: var(--ink); font-weight: 600; }
+.rc-what b.rc-bad { color: var(--copper-ink); }
+.rc-what code { font-family: var(--f-mono); font-size: 12.5px; }
+.rc-strip { display: block; width: 100%; }
+.rc-strip .tick { stroke: var(--plate-line); }
+.rc-strip .rc-axis { stroke: var(--plate-line); stroke-width: 1.5; }
+.rc-strip .rc-out { fill: var(--copper-wash); opacity: .55; }
+.rc-strip .rc-limit { stroke: var(--copper); stroke-width: 1.5; }
+.rc-strip .rc-limit-l { fill: var(--copper-ink); font-weight: 600; }
+.rc-strip .eps { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.rc-move { transition: transform .32s cubic-bezier(.3, .7, .2, 1); }
+.rc-dot { fill: var(--petrol); opacity: .45; transition: r .2s, opacity .2s; }
+.rc-strip .rc-row { fill: var(--ink); font-weight: 500; }
+.rc-dot.on { opacity: 1; stroke: var(--plate); stroke-width: 2; }
+.rc-dot.out { fill: var(--copper); }
+.rc-py { fill: var(--ink-2); }
+.rc-key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 12.5px; color: var(--ink-2); margin: 2px 0 6px; }
+.rc-key span { display: inline-flex; align-items: center; gap: 6px; }
+.rc-k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.rc-k.dot { background: var(--petrol); }
+.rc-k.out { background: var(--copper); }
+.rc-k.small { width: 7px; height: 7px; opacity: .45; }
+.rc-k.py { width: 8px; height: 8px; border-radius: 0; transform: rotate(45deg); background: var(--ink-2); }
+
+.tol tr[id] { scroll-margin-top: calc(var(--header-h) + 24px); }
+.tol tr:target td { background: var(--hl-wash); }
+.rc-bound td { vertical-align: top; }
+.rc-bound td:first-child { color: var(--ink-2); }
+.rc-bound td:first-child code { color: var(--ink); }
+.rc-findings { margin: 0 0 22px; padding-left: 20px; max-width: 78ch; font-family: var(--f-serif); font-size: 17px; line-height: 1.6; }
+.rc-findings li { margin-bottom: 8px; }
+.rc-findings code { font-family: var(--f-mono); font-size: 14px; }
+
+@media (max-width: 760px), (max-height: 620px) { .rc-detail { position: static; } }
+@media (max-width: 760px) {
+  .rc-top { padding: 12px; }
+  .rc-top .field { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .rc-top .seg { flex-wrap: wrap; max-width: 100%; }
+  .rc-top .readouts { margin-left: 0; }
+  .rc-model { padding: 14px 12px 4px; }
+  .rc-grid tbody th { min-width: 130px; }
+}
+@media (prefers-reduced-motion: reduce) { .rc-move, .rc-cell, .rc-dot { transition: none; } }
